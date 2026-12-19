@@ -126,7 +126,7 @@ export default function HomePage() {
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:gap-3">
                         <button
                           type="button"
-                          onClick={() => router.push('/?book=flight')}
+                          onClick={() => router.push('/?book=pilgrimage')}
                           className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[1.15rem] bg-emerald-700 px-5 text-sm font-black text-white shadow-[0_18px_40px_rgba(4,120,87,0.28)] transition-all hover:bg-emerald-800 active:scale-95 md:min-h-14 md:rounded-[1.45rem] md:px-6"
                         >
                           {t.hero.bookUmrah}
@@ -214,7 +214,7 @@ export default function HomePage() {
             icon={<Moon className="h-7 w-7" />}
             title={t.services.pilgrimage}
             description={t.services.pilgrimageDesc}
-            tags={['Umrah', 'Hajj', 'Ziyarah']}
+            tags={['Umrah', 'Ziyarah']}
             delay={0.05}
             color="teal"
             image="/pilgrimage.png"

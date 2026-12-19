@@ -27,6 +27,7 @@
     "components/**/*.tsx",
     "context/**/*.ts",
     "context/**/*.tsx",
+    "lib/**/*.ts",
     ".next/types/**/*.ts"
   ],
   "exclude": ["node_modules"]

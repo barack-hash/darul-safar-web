@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { X, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, CheckCircle, AlertCircle, Phone } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { openWhatsApp, telHref, PHONE_DISPLAY } from '@/lib/site';
 
 export type BookNowService = 'Visa' | 'Flight' | 'Pilgrimage';
 
@@ -12,7 +13,14 @@ interface BookNowModalProps {
   initialService?: BookNowService;
 }
 
-type SubmitState = 'idle' | 'loading' | 'success' | 'error';
+type SubmitState = 'idle' | 'success' | 'error';
+
+/** What the customer sees for each service, and what staff read in the WhatsApp message. */
+const serviceLabels: Record<BookNowService, string> = {
+  Visa: 'Visa',
+  Flight: 'Flight ticket',
+  Pilgrimage: 'Umrah'
+};
 
 const VISA_SERVICE: BookNowService = 'Visa';
 const FLIGHT_SERVICE: BookNowService = 'Flight';
@@ -43,6 +51,8 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
   useEffect(() => {
     if (isOpen) {
       setService(initialService || 'Flight');
+      setSubmitState('idle');
+      setErrorMessage('');
     }
   }, [isOpen]);
 
@@ -61,7 +71,7 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose]);
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !phone.trim()) {
       setSubmitState('error');
@@ -69,34 +79,20 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
       return;
     }
 
-    setSubmitState('loading');
     setErrorMessage('');
 
-    try {
-      const response = await fetch('https://dar-al-safar-portal.com/api/leads/receive', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          phone: phone.trim(),
-          service,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Submission failed');
-      }
-
-      setSubmitState('success');
-    } catch {
-      setSubmitState('error');
-      setErrorMessage('Could not send your request right now. Please try again in a moment.');
-    }
+    // The request goes to the Darul Safar WhatsApp number as a ready-to-send message.
+    openWhatsApp(
+      [
+        'Salam Darul Safar, I would like to make a booking.',
+        `Service: ${serviceLabels[service]}`,
+        `Name: ${name.trim()}`,
+        `Phone: ${phone.trim()}`
+      ].join('\n')
+    );
+    setSubmitState('success');
   };
 
-  const isLoading = submitState === 'loading';
   const isSuccess = submitState === 'success';
 
   return (
@@ -140,7 +136,7 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
                     Book Now
                   </h2>
                   <p className="mt-2 font-body text-sm leading-7 text-slate-600 md:text-base">
-                    Share your details and our team will contact you shortly.
+                    Share your details and we will open WhatsApp with your request ready to send.
                   </p>
                 </div>
                 <button
@@ -158,13 +154,20 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
                   <div className="flex items-start gap-3">
                     <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden />
                     <p className="font-body leading-relaxed text-emerald-950">
-                      Thank you, {name.trim()}! Our team will call you at {phone.trim()} to finalize your booking.
+                      Thank you, {name.trim()}! WhatsApp has opened with your request. Press send there and our team will reply to you.
                     </p>
                   </div>
+                  <a
+                    href={telHref}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[1.25rem] border border-emerald-200 bg-white px-6 py-3 font-headline font-bold text-emerald-900 transition hover:bg-emerald-50 active:scale-95"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                    WhatsApp did not open? Call {PHONE_DISPLAY}
+                  </a>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-full rounded-[1.25rem] bg-slate-950 px-6 py-3 font-headline font-bold text-white transition hover:bg-emerald-800 active:scale-95"
+                    className="min-h-12 w-full rounded-[1.25rem] bg-slate-950 px-6 py-3 font-headline font-bold text-white transition hover:bg-emerald-800 active:scale-95"
                   >
                     Close
                   </button>
@@ -213,7 +216,7 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
                     >
                       {serviceOptions.map((option) => (
                         <option key={option} value={option}>
-                          {option}
+                          {serviceLabels[option]}
                         </option>
                       ))}
                     </select>
@@ -228,18 +231,17 @@ export default function BookNowModal({ isOpen, onClose, initialService = FLIGHT_
 
                   <button
                     type="submit"
-                    disabled={isLoading}
                     className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-[1.35rem] bg-slate-950 px-6 py-3.5 font-headline font-black text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] transition hover:bg-emerald-800 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                        Sending...
-                      </>
-                    ) : (
-                      'Submit Request'
-                    )}
+                    Send on WhatsApp
                   </button>
+                  <a
+                    href={telHref}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[1.35rem] border border-white/80 bg-white/70 px-6 py-3 font-headline text-sm font-bold text-slate-800 shadow-sm transition hover:bg-white active:scale-95"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                    Or call {PHONE_DISPLAY}
+                  </a>
                 </form>
               )}
             </div>

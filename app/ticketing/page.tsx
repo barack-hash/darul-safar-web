@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import TicketingPage from '@/components/TicketingPage';
 
 export const metadata: Metadata = {
-  title: 'Global Ticketing | Darul Safar',
+  title: 'Global Ticketing',
   description: 'International flight ticketing and logistics through Darul Safar’s airline partner network.'
 };
 

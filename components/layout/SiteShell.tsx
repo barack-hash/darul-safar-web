@@ -6,11 +6,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Globe,
   ChevronDown,
-  Send,
   Menu,
   X,
-  AlertCircle,
-  CheckCircle,
+  Phone,
+  MessageCircle,
+  MapPin,
   Moon,
   Plane,
   FileText,
@@ -20,6 +20,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import BookNowModal, { type BookNowService } from '@/components/BookNowModal';
 import { useLanguage, type Lang } from '@/context/LanguageContext';
+import { MAP_PATH, OFFICE_ADDRESS, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 
 type PageKey = 'home' | 'pilgrimage' | 'ticketing' | 'visas' | 'tools';
 
@@ -55,9 +56,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const currentPage = pathToPage(pathname || '/');
   const [scrolled, setScrolled] = useState(false);
   const [mobileBookFabVisible, setMobileBookFabVisible] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterState, setNewsletterState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [newsletterMessage, setNewsletterMessage] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -106,58 +104,20 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (searchParams.get('book') === 'flight') {
-      setBookNowInitialService('Flight');
-      setIsBookNowModalOpen(true);
-      router.replace('/', { scroll: false });
-    }
+    const book = searchParams.get('book');
+    if (!book) return;
+    const service: BookNowService = book === 'pilgrimage' ? 'Pilgrimage' : book === 'visa' ? 'Visa' : 'Flight';
+    setBookNowInitialService(service);
+    setIsBookNowModalOpen(true);
+    router.replace('/', { scroll: false });
   }, [searchParams, router]);
 
-  const newsletterStatusText = {
-    en: {
-      invalid: 'Please enter a valid email address.',
-      success: 'Thanks for subscribing. We will keep you updated.',
-      error: 'Could not complete subscription. Please try again.'
-    },
-    ar: {
-      invalid: 'يرجى إدخال بريد إلكتروني صالح.',
-      success: 'شكراً لاشتراكك. سنبقيك على اطلاع.',
-      error: 'تعذر إكمال الاشتراك. يرجى المحاولة مرة أخرى.'
-    },
-    am: {
-      invalid: 'እባክዎ ትክክለኛ ኢሜይል ያስገቡ።',
-      success: 'ስለተመዘገቡ እናመሰግናለን። ዜናዎችን እናዘምናለን።',
-      error: 'ምዝገባውን ማጠናቀቅ አልተቻለም። እባክዎ ዳግም ይሞክሩ።'
-    },
-    om: {
-      invalid: 'Maaloo email sirrii galchi.',
-      success: 'Galatoomi subscribe goote. Odeeffannoo siif ni erra.',
-      error: 'Galmeen xumuramuu hin dandeenye. Maaloo irra deebi aa yaali.'
-    }
+  const contactText = {
+    en: { call: 'Call us', whatsapp: 'Message us on WhatsApp', map: 'Open in Google Maps' },
+    ar: { call: 'اتصل بنا', whatsapp: 'راسلنا على واتساب', map: 'افتح في خرائط جوجل' },
+    am: { call: 'ይደውሉልን', whatsapp: 'በዋትስአፕ ይጻፉልን', map: 'በጉግል ካርታ ይክፈቱ' },
+    om: { call: 'Nuuf bilbilaa', whatsapp: 'WhatsApp irratti nuuf barreessaa', map: 'Google Maps irratti bani' }
   }[lang];
-
-  const handleNewsletterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setNewsletterMessage('');
-
-    const normalizedEmail = newsletterEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setNewsletterState('error');
-      setNewsletterMessage(newsletterStatusText.invalid);
-      return;
-    }
-
-    setNewsletterState('submitting');
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      setNewsletterState('success');
-      setNewsletterMessage(newsletterStatusText.success);
-      setNewsletterEmail('');
-    } catch {
-      setNewsletterState('error');
-      setNewsletterMessage(newsletterStatusText.error);
-    }
-  };
 
   const navLinkClass = (page: PageKey) =>
     `relative inline-block pb-1 font-headline text-sm font-bold tracking-tight transition-colors duration-300 ${
@@ -494,7 +454,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             aria-hidden
           />
 
-          <div className="relative z-10 grid grid-cols-1 gap-12 md:grid-cols-4">
+          <div className="relative z-10 grid grid-cols-1 gap-12 md:grid-cols-3">
             <div className="space-y-4 md:col-span-1">
               <span className="font-black tracking-[-0.04em] text-2xl">
                 <span className="text-white">DARUL</span>
@@ -505,7 +465,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 <h4 className="mb-2 font-headline text-xs font-bold uppercase tracking-widest text-white">
                   {t.footer.hq}
                 </h4>
-                <p className="font-body text-sm text-white/65">{t.footer.location}</p>
+                <p className="font-body text-sm text-white/65">{OFFICE_ADDRESS}</p>
               </div>
             </div>
 
@@ -545,69 +505,49 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
 
-            <div className="space-y-4">
-              <h4 className="mb-4 font-headline text-xs font-bold uppercase tracking-widest text-white">
-                {t.footer.legal}
-              </h4>
-              <ul className="space-y-3">
-                <li>
-                  <a href="#" className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
-                    {t.footer.terms}
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
-                    {t.footer.privacy}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
             <div className="space-y-4 md:col-span-1">
               <h4 className="mb-4 font-headline text-xs font-bold uppercase tracking-widest text-white">
                 {t.footer.stayConnected}
               </h4>
-              <p className="mb-4 font-body text-sm text-white/65">{t.footer.newsletterDesc}</p>
-              <form className="relative space-y-3" onSubmit={handleNewsletterSubmit}>
-                {newsletterState !== 'idle' && newsletterState !== 'submitting' && newsletterMessage && (
-                  <div
-                    className={`flex items-start gap-2 rounded-xl border px-3 py-2 font-body text-xs ${
-                      newsletterState === 'success'
-                        ? 'border-emerald-300/30 bg-emerald-400/10 text-emerald-100'
-                        : 'border-red-300/30 bg-red-400/10 text-red-100'
-                    }`}
+              <ul className="space-y-2">
+                <li>
+                  <a
+                    href={telHref}
+                    className="flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
                   >
-                    {newsletterState === 'success' ? (
-                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                    ) : (
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                    )}
-                    <span>{newsletterMessage}</span>
-                  </div>
-                )}
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={newsletterEmail}
-                    onChange={(e) => {
-                      setNewsletterEmail(e.target.value);
-                      if (newsletterState !== 'idle') {
-                        setNewsletterState('idle');
-                        setNewsletterMessage('');
-                      }
-                    }}
-                    placeholder={t.footer.emailPlaceholder}
-                    className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 pr-14 text-sm text-white placeholder:text-white/35 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-                  />
-                  <button
-                    type="submit"
-                    disabled={newsletterState === 'submitting'}
-                    className="absolute bottom-1.5 right-1.5 top-1.5 flex items-center justify-center rounded-lg bg-white px-3 text-slate-950 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-70"
+                    <Phone className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium text-white/65">{contactText.call}</span>
+                      <span dir="ltr" className="block">{PHONE_DISPLAY}</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={whatsappUrl('Salam Darul Safar, I have a question.')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
                   >
-                    <Send className="h-4 w-4" aria-hidden />
-                  </button>
-                </div>
-              </form>
+                    <MessageCircle className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+                    <span className="min-w-0">{contactText.whatsapp}</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={MAP_PATH}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
+                  >
+                    <MapPin className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium text-white/65">{contactText.map}</span>
+                      <span className="block">{OFFICE_ADDRESS}</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
 

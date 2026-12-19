@@ -18,6 +18,7 @@ import {
   Landmark,
   Globe2
 } from 'lucide-react';
+import { openWhatsApp } from '@/lib/site';
 import { useLanguage } from '@/context/LanguageContext';
 import AirportAutocomplete from './AirportAutocomplete';
 
@@ -298,15 +299,9 @@ export default function TicketingPage() {
       .replace('{passengers}', formData.passengers || '1');
     
     try {
-      const encodedMsg = encodeURIComponent(msg);
-      const win = window.open(`https://wa.me/251911000000?text=${encodedMsg}`, '_blank');
-      if (win) {
-        setSubmitState('success');
-        setSubmitMessage(statusText.success);
-      } else {
-        setSubmitState('error');
-        setSubmitMessage(statusText.error);
-      }
+      openWhatsApp(msg);
+      setSubmitState('success');
+      setSubmitMessage(statusText.success);
     } catch (error) {
       console.error('Error opening WhatsApp', error);
       setSubmitState('error');

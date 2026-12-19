@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle, AlertCircle, Send, Globe2, FileText, Camera, Landmark, Files, MessageCircle, ClipboardList } from 'lucide-react';
+import { openWhatsApp } from '@/lib/site';
 import { useLanguage } from '@/context/LanguageContext';
 import DestinationAutocomplete from './DestinationAutocomplete';
 
@@ -37,7 +38,7 @@ const translations = {
       sending: "Sending...",
     },
     options: {
-      types: ["Umrah/Hajj", "Work", "Medical", "Education", "Tourist"],
+      types: ["Umrah", "Work", "Medical", "Education", "Tourist"],
       destinations: ["Saudi Arabia", "Dubai/UAE", "Thailand", "Turkey", "Schengen"],
       months: ["Next 30 Days", "Within 3 Months", "Plan for Next Year"]
     },
@@ -113,7 +114,7 @@ const translations = {
       sending: "جاري الإرسال...",
     },
     options: {
-      types: ["عمرة/حج", "عمل", "طبي", "تعليم", "سياحة"],
+      types: ["عمرة", "عمل", "طبي", "تعليم", "سياحة"],
       destinations: ["المملكة العربية السعودية", "دبي/الإمارات", "تايلاند", "تركيا", "شنغن"],
       months: ["خلال 30 يوماً", "خلال 3 أشهر", "خطة للعام القادم"]
     },
@@ -189,7 +190,7 @@ const translations = {
       sending: "በመላክ ላይ...",
     },
     options: {
-      types: ["ዑምራ/ሐጅ", "ስራ", "ህክምና", "ትምህርት", "ቱሪስት"],
+      types: ["ዑምራ", "ስራ", "ህክምና", "ትምህርት", "ቱሪስት"],
       destinations: ["ሳዑዲ አረቢያ", "ዱባይ/አረብ ኤምሬትስ", "ታይላንድ", "ቱርክ", "ሼንገን"],
       months: ["በቀጣይ 30 ቀናት", "በ3 ወራት ውስጥ", "ለሚቀጥለው ዓመት እቅድ"]
     },
@@ -266,7 +267,7 @@ const translations = {
       sending: "Ergamaa Jira...",
     },
     options: {
-      types: ["Umrah/Hajjii", "Hojii", "Yaala", "Barnoota", "Turistii"],
+      types: ["Umrah", "Hojii", "Yaala", "Barnoota", "Turistii"],
       destinations: ["Saawud Arabiyaa", "Dubay/UAE", "Taaylaandi", "Tarkii", "Schengen"],
       months: ["Guyyoota 30 Itti Aanan", "Ji'oota 3 Keessatti", "Karoora Bara Itti Aanuu"]
     },
@@ -428,7 +429,7 @@ export default function VisaPage() {
     const isDubai = normalizedDest.includes('dubai') || normalizedDest.includes('united arab emirates') || dest === t.options.destinations[1];
     const isSchengen = normalizedDest.includes('schengen') || dest === t.options.destinations[4];
 
-    if (isSaudi && type === t.options.types[0]) return t.requirements.sets.saudiUmrah; // Saudi Arabia + Umrah/Hajj
+    if (isSaudi && type === t.options.types[0]) return t.requirements.sets.saudiUmrah; // Saudi Arabia + Umrah
     if (isSaudi && type === t.options.types[1]) return t.requirements.sets.saudiWork; // Saudi Arabia + Work
     if (isDubai && type === t.options.types[4]) return t.requirements.sets.dubaiTourist; // Dubai/UAE + Tourist
     if (isSchengen) return t.requirements.sets.schengen; // Schengen
@@ -450,8 +451,7 @@ export default function VisaPage() {
       .replace('{financialDesc}', activeReqs.financialDesc)
       .replace('{docsDesc}', activeReqs.docsDesc);
       
-    const encodedMsg = encodeURIComponent(msg);
-    window.open(`https://wa.me/251911000000?text=${encodedMsg}`, '_blank');
+    openWhatsApp(msg);
   };
 
   const scrollToForm = () => {

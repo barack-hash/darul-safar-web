@@ -103,7 +103,7 @@ interface Translations {
       desc: string;
       inclusions: string[];
     };
-    premiumHajj: {
+    premiumUmrah: {
       title: string;
       desc: string;
       inclusions: string[];
@@ -154,7 +154,7 @@ const translations: Record<Lang, Translations> = {
     },
     services: {
       pilgrimage: "Religious Pilgrimage",
-      pilgrimageDesc: "Premium Umrah, Hajj, and Ziyarah Tours to the holy cities with expert guidance.",
+      pilgrimageDesc: "Premium Umrah and Ziyarah tours to the holy cities with expert guidance.",
       ticketing: "Global Air Ticketing",
       ticketingDesc: "Seamless flight arrangements through our elite airline network. Best rates guaranteed.",
       visas: "Visa & Document Services",
@@ -221,21 +221,21 @@ const translations: Record<Lang, Translations> = {
     },
     pilgrimagePage: {
       title: "The Sacred Journey",
-      subtitle: "Embark on a spiritually enriching experience with our meticulously planned Umrah and Hajj packages.",
+      subtitle: "Embark on a spiritually enriching experience with our meticulously planned Umrah packages.",
       packagesTitle: "Our Packages",
       economyUmrah: {
         title: "Economy Umrah",
         desc: "A comfortable and affordable journey to the holy cities.",
         inclusions: ["Visa Processing", "Round-trip Flights", "3-Star Hotel (1km from Haram)", "Ground Transportation", "5L Zamzam Water"]
       },
-      premiumHajj: {
-        title: "Premium Hajj",
-        desc: "An exceptional, fully-guided Hajj experience with premium amenities.",
-        inclusions: ["Hajj Visa Processing", "Direct Flights", "5-Star Hotel (Facing Haram)", "VIP Tents in Mina & Arafat", "Dedicated Scholar Guidance"]
+      premiumUmrah: {
+        title: "Premium Umrah",
+        desc: "An exceptional, fully-guided Umrah experience with premium amenities.",
+        inclusions: ["Umrah Visa Processing", "Direct Flights", "5-Star Hotel (Facing Haram)", "Private Ground Transportation", "Dedicated Scholar Guidance"]
       },
       discussWhatsApp: "Discuss on WhatsApp",
       heroCtaText: "Guided pilgrimage planning with visa, flight, hotel, and preparation support.",
-      heroServicePill: "Umrah • Hajj • Ziyarah",
+      heroServicePill: "Umrah • Ziyarah",
       packagesEyebrow: "Sacred travel, carefully arranged",
       progressTitle: "Progress",
       progressText: "{count} of 8 items packed",
@@ -254,11 +254,11 @@ const translations: Record<Lang, Translations> = {
     }
   },
   ar: {
-    nav: { home: "الرئيسية", pilgrimage: "الحج والعمرة", ticketing: "التذاكر", visas: "التأشيرات", tools: "الأدوات", solutions: "الحلول", services: "الخدمات", staffSignIn: "دخول الموظفين" },
+    nav: { home: "الرئيسية", pilgrimage: "العمرة", ticketing: "التذاكر", visas: "التأشيرات", tools: "الأدوات", solutions: "الحلول", services: "الخدمات", staffSignIn: "دخول الموظفين" },
     hero: { 
       tag: "رسام الخرائط العالمي", 
       headline: "ربط المسافرين الإثيوبيين بالعالم.", 
-      subtitle: "تقدم دار السفر للسياحة والتجارة حلول سفر عالمية المستوى للحج والعمرة، وحجز التذاكر العالمية، والخدمات اللوجستية المتخصصة.", 
+      subtitle: "تقدم دار السفر للسياحة والتجارة حلول سفر عالمية المستوى للعمرة، وحجز التذاكر العالمية، والخدمات اللوجستية المتخصصة.", 
       bookUmrah: "احجز عمرة", 
       globalTicketing: "تذاكر عالمية",
       cta: "احجز الآن"
@@ -277,8 +277,8 @@ const translations: Record<Lang, Translations> = {
       copyright: "© 2026 دار السفر للسياحة والتجارة. جميع الحقوق محفوظة."
     },
     services: {
-      pilgrimage: "الحج والعمرة",
-      pilgrimageDesc: "رحلات عمرة وحج وزيارة فاخرة إلى المدن المقدسة مع إرشاد خبير.",
+      pilgrimage: "العمرة",
+      pilgrimageDesc: "رحلات عمرة وزيارة فاخرة إلى المدن المقدسة مع إرشاد خبير.",
       ticketing: "تذاكر طيران عالمية",
       ticketingDesc: "ترتيبات طيران سلسة من خلال شبكة خطوطنا الجوية النخبة. أفضل الأسعار مضمونة.",
       visas: "خدمات التأشيرات والمستندات",
@@ -288,7 +288,7 @@ const translations: Record<Lang, Translations> = {
     },
     homePage: {
       serviceEyebrow: "خدمات السفر",
-      serviceStatement: "من تجهيز رحلات الحج والعمرة إلى التأشيرات وحجز التذاكر والخدمات اللوجستية، تساعد دار السفر المسافرين الإثيوبيين على التحرك بوضوح وكرامة وثقة.",
+      serviceStatement: "من تجهيز رحلات العمرة إلى التأشيرات وحجز التذاكر والخدمات اللوجستية، تساعد دار السفر المسافرين الإثيوبيين على التحرك بوضوح وكرامة وثقة.",
       valueCards: {
         guidance: {
           title: "إرشاد متميز",
@@ -299,7 +299,7 @@ const translations: Record<Lang, Translations> = {
           desc: "تنظيم الرحلات والمسارات والوثائق والمواعيد بطريقة احترافية."
         },
         pilgrimage: {
-          title: "رعاية الحج والعمرة",
+          title: "رعاية المعتمرين",
           desc: "دعم مبني على الثقة والاستعداد ومعنى الرحلة."
         }
       },
@@ -345,21 +345,21 @@ const translations: Record<Lang, Translations> = {
     },
     pilgrimagePage: {
       title: "الرحلة المقدسة",
-      subtitle: "انطلق في تجربة روحانية غنية مع باقات العمرة والحج المخطط لها بعناية.",
+      subtitle: "انطلق في تجربة روحانية غنية مع باقات العمرة المخطط لها بعناية.",
       packagesTitle: "باقاتنا",
       economyUmrah: {
         title: "عمرة اقتصادية",
         desc: "رحلة مريحة وبأسعار معقولة إلى المدن المقدسة.",
         inclusions: ["استخراج التأشيرة", "رحلات طيران ذهاب وعودة", "فندق 3 نجوم (1 كم من الحرم)", "المواصلات البرية", "5 لتر ماء زمزم"]
       },
-      premiumHajj: {
-        title: "حج مميز",
-        desc: "تجربة حج استثنائية وموجهة بالكامل مع وسائل راحة فاخرة.",
-        inclusions: ["استخراج تأشيرة الحج", "رحلات طيران مباشرة", "فندق 5 نجوم (مواجه للحرم)", "خيام كبار الشخصيات في منى وعرفات", "إرشاد ديني متخصص"]
+      premiumUmrah: {
+        title: "عمرة مميزة",
+        desc: "تجربة عمرة استثنائية وموجهة بالكامل مع وسائل راحة فاخرة.",
+        inclusions: ["استخراج تأشيرة العمرة", "رحلات طيران مباشرة", "فندق 5 نجوم (مواجه للحرم)", "نقل بري خاص", "إرشاد ديني متخصص"]
       },
       discussWhatsApp: "تواصل عبر واتساب",
-      heroCtaText: "تخطيط موجه للحج والعمرة مع دعم التأشيرة والطيران والفندق والاستعداد للرحلة.",
-      heroServicePill: "عمرة • حج • زيارة",
+      heroCtaText: "تخطيط موجه للعمرة مع دعم التأشيرة والطيران والفندق والاستعداد للرحلة.",
+      heroServicePill: "عمرة • زيارة",
       packagesEyebrow: "سفر إيماني مرتب بعناية",
       progressTitle: "التقدم",
       progressText: "{count} من 8 عناصر تم تجهيزها",
@@ -370,7 +370,7 @@ const translations: Record<Lang, Translations> = {
       guideTitle: "دليل الحاج والمعتمر",
       guideSubtitle: "خطوات العمرة المبسطة.",
       steps: {
-        ihram: { title: "1. الإحرام", desc: "حالة النقاء والنية المقدسة. يغتسل الحجاج، ويرتدون ملابس الإحرام، ويلبون قبل تجاوز الميقات." },
+        ihram: { title: "1. الإحرام", desc: "حالة النقاء والنية المقدسة. يغتسل المعتمرون، ويرتدون ملابس الإحرام، ويلبون قبل تجاوز الميقات." },
         tawaf: { title: "2. الطواف", desc: "الدوران حول الكعبة سبعة أشواط عكس عقارب الساعة، تعبيراً عن التفاني والوحدة مع المؤمنين في جميع أنحاء العالم." },
         sai: { title: "3. السعي", desc: "المشي سبعة أشواط بين تلي الصفا والمروة، تكريماً لإيمان وصبر السيدة هاجر." },
         halq: { title: "4. الحلق / التقصير", desc: "حلق الشعر أو تقصيره، يرمز إلى التواضع، والولادة الروحية الجديدة، وإتمام مناسك العمرة." }
@@ -378,11 +378,11 @@ const translations: Record<Lang, Translations> = {
     }
   },
   am: {
-    nav: { home: "ዋና ገፅ", pilgrimage: "ሐጅ እና ዑምራ", ticketing: "ትኬት", visas: "ቪዛ", tools: "መሳሪያዎች", solutions: "መፍትሄዎች", services: "አገልግሎቶች", staffSignIn: "የሰራተኞች መግቢያ" },
+    nav: { home: "ዋና ገፅ", pilgrimage: "ዑምራ", ticketing: "ትኬት", visas: "ቪዛ", tools: "መሳሪያዎች", solutions: "መፍትሄዎች", services: "አገልግሎቶች", staffSignIn: "የሰራተኞች መግቢያ" },
     hero: { 
       tag: "ዓለም አቀፍ ካርታ አዘጋጅ", 
       headline: "ኢትዮጵያውያን ተጓዦችን ከዓለም ጋር ማገናኘት።", 
-      subtitle: "ዳሩል ሰፈር የጉዞ እና ንግድ ለሐጅ እና ዑምራ፣ ለአለም አቀፍ ትኬት እና ለልዩ ሎጂስቲክስ አለም አቀፍ ደረጃቸውን የጠበቁ የጉዞ መፍትሄዎችን ይሰጣል።", 
+      subtitle: "ዳሩል ሰፈር የጉዞ እና ንግድ ለዑምራ፣ ለአለም አቀፍ ትኬት እና ለልዩ ሎጂስቲክስ አለም አቀፍ ደረጃቸውን የጠበቁ የጉዞ መፍትሄዎችን ይሰጣል።", 
       bookUmrah: "ዑምራ ይመዝገቡ", 
       globalTicketing: "ዓለም አቀፍ ትኬት",
       cta: "አሁን ይመዝገቡ"
@@ -402,7 +402,7 @@ const translations: Record<Lang, Translations> = {
     },
     services: {
       pilgrimage: "የሃይማኖት ጉዞ",
-      pilgrimageDesc: "ፕሪሚየም ዑምራ፣ ሐጅ እና ዚያራ ጉብኝቶች ወደ ቅዱሳን ከተሞች ከባለሙያ መመሪያ ጋር።",
+      pilgrimageDesc: "ፕሪሚየም ዑምራ እና ዚያራ ጉብኝቶች ወደ ቅዱሳን ከተሞች ከባለሙያ መመሪያ ጋር።",
       ticketing: "ዓለም አቀፍ የአየር ትኬት",
       ticketingDesc: "በእኛ ምርጥ የአየር መንገድ አውታረ መረብ በኩል እንከን የለሽ የበረራ ዝግጅቶች። ምርጥ ዋጋዎች የተረጋገጡ ናቸው።",
       visas: "የቪዛ እና የሰነድ አገልግሎቶች",
@@ -412,7 +412,7 @@ const translations: Record<Lang, Translations> = {
     },
     homePage: {
       serviceEyebrow: "የጉዞ አገልግሎቶች",
-      serviceStatement: "ዳሩል ሰፈር ከዑምራና ሐጅ ዝግጅት እስከ ቪዛ፣ የአየር ትኬትና የጉዞ አቀናበር ድረስ ኢትዮጵያውያን ተጓዦች በግልጽነት፣ በክብርና በመተማመን እንዲጓዙ ያግዛል።",
+      serviceStatement: "ዳሩል ሰፈር ከዑምራ ዝግጅት እስከ ቪዛ፣ የአየር ትኬትና የጉዞ አቀናበር ድረስ ኢትዮጵያውያን ተጓዦች በግልጽነት፣ በክብርና በመተማመን እንዲጓዙ ያግዛል።",
       valueCards: {
         guidance: {
           title: "የባለሙያ መመሪያ",
@@ -423,7 +423,7 @@ const translations: Record<Lang, Translations> = {
           desc: "በረራ፣ መንገድ፣ ሰነድና የጊዜ አቀናበር በተደራጀ ሂደት።"
         },
         pilgrimage: {
-          title: "የዑምራና ሐጅ እንክብካቤ",
+          title: "የዑምራ እንክብካቤ",
           desc: "በመተማመን፣ በዝግጅትና በትርጉም የተመሠረተ ድጋፍ።"
         }
       },
@@ -469,21 +469,21 @@ const translations: Record<Lang, Translations> = {
     },
     pilgrimagePage: {
       title: "ቅዱስ ጉዞ",
-      subtitle: "በጥንቃቄ ከተዘጋጁት የዑምራ እና የሐጅ ፓኬጆቻችን ጋር በመንፈሳዊ የበለጸገ ተሞክሮ ይጀምሩ።",
+      subtitle: "በጥንቃቄ ከተዘጋጁት የዑምራ ፓኬጆቻችን ጋር በመንፈሳዊ የበለጸገ ተሞክሮ ይጀምሩ።",
       packagesTitle: "የእኛ ፓኬጆች",
       economyUmrah: {
         title: "ኢኮኖሚ ዑምራ",
         desc: "ወደ ቅዱሳን ከተሞች ምቹ እና ተመጣጣኝ ጉዞ።",
         inclusions: ["የቪዛ ሂደት", "የደርሶ መልስ በረራዎች", "ባለ 3-ኮከብ ሆቴል (ከሐረም 1 ኪ.ሜ)", "የየብስ ትራንስፖርት", "5 ሊትር የዘምዘም ውሃ"]
       },
-      premiumHajj: {
-        title: "ፕሪሚየም ሐጅ",
-        desc: "ልዩ እና ሙሉ በሙሉ የተመራ የሐጅ ተሞክሮ ከፕሪሚየም አገልግሎቶች ጋር።",
-        inclusions: ["የሐጅ ቪዛ ሂደት", "ቀጥታ በረራዎች", "ባለ 5-ኮከብ ሆቴል (ሐረምን የሚመለከት)", "በሚና እና አረፋት የቪአይፒ ድንኳኖች", "የተሰጠ የሊቃውንት መመሪያ"]
+      premiumUmrah: {
+        title: "ፕሪሚየም ዑምራ",
+        desc: "ልዩ እና ሙሉ በሙሉ የተመራ የዑምራ ተሞክሮ ከፕሪሚየም አገልግሎቶች ጋር።",
+        inclusions: ["የዑምራ ቪዛ ሂደት", "ቀጥታ በረራዎች", "ባለ 5-ኮከብ ሆቴል (ሐረምን የሚመለከት)", "የግል የየብስ ትራንስፖርት", "የተሰጠ የሊቃውንት መመሪያ"]
       },
       discussWhatsApp: "በዋትስአፕ ያነጋግሩን",
-      heroCtaText: "ከቪዛ፣ በረራ፣ ሆቴል እና የጉዞ ዝግጅት ድጋፍ ጋር የተመራ የሐጅና ዑምራ እቅድ።",
-      heroServicePill: "ዑምራ • ሐጅ • ዚያራ",
+      heroCtaText: "ከቪዛ፣ በረራ፣ ሆቴል እና የጉዞ ዝግጅት ድጋፍ ጋር የተመራ የዑምራ እቅድ።",
+      heroServicePill: "ዑምራ • ዚያራ",
       packagesEyebrow: "በጥንቃቄ የተዘጋጀ ቅዱስ ጉዞ",
       progressTitle: "ሂደት",
       progressText: "ከ8 እቃዎች {count} ተዘጋጅተዋል",
@@ -502,11 +502,11 @@ const translations: Record<Lang, Translations> = {
     }
   },
   om: {
-    nav: { home: "Fuula Duraa", pilgrimage: "Hajjii fi Umrah", ticketing: "Tikeetii", visas: "Viizaa", tools: "Meeshaalee", solutions: "Furmaata", services: "Tajaajiloota", staffSignIn: "Seensa hojjettootaa" },
+    nav: { home: "Fuula Duraa", pilgrimage: "Umrah", ticketing: "Tikeetii", visas: "Viizaa", tools: "Meeshaalee", solutions: "Furmaata", services: "Tajaajiloota", staffSignIn: "Seensa hojjettootaa" },
     hero: { 
       tag: "Kaartaa Idil-addunyaa", 
       headline: "Imaltoota Itoophiyaa Addunyaa Waliin Walquunnamsiisuu.", 
-      subtitle: "Darul Safar Travel & Trading furmaata imalaa sadarkaa addunyaa hajjii fi umrah, tikeetii idil-addunyaa fi loojistiksii adda ta'eef ni dhiyeessa.", 
+      subtitle: "Darul Safar Travel & Trading furmaata imalaa sadarkaa addunyaa umrah, tikeetii idil-addunyaa fi loojistiksii adda ta'eef ni dhiyeessa.", 
       bookUmrah: "Umrah Galmeessi", 
       globalTicketing: "Tikeetii Idil-addunyaa",
       cta: "Amma Galmeessi"
@@ -526,7 +526,7 @@ const translations: Record<Lang, Translations> = {
     },
     services: {
       pilgrimage: "Imala Amantii",
-      pilgrimageDesc: "Daawwannaa Umrah, Hajjii fi Ziyarah sadarkaa olaanaa gara magaalota qulqulluutti qajeelfama ogeessotaan.",
+      pilgrimageDesc: "Daawwannaa Umrah fi Ziyarah sadarkaa olaanaa gara magaalota qulqulluutti qajeelfama ogeessotaan.",
       ticketing: "Tikeetii Xiyyaaraa Idil-addunyaa",
       ticketingDesc: "Qophii balalii rakkoo hin qabne karaa cimina daandii xiyyaaraa keenyaa. Gatiin gaariin mirkanaa'aadha.",
       visas: "Tajaajila Viizaa fi Sanadaa",
@@ -536,7 +536,7 @@ const translations: Record<Lang, Translations> = {
     },
     homePage: {
       serviceEyebrow: "Tajaajila imalaa",
-      serviceStatement: "Qophii Umraa fi Hajjii irraa kaasee hanga viizaa, tikkeettii xiyyaaraa, fi qindoomina imalaatti, Darul Safar imaltoota Itoophiyaa iftoomina, kabaja, fi amantaa waliin akka imalan gargaara.",
+      serviceStatement: "Qophii Umraa irraa kaasee hanga viizaa, tikkeettii xiyyaaraa, fi qindoomina imalaatti, Darul Safar imaltoota Itoophiyaa iftoomina, kabaja, fi amantaa waliin akka imalan gargaara.",
       valueCards: {
         guidance: {
           title: "Qajeelfama olaanaa",
@@ -593,21 +593,21 @@ const translations: Record<Lang, Translations> = {
     },
     pilgrimagePage: {
       title: "Imala Qulqulluu",
-      subtitle: "Paakeejiiwwan Umrah fi Hajjii keenya of eeggannoon karoorfaman waliin muuxannoo hafuuraan badhaadhe eegalaa.",
+      subtitle: "Paakeejiiwwan Umrah keenya of eeggannoon karoorfaman waliin muuxannoo hafuuraan badhaadhe eegalaa.",
       packagesTitle: "Paakeejiiwwan Keenya",
       economyUmrah: {
         title: "Umrah Ikoonomii",
         desc: "Imala mijataa fi gatii madaalawaan gara magaalota qulqulluutti.",
         inclusions: ["Adeemsa Viizaa", "Balali'aa Deddeebii", "Hoteela Urjii 3 (Haram irraa kiilomeetira 1)", "Geejjiba Lafa Irraa", "Bishaan Zamzam Liitira 5"]
       },
-      premiumHajj: {
-        title: "Hajjii Piriimiyemii",
-        desc: "Muuxannoo Hajjii adda ta'ee fi guutuun qajeelfamu, tajaajiloota piriimiyemii waliin.",
-        inclusions: ["Adeemsa Viizaa Hajjii", "Balali'aa Kallattii", "Hoteela Urjii 5 (Haram kan ilaalu)", "Dunkaana VIP Minaa fi Arafaa keessatti", "Qajeelfama Hayyootaa Addaa"]
+      premiumUmrah: {
+        title: "Umrah Piriimiyemii",
+        desc: "Muuxannoo Umrah adda ta'ee fi guutuun qajeelfamu, tajaajiloota piriimiyemii waliin.",
+        inclusions: ["Adeemsa Viizaa Umrah", "Balali'aa Kallattii", "Hoteela Urjii 5 (Haram kan ilaalu)", "Geejjiba Lafa Irraa Dhuunfaa", "Qajeelfama Hayyootaa Addaa"]
       },
       discussWhatsApp: "WhatsApp irratti Mari'adhaa",
-      heroCtaText: "Karoora Hajjii fi Umraa qajeelfamaa, deeggarsa viizaa, balalii, hoteelaa fi qophii imalaa waliin.",
-      heroServicePill: "Umrah • Hajjii • Ziyarah",
+      heroCtaText: "Karoora Umraa qajeelfamaa, deeggarsa viizaa, balalii, hoteelaa fi qophii imalaa waliin.",
+      heroServicePill: "Umrah • Ziyarah",
       packagesEyebrow: "Imala amantii of eeggannoon qindaa'e",
       progressTitle: "Adeemsa",
       progressText: "Wantoota 8 keessaa {count} qophaa'e",

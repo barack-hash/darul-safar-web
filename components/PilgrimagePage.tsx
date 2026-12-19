@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Droplets, RefreshCw, Footprints, Scissors, Plane, ChevronDown, FileText, Briefcase, Heart, Landmark } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { openWhatsApp } from '@/lib/site';
 import SectionHeader from './ui/SectionHeader';
 import PackageCard from './pilgrimage/PackageCard';
 import Image from 'next/image';
@@ -125,9 +126,7 @@ export default function PilgrimagePage() {
   ];
 
   const handleWhatsApp = (packageName: string) => {
-    const message = `Salam, I am interested in the ${packageName} for Umrah/Hajj.`;
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`https://wa.me/1234567890?text=${encodedMessage}`, '_blank');
+    openWhatsApp(`Salam Darul Safar, I am interested in the ${packageName} package.`);
   };
 
   const checklistData = [
@@ -265,14 +264,14 @@ export default function PilgrimagePage() {
               onCtaClick={() => handleWhatsApp(pageT.economyUmrah.title)}
             />
             <PackageCard
-              title={pageT.premiumHajj.title}
-              description={pageT.premiumHajj.desc}
-              inclusions={pageT.premiumHajj.inclusions}
+              title={pageT.premiumUmrah.title}
+              description={pageT.premiumUmrah.desc}
+              inclusions={pageT.premiumUmrah.inclusions}
               icon={Landmark}
               tone="amber"
               indexLabel="02"
               ctaLabel={pageT.discussWhatsApp}
-              onCtaClick={() => handleWhatsApp(pageT.premiumHajj.title)}
+              onCtaClick={() => handleWhatsApp(pageT.premiumUmrah.title)}
             />
           </div>
         </div>
@@ -478,7 +477,7 @@ export default function PilgrimagePage() {
                 {pageT.discussWhatsApp}
               </button>
               <span className="inline-flex min-h-14 w-full items-center justify-center rounded-[1.45rem] border border-white/20 bg-white/10 px-8 font-black text-white backdrop-blur-sm sm:w-auto">
-                {pageT.heroServicePill ?? 'Umrah • Hajj • Ziyarah'}
+                {pageT.heroServicePill ?? 'Umrah • Ziyarah'}
               </span>
             </div>
           </div>
