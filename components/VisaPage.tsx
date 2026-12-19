@@ -42,7 +42,7 @@ const translations = {
       destinations: ["Saudi Arabia", "Dubai/UAE", "Thailand", "Turkey", "Schengen"],
       months: ["Next 30 Days", "Within 3 Months", "Plan for Next Year"]
     },
-    success: "Thank you! A Darul Safar specialist has received your inquiry and will contact you shortly.",
+    success: "Thank you! WhatsApp has opened with your enquiry. Press send there and a Darul Safar specialist will reply to you.",
     disclaimer: "Visa issuance is at the sole discretion of the respective Embassy/Consulate.",
     requirements: {
       title: "At a Glance: Standard Requirements",
@@ -118,7 +118,7 @@ const translations = {
       destinations: ["المملكة العربية السعودية", "دبي/الإمارات", "تايلاند", "تركيا", "شنغن"],
       months: ["خلال 30 يوماً", "خلال 3 أشهر", "خطة للعام القادم"]
     },
-    success: "شكراً لك! لقد تلقى أخصائي دار السفر استفسارك وسيتصل بك قريباً.",
+    success: "شكراً لك! تم فتح واتساب مع استفسارك. اضغط إرسال هناك وسيرد عليك أخصائي دار السفر.",
     disclaimer: "إصدار التأشيرة يخضع لتقدير السفارة/القنصلية المعنية.",
     requirements: {
       title: "لمحة سريعة: المتطلبات الأساسية",
@@ -194,7 +194,7 @@ const translations = {
       destinations: ["ሳዑዲ አረቢያ", "ዱባይ/አረብ ኤምሬትስ", "ታይላንድ", "ቱርክ", "ሼንገን"],
       months: ["በቀጣይ 30 ቀናት", "በ3 ወራት ውስጥ", "ለሚቀጥለው ዓመት እቅድ"]
     },
-    success: "እናመሰግናለን! የዳሩል ሰፈር ባለሙያ ጥያቄዎን ተቀብሏል እና በቅርቡ ያነጋግርዎታል።",
+    success: "እናመሰግናለን! ዋትስአፕ ከጥያቄዎ ጋር ተከፍቷል። እዚያ «ላክ» የሚለውን ይጫኑ፤ የዳሩል ሰፈር ባለሙያ ይመልስልዎታል።",
     disclaimer: "ቪዛ መስጠት በሚመለከተው ኤምባሲ/ቆንስላ ውሳኔ ላይ የተመሰረተ ነው።",
     requirements: {
       title: "በአጭሩ፡ መደበኛ መስፈርቶች",
@@ -271,7 +271,7 @@ const translations = {
       destinations: ["Saawud Arabiyaa", "Dubay/UAE", "Taaylaandi", "Tarkii", "Schengen"],
       months: ["Guyyoota 30 Itti Aanan", "Ji'oota 3 Keessatti", "Karoora Bara Itti Aanuu"]
     },
-    success: "Galatoomaa! Ogeessi Darul Safar gaaffii keessan fudhateera, dhiyoottis isin quunnama.",
+    success: "Galatoomaa! WhatsApp gaaffii keessan waliin banameera. Achitti 'ergi' tuqaa; ogeessi Darul Safar isiniif deebisa.",
     disclaimer: "Viizaa kennuun murtee Embaasii/Qoonsilaa dhimmi ilaallatu qofa irratti hundaa'a.",
     requirements: {
       title: "Ilaalcha Tokkoon: Ulaagaalee Idilee",
@@ -322,7 +322,7 @@ export default function VisaPage() {
   const t = translations[lang as keyof typeof translations] ?? translations.en;
   const formRef = useRef<HTMLElement | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmitting = false;
   const [submitError, setSubmitError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   
@@ -388,36 +388,25 @@ export default function VisaPage() {
     return Object.keys(errors).length === 0 && !(!formData.visaType || !formData.destination || !formData.fullName || !formData.phone || !formData.month);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError('');
     if (!validateForm()) return;
-    setIsSubmitting(true);
-    
-    try {
-      const response = await fetch('https://formspree.io/f/mlgokzaw', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      });
-      
-      if (response.ok) {
-        setIsSubmitted(true);
-        setSubmitError('');
-        setFieldErrors({});
-        setFormData({ visaType: '', destination: '', fullName: '', phone: '', month: '' });
-      } else {
-        setSubmitError(statusText.submitError);
-      }
-    } catch (error) {
-      console.error("Error submitting form", error);
-      setSubmitError(statusText.submitError);
-    } finally {
-      setIsSubmitting(false);
-    }
+
+    // The enquiry goes to the Darul Safar WhatsApp number as a ready-to-send message.
+    openWhatsApp(
+      [
+        'Salam Darul Safar, I would like a visa consultation.',
+        `Visa type: ${formData.visaType}`,
+        `Destination: ${formData.destination}`,
+        `Travel month: ${formData.month}`,
+        `Name: ${formData.fullName.trim()}`,
+        `Phone: ${formData.phone.trim()}`
+      ].join('\n')
+    );
+    setIsSubmitted(true);
+    setFieldErrors({});
+    setFormData({ visaType: '', destination: '', fullName: '', phone: '', month: '' });
   };
 
   const getActiveReqSet = () => {

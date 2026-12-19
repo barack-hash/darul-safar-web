@@ -1,20 +1,19 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Darul Safar website
 
-# Run and deploy your AI Studio app
+Public website for Darul Safar Travel & Trading (www.darulsafar.com). Built with Next.js and deployed on Vercel from the `main` branch.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/5b34c0d3-aea4-455a-aef4-0950f6f4ec3b
+```bash
+npm install
+npm run dev
+```
 
-## Run Locally
+The site opens at http://localhost:3000. Copy `.env.example` to `.env.local` if you need the flight tracker.
 
-**Prerequisites:**  Node.js
+## Where things are
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- `lib/site.ts`: WhatsApp number, phone number and office address.
+- `next.config.ts`: the `/map` short link (edit `OFFICE_MAP_URL`) and security headers.
+- `app/`: pages and the flight-status API route.
+- `components/`, `context/`: page content and translations (English, Amharic, Arabic, Afaan Oromoo).
