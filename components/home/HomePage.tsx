@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import ServiceCard from '@/components/home/ServiceCard';
+import { requestBookNow } from '@/lib/site';
 
 const smoothEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -30,7 +31,7 @@ export default function HomePage() {
 
   return (
     <motion.main
-      initial="hidden"
+      initial={false}
       animate="show"
       transition={{ staggerChildren: 0.08 }}
       className="relative w-full overflow-hidden"
@@ -54,7 +55,7 @@ export default function HomePage() {
           <div className="relative w-full rounded-[2.25rem] border border-white/75 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.16)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2">
             <div className="relative isolate max-h-[560px] min-h-[500px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:max-h-none md:min-h-[720px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[calc(100vh-12rem)]">
               <Image
-                src="/hero-main.png"
+                src="/hero-main.jpg"
                 alt="Darul Safar premium travel experience"
                 fill
                 priority
@@ -69,7 +70,7 @@ export default function HomePage() {
 
               {/* Minimal top badge */}
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: smoothEase }}
                 className="absolute left-5 top-5 z-20 hidden rounded-full border border-white/30 bg-white/20 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_16px_50px_rgba(0,0,0,0.14)] backdrop-blur-2xl md:inline-flex md:items-center md:gap-2"
@@ -82,7 +83,7 @@ export default function HomePage() {
               <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-5 md:px-8 md:pb-8 lg:px-12 lg:pb-12">
                 <div className="max-w-4xl pb-52 md:pb-36 lg:pb-32">
                   <motion.h1
-                    initial={{ opacity: 0, y: 26 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.85, delay: 0.36, ease: smoothEase }}
                     className="max-w-4xl font-serif text-[2.75rem] font-black leading-[0.95] tracking-[-0.055em] text-white drop-shadow-[0_12px_35px_rgba(0,0,0,0.28)] md:text-7xl lg:text-[6.4rem]"
@@ -91,7 +92,7 @@ export default function HomePage() {
                   </motion.h1>
 
                   <motion.p
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.48, ease: smoothEase }}
                     className="mt-4 max-w-2xl text-sm leading-6 text-white/88 md:mt-6 md:text-xl md:leading-9"
@@ -102,7 +103,7 @@ export default function HomePage() {
 
                 {/* Bottom glass action bar - safely clipped inside hero */}
                 <motion.div
-                  initial={{ opacity: 0, y: 22 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.58, ease: smoothEase }}
                   className="absolute bottom-3 left-3 right-3 md:bottom-8 md:left-8 md:right-8 lg:bottom-10 lg:left-12 lg:right-12"
@@ -126,7 +127,7 @@ export default function HomePage() {
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:gap-3">
                         <button
                           type="button"
-                          onClick={() => router.push('/?book=pilgrimage')}
+                          onClick={() => requestBookNow('Pilgrimage')}
                           className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[1.15rem] bg-emerald-700 px-5 text-sm font-black text-white shadow-[0_18px_40px_rgba(4,120,87,0.28)] transition-all hover:bg-emerald-800 active:scale-95 md:min-h-14 md:rounded-[1.45rem] md:px-6"
                         >
                           {t.hero.bookUmrah}
@@ -153,7 +154,7 @@ export default function HomePage() {
       {/* QUIET TRANSITION / VALUE STRIP */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-20 md:px-8 md:pb-28">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-90px' }}
           transition={{ duration: 0.75, ease: smoothEase }}
@@ -187,7 +188,7 @@ export default function HomePage() {
       {/* SERVICES */}
       <section className="relative mx-auto w-full max-w-7xl px-4 pb-28 md:px-8 md:pb-36">
         <motion.div
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 1, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.75, ease: smoothEase }}
@@ -217,7 +218,7 @@ export default function HomePage() {
             tags={['Umrah', 'Ziyarah']}
             delay={0.05}
             color="teal"
-            image="/pilgrimage.png"
+            image="/pilgrimage.jpg"
             href="/pilgrimage"
           />
 
@@ -228,7 +229,7 @@ export default function HomePage() {
             tags={['Ethiopian', 'Qatar', 'Saudia', 'Emirates']}
             delay={0.1}
             color="blue"
-            image="/ticketing.png"
+            image="/ticketing.jpg"
             href="/ticketing"
           />
 
@@ -239,7 +240,7 @@ export default function HomePage() {
             tags={['Work', 'Tourist', 'Medical', 'Education']}
             delay={0.15}
             color="orange"
-            image="/visa-services.png"
+            image="/visa-services.jpg"
             href="/visas"
           />
 
@@ -250,7 +251,7 @@ export default function HomePage() {
             tags={['B2B Corporate', 'C2C Vacation']}
             delay={0.2}
             color="red"
-            image="/specialized-travel.png"
+            image="/specialized-travel.jpg"
             href="/tools"
           />
         </div>

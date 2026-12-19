@@ -11,6 +11,17 @@ export const PHONE_DISPLAY = '+251 953 914 500';
 export const OFFICE_ADDRESS = 'Torhailoch, in front of Amoudi Plaza, Addis Ababa';
 export const MAP_PATH = '/map';
 
+/**
+ * Opens the Book Now form from anywhere on the site.
+ * SiteShell listens for this event; pages do not need to know about the modal.
+ */
+export const BOOK_NOW_EVENT = 'darulsafar:book-now';
+export type BookNowServiceName = 'Visa' | 'Flight' | 'Pilgrimage';
+
+export function requestBookNow(service: BookNowServiceName): void {
+  window.dispatchEvent(new CustomEvent<BookNowServiceName>(BOOK_NOW_EVENT, { detail: service }));
+}
+
 export const telHref = `tel:${PHONE_E164}`;
 
 export function whatsappUrl(message?: string): string {

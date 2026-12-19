@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Globe,
   ChevronDown,
@@ -19,7 +19,15 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import BookNowModal, { type BookNowService } from '@/components/BookNowModal';
 import { useLanguage, type Lang } from '@/context/LanguageContext';
-import { MAP_PATH, OFFICE_ADDRESS, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
+import {
+  BOOK_NOW_EVENT,
+  MAP_PATH,
+  OFFICE_ADDRESS,
+  PHONE_DISPLAY,
+  telHref,
+  whatsappUrl,
+  type BookNowServiceName
+} from '@/lib/site';
 
 type PageKey = 'home' | 'pilgrimage' | 'ticketing' | 'visas' | 'tools';
 
@@ -51,7 +59,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const { lang, setLang, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const currentPage = pathToPage(pathname || '/');
   const [scrolled, setScrolled] = useState(false);
   const [mobileBookFabVisible, setMobileBookFabVisible] = useState(false);
@@ -63,7 +70,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       setMobileBookFabVisible(y > 120);
     };
     handleScroll();
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -99,17 +106,31 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   }, [pathname]);
 
+  // Pages open the Book Now form by sending an event (see requestBookNow in lib/site.ts).
   useEffect(() => {
-    const book = searchParams.get('book');
+    const handleBookNow = (event: Event) => {
+      const service = (event as CustomEvent<BookNowServiceName>).detail ?? 'Flight';
+      setIsMobileMenuOpen(false);
+      setBookNowInitialService(service);
+      setIsBookNowModalOpen(true);
+    };
+    window.addEventListener(BOOK_NOW_EVENT, handleBookNow);
+    return () => window.removeEventListener(BOOK_NOW_EVENT, handleBookNow);
+  }, []);
+
+  // Links such as /?book=pilgrimage open the form on arrival.
+  // Read from the address bar after load so pages can still be rendered on the server.
+  useEffect(() => {
+    const book = new URLSearchParams(window.location.search).get('book');
     if (!book) return;
     const service: BookNowService = book === 'pilgrimage' ? 'Pilgrimage' : book === 'visa' ? 'Visa' : 'Flight';
     setBookNowInitialService(service);
     setIsBookNowModalOpen(true);
-    router.replace('/', { scroll: false });
-  }, [searchParams, router]);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, []);
 
   const contactText = {
     en: { call: 'Call us', whatsapp: 'Message us on WhatsApp', map: 'Open in Google Maps' },
@@ -156,7 +177,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F5F5F7] font-body text-gray-900">
       <header
-        className={`fixed z-50 w-[94%] max-w-7xl rounded-full border backdrop-blur-2xl transition-all duration-500 ${headerShellClass} left-1/2 -translate-x-1/2 px-4 py-3 md:px-6`}
+        className={`fixed z-50 w-[94%] max-w-7xl rounded-full border max-md:!bg-white/95 md:backdrop-blur-2xl transition-all duration-500 ${headerShellClass} left-1/2 -translate-x-1/2 px-4 py-3 md:px-6`}
       >
         <div className="relative flex min-w-0 items-center justify-between gap-2">
           <button

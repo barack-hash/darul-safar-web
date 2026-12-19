@@ -208,7 +208,7 @@ export default function TicketingPage() {
   const { lang } = useLanguage();
   const t = translations[lang as keyof typeof translations] ?? translations.en;
   const formRef = useRef<HTMLElement | null>(null);
-  const [heroSrc, setHeroSrc] = useState('/services/GAT11.png');
+  const [heroSrc, setHeroSrc] = useState('/services/GAT11.jpg');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<'idle' | 'success' | 'error'>('idle');
   const [submitMessage, setSubmitMessage] = useState('');
@@ -330,7 +330,7 @@ export default function TicketingPage() {
       {/* Hero */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:px-8 md:pb-20 md:pt-36">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
@@ -343,7 +343,7 @@ export default function TicketingPage() {
               priority
               sizes="100vw"
               className="object-cover object-[45%_center] md:object-center"
-              onError={() => setHeroSrc('/ticketing.png')}
+              onError={() => setHeroSrc('/ticketing.jpg')}
             />
 
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/78 via-slate-950/28 to-transparent" />
@@ -396,7 +396,7 @@ export default function TicketingPage() {
       {/* Airline Partners */}
       <section className="mx-auto mb-24 w-full max-w-7xl px-4 md:mb-32 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 1, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -418,7 +418,7 @@ export default function TicketingPage() {
                 href={partner.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 1, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.06, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
@@ -446,7 +446,7 @@ export default function TicketingPage() {
         className="relative z-20 mx-auto mb-32 w-full max-w-5xl px-4 md:mb-40 md:px-8"
       >
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 1, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -583,7 +583,7 @@ export default function TicketingPage() {
       {/* Popular Routes */}
       <section className="mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 1, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -633,7 +633,7 @@ export default function TicketingPage() {
               return (
                 <motion.div
                   key={route.code}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 1, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.06, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
@@ -678,7 +678,7 @@ export default function TicketingPage() {
           ].map((airline, index) => (
             <motion.div
               key={airline.name}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 1, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.06, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
@@ -701,7 +701,7 @@ export default function TicketingPage() {
       {/* Final CTA */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-8 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}

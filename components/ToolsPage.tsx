@@ -51,7 +51,7 @@ export default function ToolsPage() {
   const { t } = useLanguage();
   const pageT = t.toolsPage;
   const converterRef = useRef<HTMLElement | null>(null);
-  const [heroSrc, setHeroSrc] = useState('/services/TOOLS11.png');
+  const [heroSrc, setHeroSrc] = useState('/services/TOOLS11.jpg');
 
   const scrollToConverter = () => {
     converterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -71,7 +71,8 @@ export default function ToolsPage() {
 
   useEffect(() => {
     setCurrentTime(new Date());
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    // The clocks show hours and minutes only, so a refresh every 15 seconds is enough.
+    const timer = setInterval(() => setCurrentTime(new Date()), 15000);
     return () => clearInterval(timer);
   }, []);
 
@@ -79,7 +80,7 @@ export default function ToolsPage() {
     const fetchRates = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+        const response = await fetch('/api/rates');
         if (!response.ok) throw new Error('Failed to fetch');
         const data = await response.json();
         setRates(data.rates);
@@ -187,7 +188,7 @@ export default function ToolsPage() {
       {/* Hero */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:px-8 md:pb-20 md:pt-36">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
@@ -200,7 +201,7 @@ export default function ToolsPage() {
               priority
               sizes="100vw"
               className="object-cover object-center"
-              onError={() => setHeroSrc('/hero-main.png')}
+              onError={() => setHeroSrc('/hero-main.jpg')}
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/10 to-transparent" />
@@ -257,7 +258,7 @@ export default function ToolsPage() {
         className="relative z-20 mx-auto mb-24 w-full max-w-5xl px-4 md:mb-32 md:px-8"
       >
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="relative overflow-hidden rounded-[3rem] border border-white/70 bg-white/55 p-6 shadow-[0_35px_100px_rgba(15,23,42,0.10)] backdrop-blur-2xl [clip-path:inset(0_round_3rem)] [contain:paint] md:p-10 lg:p-12"
@@ -367,7 +368,7 @@ export default function ToolsPage() {
                     {[{ from: 'USD' }, { from: 'SAR' }, { from: 'AED' }].map((pair) => (
                       <motion.div
                         key={pair.from}
-                        initial={{ opacity: 0, y: 12 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                         className="flex flex-col items-center justify-center gap-2 rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:bg-white"
@@ -395,7 +396,7 @@ export default function ToolsPage() {
       {/* World clock */}
       <section className="mx-auto mb-24 w-full max-w-7xl px-4 md:mb-32 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 1, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -411,7 +412,7 @@ export default function ToolsPage() {
             {clockCities.map((city) => (
               <motion.div
                 key={city.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 1, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="relative overflow-hidden rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl transition hover:-translate-y-1 md:p-8"
@@ -449,7 +450,7 @@ export default function ToolsPage() {
       {/* Trip planner + budget */}
       <section className="mx-auto mb-24 w-full max-w-7xl px-4 md:mb-32 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 1, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -481,7 +482,7 @@ export default function ToolsPage() {
                 {itinerary.map((day) => (
                   <motion.div
                     key={day.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35 }}
                     className="relative flex items-start gap-6"
@@ -511,7 +512,7 @@ export default function ToolsPage() {
                       </motion.div>
                       {expandedDayId === day.id ? (
                         <motion.div
-                          initial={{ opacity: 0 }}
+                          initial={false}
                           animate={{ opacity: 1 }}
                           transition={{ delay: 0.08 }}
                           className="mt-4 flex flex-col gap-4"
@@ -669,7 +670,7 @@ export default function ToolsPage() {
       {/* Flight tracker */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-8 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 1, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}

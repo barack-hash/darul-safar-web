@@ -462,14 +462,14 @@ export default function VisaPage() {
       {/* Hero */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:px-8 md:pb-20 md:pt-36">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
         >
           <div className="relative isolate min-h-[500px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
             <Image
-              src="/services/VDS11.png"
+              src="/services/VDS11.jpg"
               alt="Darul Safar visa consultation"
               fill
               priority
@@ -670,7 +670,7 @@ export default function VisaPage() {
             ) : (
               <motion.div
                 key="success"
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={false}
                 animate={{ opacity: 1, scale: 1 }}
                 className="relative z-10 flex flex-col items-center justify-center rounded-[2rem] border border-emerald-100/80 bg-emerald-50/40 px-6 py-14 text-center backdrop-blur-sm md:py-16"
               >
@@ -696,7 +696,7 @@ export default function VisaPage() {
       {/* Process */}
       <section className="mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
@@ -741,7 +741,7 @@ export default function VisaPage() {
               return (
                 <motion.div
                   key={item.step}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 1, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -763,7 +763,7 @@ export default function VisaPage() {
       {/* Requirements */}
       <section className="relative z-20 mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 1, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
@@ -810,7 +810,7 @@ export default function VisaPage() {
               return (
                 <motion.div
                   key={req.title}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 1, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -853,7 +853,7 @@ export default function VisaPage() {
       {/* Final CTA */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-8 md:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 1, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}

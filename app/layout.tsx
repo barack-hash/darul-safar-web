@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Suspense } from 'react';
+import { Inter, Manrope } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
 import SiteShell from '@/components/layout/SiteShell';
 
+// Fonts are downloaded at build time and served from our own domain,
+// so phones do not have to connect to Google before text can show.
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
+const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.darulsafar.com'),
   title: {
     default: 'Darul Safar | Premium Travel & Pilgrimage for Ethiopian Travelers',
     template: '%s | Darul Safar'
@@ -20,12 +26,10 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <body>
         <Providers>
-          <Suspense fallback={<div className="min-h-screen bg-[#F5F5F7]" />}>
-            <SiteShell>{children}</SiteShell>
-          </Suspense>
+          <SiteShell>{children}</SiteShell>
         </Providers>
       </body>
     </html>
