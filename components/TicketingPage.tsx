@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import {
+  ArrowRight,
   Plane,
   PlaneTakeoff,
   PlaneLanding,
@@ -312,6 +313,14 @@ export default function TicketingPage() {
     }
   };
 
+  // Short field labels, so two fields fit side by side on a phone.
+  const short = ({
+    en: { from: 'From', to: 'To', city: 'City', date: 'Date', passengers: 'Passengers' },
+    ar: { from: 'من', to: 'إلى', city: 'المدينة', date: 'التاريخ', passengers: 'الركاب' },
+    am: { from: 'መነሻ', to: 'መድረሻ', city: 'ከተማ', date: 'ቀን', passengers: 'መንገደኞች' },
+    om: { from: "Ka'umsa", to: 'Gahumsa', city: 'Magaalaa', date: 'Guyyaa', passengers: 'Imaltoota' }
+  } as const)[lang as 'en' | 'ar' | 'am' | 'om'];
+
   const airlinesLabel = {
     en: 'Airlines we book',
     ar: 'شركات الطيران التي نحجز عليها',
@@ -380,54 +389,62 @@ export default function TicketingPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="space-y-2">
-                <AirportAutocomplete
-                  value={formData.departure}
-                  onChange={(value) => {
-                    if (fieldErrors.departure) {
-                      setFieldErrors((prev) => ({ ...prev, departure: '' }));
-                    }
-                    if (submitState !== 'idle') {
-                      setSubmitState('idle');
-                      setSubmitMessage('');
-                    }
-                    setFormData((prev) => ({ ...prev, departure: value }));
-                  }}
-                  placeholder="Addis Ababa"
-                  label={
-                    <>
-                      <PlaneTakeoff className="h-4 w-4" /> {t.form.departure}
-                    </>
+            {/* Route: From → To on one line */}
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 md:gap-3">
+              <AirportAutocomplete
+                value={formData.departure}
+                onChange={(value) => {
+                  if (fieldErrors.departure) {
+                    setFieldErrors((prev) => ({ ...prev, departure: '' }));
                   }
-                />
-              </div>
-
-              <div className="space-y-2">
-                <AirportAutocomplete
-                  value={formData.destination}
-                  onChange={(value) => {
-                    if (fieldErrors.destination) {
-                      setFieldErrors((prev) => ({ ...prev, destination: '' }));
-                    }
-                    if (submitState !== 'idle') {
-                      setSubmitState('idle');
-                      setSubmitMessage('');
-                    }
-                    setFormData((prev) => ({ ...prev, destination: value }));
-                  }}
-                  placeholder="City or Airport Code"
-                  label={
-                    <>
-                      <PlaneLanding className="h-4 w-4" /> {t.form.destination}
-                    </>
+                  if (submitState !== 'idle') {
+                    setSubmitState('idle');
+                    setSubmitMessage('');
                   }
-                />
-              </div>
+                  setFormData((prev) => ({ ...prev, departure: value }));
+                }}
+                placeholder="Addis Ababa"
+                label={
+                  <>
+                    <PlaneTakeoff className="h-4 w-4 shrink-0" /> {short.from}
+                  </>
+                }
+              />
 
+              <span
+                aria-hidden
+                className="mb-[7px] flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white"
+              >
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </span>
+
+              <AirportAutocomplete
+                align="end"
+                value={formData.destination}
+                onChange={(value) => {
+                  if (fieldErrors.destination) {
+                    setFieldErrors((prev) => ({ ...prev, destination: '' }));
+                  }
+                  if (submitState !== 'idle') {
+                    setSubmitState('idle');
+                    setSubmitMessage('');
+                  }
+                  setFormData((prev) => ({ ...prev, destination: value }));
+                }}
+                placeholder={short.city}
+                label={
+                  <>
+                    <PlaneLanding className="h-4 w-4 shrink-0" /> {short.to}
+                  </>
+                }
+              />
+            </div>
+
+            {/* Date and passengers on one line */}
+            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-3">
               <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
-                  <Calendar className="h-4 w-4" /> {t.form.date}
+                <label className="flex items-center gap-1.5 truncate text-sm font-bold text-slate-700">
+                  <Calendar className="h-4 w-4 shrink-0" /> {short.date}
                 </label>
                 <input
                   name="date"
@@ -435,14 +452,14 @@ export default function TicketingPage() {
                   onChange={handleChange}
                   required
                   type="date"
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 />
                 {fieldErrors.date && <p className="font-body text-xs text-red-600">{fieldErrors.date}</p>}
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
-                  <Users className="h-4 w-4" /> {t.form.passengers}
+                <label className="flex items-center gap-1.5 truncate text-sm font-bold text-slate-700">
+                  <Users className="h-4 w-4 shrink-0" /> {short.passengers}
                 </label>
                 <input
                   name="passengers"
@@ -451,7 +468,8 @@ export default function TicketingPage() {
                   required
                   type="number"
                   min="1"
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  inputMode="numeric"
+                  className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 />
                 {fieldErrors.passengers && (
                   <p className="font-body text-xs text-red-600">{fieldErrors.passengers}</p>
@@ -486,7 +504,7 @@ export default function TicketingPage() {
             { city: t.popularRoutes.jeddah, code: 'JED' },
             { city: t.popularRoutes.istanbul, code: 'IST' },
             { city: t.popularRoutes.london, code: 'LHR' }
-          ].map((route) => (
+          ].map((route, i) => (
             <button
               type="button"
               key={route.code}
@@ -494,13 +512,37 @@ export default function TicketingPage() {
                 setFormData((prev) => ({ ...prev, destination: route.city }));
                 scrollToInquiry();
               }}
-              className="relative overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/80 p-4 text-left shadow-[0_18px_45px_rgba(15,23,42,0.06)] transition hover:bg-white active:scale-[0.97]"
+              className="relative overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/80 p-4 text-center shadow-[0_18px_45px_rgba(15,23,42,0.06)] transition hover:bg-white active:scale-[0.97]"
             >
-              {/* Dashed arc, like a flight route */}
-              <svg aria-hidden viewBox="0 0 100 40" className="h-8 w-full text-emerald-700" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                <path d="M6 34C28 2 72 2 94 34" strokeDasharray="3 5" />
-                <circle cx="6" cy="34" r="3" fill="currentColor" stroke="none" />
-                <circle cx="94" cy="34" r="3" fill="currentColor" stroke="none" />
+              {/* Dashed arc with a small plane flying along it. Each tile starts
+                  a little later than the one before, so they do not move in step. */}
+              <svg aria-hidden viewBox="0 0 100 44" className="h-10 w-full text-emerald-700" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <path id={`route-arc-${route.code}`} d="M8 38C29 4 71 4 92 38" strokeDasharray="3 5" />
+                <circle cx="8" cy="38" r="3" fill="currentColor" stroke="none" />
+                <circle cx="92" cy="38" r="3" fill="currentColor" stroke="none" />
+                {/* Hidden for visitors who ask their device to reduce motion */}
+                <g className="text-emerald-900 motion-reduce:hidden" fill="currentColor" stroke="none" opacity="0">
+                  <path d="M7 0L1.5-1.3L-2-6.5h-1.8L-2-1.3L-5.2-1L-6.3-3.2h-1.2L-6.8 0L-7.5 3.2h1.2L-5.2 1L-2 1.3L-3.8 6.5H-2L1.5 1.3Z" />
+                  <animateMotion
+                    dur="4.2s"
+                    begin={`${i * 0.9}s`}
+                    repeatCount="indefinite"
+                    rotate="auto"
+                    calcMode="linear"
+                    keyPoints="0;1;1"
+                    keyTimes="0;0.72;1"
+                  >
+                    <mpath href={`#route-arc-${route.code}`} />
+                  </animateMotion>
+                  <animate
+                    attributeName="opacity"
+                    dur="4.2s"
+                    begin={`${i * 0.9}s`}
+                    repeatCount="indefinite"
+                    values="0;1;1;0;0"
+                    keyTimes="0;0.08;0.66;0.76;1"
+                  />
+                </g>
               </svg>
               <p dir="ltr" className="mt-2 font-mono text-xs font-bold tracking-wide text-emerald-800">ADD → {route.code}</p>
               <p className="mt-0.5 text-[15px] font-black leading-tight text-slate-950">{route.city}</p>

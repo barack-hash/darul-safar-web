@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Check, Droplets, RefreshCw, Footprints, Scissors, ChevronDown, FileText, Briefcase, Heart } from 'lucide-react';
+import { Check, Droplets, RefreshCw, Footprints, Scissors, ChevronDown, FileText, Briefcase, Heart, Plane, Hotel, Bus, BookOpen } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { openWhatsApp } from '@/lib/site';
 import SectionHeader from './ui/SectionHeader';
@@ -97,6 +97,7 @@ export default function PilgrimagePage() {
   const pageT = globalT.pilgrimagePage;
   const t = translations[lang as keyof typeof translations] || translations.en;
   const [activeStep, setActiveStep] = useState<number | null>(1);
+  const [activePackage, setActivePackage] = useState(0);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
 
   const toggleItem = (id: string) => {
@@ -123,6 +124,13 @@ export default function PilgrimagePage() {
     { id: 2, ...pageT.steps.tawaf },
     { id: 3, ...pageT.steps.sai },
     { id: 4, ...pageT.steps.halq }
+  ];
+
+  // Each package lists the same five things in the same order:
+  // visa, flights, hotel, transport, and one extra.
+  const packages = [
+    { ...pageT.economyUmrah, icons: [FileText, Plane, Hotel, Bus, Droplets] },
+    { ...pageT.premiumUmrah, icons: [FileText, Plane, Hotel, Bus, BookOpen] }
   ];
 
   const handleWhatsApp = (packageName: string) => {
@@ -174,40 +182,43 @@ export default function PilgrimagePage() {
         whatsappMessage="Salam Darul Safar, I would like to ask about Umrah."
       />
 
-      {/* Packages */}
+      {/* Packages: one card. On phones a switch picks the package; on wide
+          screens both are shown side by side with a divider. */}
       <section className="mx-auto -mt-10 w-full max-w-7xl px-4 pb-16 md:-mt-14 md:px-8 md:pb-24">
-        <SectionHeader title={pageT.packagesTitle} align="left" className="mb-6 px-1 md:mb-10" />
+        <SectionHeader title={pageT.packagesTitle} align="left" className="mb-5 px-1 md:mb-8" />
 
-        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-6">
-          <PackageCard
-            title={pageT.economyUmrah.title}
-            description={pageT.economyUmrah.desc}
-            inclusions={pageT.economyUmrah.inclusions}
-            motif={
-              <>
-                <path d="M9 19l15-6 15 6v20l-15 6-15-6z" />
-                <path d="M9 19l15 6 15-6M24 25v20" />
-                <path d="M9 26l15 6 15-6" />
-              </>
-            }
-            ctaLabel={pageT.discussWhatsApp}
-            onCtaClick={() => handleWhatsApp(pageT.economyUmrah.title)}
-          />
-          <PackageCard
-            title={pageT.premiumUmrah.title}
-            description={pageT.premiumUmrah.desc}
-            inclusions={pageT.premiumUmrah.inclusions}
-            motif={
-              <>
-                <path d="M9 19l15-6 15 6v20l-15 6-15-6z" />
-                <path d="M9 19l15 6 15-6M24 25v20" />
-                <path d="M9 26l15 6 15-6" />
-                <path d="M27.5 3.5a4.5 4.5 0 1 0 3.2 7.6 5.4 5.4 0 0 1-3.2-7.6z" />
-              </>
-            }
-            ctaLabel={pageT.discussWhatsApp}
-            onCtaClick={() => handleWhatsApp(pageT.premiumUmrah.title)}
-          />
+        <div className="rounded-[1.75rem] border border-white/80 bg-white p-4 shadow-[0_18px_45px_rgba(15,23,42,0.08)] md:p-8">
+          <div role="tablist" className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 md:hidden">
+            {packages.map((pkg, i) => (
+              <button
+                key={pkg.title}
+                type="button"
+                role="tab"
+                aria-selected={activePackage === i}
+                onClick={() => setActivePackage(i)}
+                className={`min-h-11 rounded-xl px-2 text-[15px] font-black leading-tight transition ${
+                  activePackage === i ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600'
+                }`}
+              >
+                {pkg.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x md:divide-slate-200/80 rtl:md:divide-x-reverse">
+            {packages.map((pkg, i) => (
+              <PackageCard
+                key={pkg.title}
+                title={pkg.title}
+                description={pkg.desc}
+                inclusions={pkg.inclusions}
+                icons={pkg.icons}
+                ctaLabel={pageT.discussWhatsApp}
+                onCtaClick={() => handleWhatsApp(pkg.title)}
+                className={`${activePackage === i ? '' : 'hidden md:flex'} ${i === 0 ? 'md:pe-8' : 'md:ps-8'}`}
+              />
+            ))}
+          </div>
         </div>
       </section>
 

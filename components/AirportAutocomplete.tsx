@@ -51,9 +51,11 @@ interface AirportAutocompleteProps {
   onChange: (value: string) => void;
   placeholder: string;
   label: React.ReactNode;
+  /** Which edge the suggestion list lines up with. Use 'end' for a field on the right. */
+  align?: 'start' | 'end';
 }
 
-export default function AirportAutocomplete({ value, onChange, placeholder, label }: AirportAutocompleteProps) {
+export default function AirportAutocomplete({ value, onChange, placeholder, label, align = 'start' }: AirportAutocompleteProps) {
   const inputId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const [searchTerm, setSearchTerm] = useState(value);
@@ -94,7 +96,7 @@ export default function AirportAutocomplete({ value, onChange, placeholder, labe
 
   return (
     <div className="space-y-2 relative" ref={containerRef}>
-      <label htmlFor={inputId} className="flex items-center gap-2 text-sm font-bold text-slate-700">
+      <label htmlFor={inputId} className="flex items-center gap-1.5 truncate text-sm font-bold text-slate-700">
         {label}
       </label>
       <input
@@ -109,11 +111,11 @@ export default function AirportAutocomplete({ value, onChange, placeholder, labe
           setIsOpen(true);
         }}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-gray-200 bg-white/50 px-4 py-3 text-gray-900 shadow-sm backdrop-blur-md transition-all placeholder:text-gray-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+        className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-gray-900 transition placeholder:text-gray-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
       />
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white/95 backdrop-blur-md border border-slate-200 shadow-xl rounded-xl max-h-60 overflow-y-auto">
+        <div className={`absolute z-50 mt-1 max-h-60 w-[min(18rem,78vw)] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl ${align === 'end' ? 'end-0' : 'start-0'}`}>
           {filteredOptions.length ? (
             filteredOptions.map((airport) => (
               <button
