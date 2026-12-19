@@ -26,7 +26,16 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${manrope.variable}`}>
+      <head>
+        {/* Apply the saved language and text direction before the page paints. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var l=localStorage.getItem('darulsafar-lang');if(l==='am'||l==='ar'||l==='om'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}"
+          }}
+        />
+      </head>
       <body>
         <Providers>
           <SiteShell>{children}</SiteShell>

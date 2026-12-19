@@ -122,6 +122,54 @@ const om: Translations = {
       sai: { title: "3. Sa'iy", desc: "Gaarren Safaa fi Marwaa gidduu si'a torba deemuun, amantaa fi obsa Hajar kabajuu." },
       halq: { title: "4. Halq / Taqsir", desc: "Rifeensa haaddachuu ykn gabaabsuu, gad of qabuu, dhaloota hafuuraa haaraa, fi xumura sirnoota Umrah agarsiisa." }
     }
+  },
+  // Shared interface text: Book Now form, flight tracker, tools hero.
+  ui: {
+    "concierge": "Tajaajila Darul Safar",
+    "heroBar": "Furmaata imalaa sadarkaa addunyaa Umrah, deeggarsa viizaa fi tikeetii idil-addunyaaf.",
+    "learnMore": "Dabalata Baraa",
+    "quickAccess": "Karaa saffisaa",
+    "book": {
+      "title": "Amma Qabadhaa",
+      "intro": "Odeeffannoo keessan nuuf qoodaa; gaaffiin keessan erguuf qophaa'ee WhatsApp isiniif banna.",
+      "name": "Maqaa",
+      "namePlaceholder": "Maqaa guutuu keessan galchaa",
+      "phone": "Lakkoofsa Bilbilaa",
+      "phonePlaceholder": "Lakkoofsa bilbilaa keessan galchaa",
+      "service": "Tajaajila",
+      "services": {
+        "Visa": "Viizaa",
+        "Flight": "Tikeetii balalii",
+        "Pilgrimage": "Umrah"
+      },
+      "send": "WhatsApp'n ergaa",
+      "orCall": "Yookaan bilbilaa",
+      "missing": "Maaloo maqaa fi lakkoofsa bilbilaa keessan guutaa.",
+      "invalidPhone": "Maaloo lakkoofsa bilbilaa sirrii galchaa.",
+      "success": "Galatoomaa {name}! WhatsApp gaaffii keessan waliin banameera. Achitti 'ergi' tuqaa; gareen keenya isiniif deebisa.",
+      "callFallback": "WhatsApp hin banamne? Bilbilaa",
+      "close": "Cufi"
+    },
+    "flight": {
+      "title": "Hordoffii Balalii Kallattii",
+      "placeholder": "Lakkoofsa balalii (fkn. ET 500)",
+      "search": "Haala balalii barbaadi",
+      "loading": "Fe'aa jira",
+      "dashboard": "Daashboordii Balalii",
+      "notFound": "Balaliin hin argamne yookaan odeeffannoon hin jiru.",
+      "tooMany": "Barbaacha baay'ee. Maaloo daqiiqaa tokko eegaatii irra deebi'aa yaalaa.",
+      "terminal": "Tarminaalii",
+      "gate": "Balbala"
+    },
+    "tools": {
+      "pill": "Meeshaalee imalaa ogummaa qaban",
+      "title": "Meeshaalee Imalaa fi Daldalaa",
+      "subtitle": "Gargaaraa dijitaalaa keessan. Gatii sharafaa yeroo ammaa, hordoffii balalii kallattii fi karoora baajataa imaltoota addunyaaf.",
+      "cta": "Maallaqa jijjiiraa, sa'aatii magaalotaa walbira qabaa, baajata karoorsaa, balalii hordofaa, bakka tokkotti.",
+      "tripPlanner": "Karoora imalaa",
+      "noActivity": "Sochiin karoorfame hin jiru...",
+      "flightSubtitle": "Odeeffannoo ka'umsaa, ga'umsaa fi balbalaa yeroo ammaa."
+    }
   }
 };
 

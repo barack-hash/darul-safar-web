@@ -73,7 +73,7 @@ export default function HomePage() {
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: smoothEase }}
-                className="absolute left-5 top-5 z-20 hidden rounded-full border border-white/30 bg-white/20 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_16px_50px_rgba(0,0,0,0.14)] backdrop-blur-2xl md:inline-flex md:items-center md:gap-2"
+                className="absolute left-5 top-5 z-20 hidden rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-white shadow-[0_16px_50px_rgba(0,0,0,0.14)] backdrop-blur-2xl md:inline-flex md:items-center md:gap-2"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {t.hero.tag}
@@ -113,12 +113,12 @@ export default function HomePage() {
                       <div className="rounded-[1.15rem] bg-white/86 px-4 py-3 backdrop-blur-xl md:rounded-[1.45rem] md:px-5 md:py-4">
                         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                           <div className="max-w-2xl">
-                            <p className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-800">
+                            <p className="mb-1 flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
                               <ShieldCheck className="h-3.5 w-3.5" />
-                              Darul Safar concierge
+                              {t.ui.concierge}
                             </p>
                             <p className="text-xs font-bold leading-5 text-slate-800 md:text-base md:leading-6">
-                              World-class travel solutions for pilgrimage, visa support, and global ticketing.
+                              {t.ui.heroBar}
                             </p>
                           </div>
                         </div>
@@ -196,7 +196,7 @@ export default function HomePage() {
         >
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
             <div>
-              <p className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.22em] text-emerald-800">
+              <p className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-emerald-800">
                 {homeT.serviceEyebrow}
               </p>
               <h2 className="max-w-2xl font-serif text-4xl font-black tracking-[-0.045em] text-slate-950 md:text-6xl">

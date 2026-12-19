@@ -193,7 +193,7 @@ export default function ToolsPage() {
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
         >
-          <div className="relative isolate min-h-[500px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-800 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[620px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[680px]">
+          <div className="relative isolate min-h-[620px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-800 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[620px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[680px]">
             <Image
               src={heroSrc}
               alt="Darul Safar travel tools dashboard"
@@ -210,18 +210,17 @@ export default function ToolsPage() {
             <div className="absolute left-5 top-6 z-20 md:left-10 md:top-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-semibold text-white backdrop-blur-2xl">
                 <Clock className="h-4 w-4 shrink-0 text-white" aria-hidden />
-                <span>Smart travel tools</span>
+                <span>{t.ui.tools.pill}</span>
               </div>
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-52 md:px-10 md:pb-44 lg:px-12 lg:pb-44">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[17.5rem] md:px-10 md:pb-44 lg:px-12 lg:pb-44">
               <div className="max-w-4xl text-left">
                 <h1 className="font-serif text-[2.65rem] font-black leading-[0.95] tracking-[-0.05em] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:text-7xl lg:text-[5.2rem]">
-                  Travel &amp; Trading Tools
+                  {t.ui.tools.title}
                 </h1>
                 <p className="mt-4 max-w-2xl font-body text-sm leading-6 text-white/88 md:mt-6 md:text-xl md:leading-9">
-                  Your digital concierge. Access real-time currency exchange rates, live flight tracking, and smart budget
-                  planning designed for the global traveler.
+                  {t.ui.tools.subtitle}
                 </p>
               </div>
             </div>
@@ -230,7 +229,7 @@ export default function ToolsPage() {
               <div className="grid gap-2 md:grid-cols-[1fr_auto] md:items-center md:gap-3">
                 <div className="rounded-[1.15rem] bg-white/[0.86] px-4 py-3 backdrop-blur-xl md:rounded-[1.45rem] md:px-5 md:py-4">
                   <p className="max-w-2xl text-center text-xs leading-5 text-slate-800 md:text-left md:text-base md:leading-relaxed">
-                    Convert currencies, compare city times, plan budgets, and track flights from one calm dashboard.
+                    {t.ui.tools.cta}
                   </p>
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-nowrap md:gap-3">
@@ -273,7 +272,7 @@ export default function ToolsPage() {
           />
 
           <div className="relative z-10 mb-8 text-center md:mb-10">
-            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-800">
+            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
               {pageT.title}
             </span>
             <h2 className="font-serif text-3xl font-black tracking-[-0.04em] text-slate-950 md:text-4xl">
@@ -458,8 +457,8 @@ export default function ToolsPage() {
         >
           <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="text-center md:text-left">
-              <span className="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-emerald-800">
-                Trip planner
+              <span className="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
+                {t.ui.tools.tripPlanner}
               </span>
               <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
                 {pageT.planner.title}
@@ -549,7 +548,7 @@ export default function ToolsPage() {
                         </motion.div>
                       ) : (
                         <p className="truncate font-body text-sm text-slate-600">
-                          {day.activity || <span className="italic text-slate-400">No activity planned...</span>}
+                          {day.activity || <span className="italic text-slate-400">{t.ui.tools.noActivity}</span>}
                         </p>
                       )}
                     </motion.div>
@@ -677,10 +676,10 @@ export default function ToolsPage() {
           className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
         >
           <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
-            Live Flight Tracker
+            {t.ui.flight.title}
           </h2>
           <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-slate-600 md:text-lg">
-            Real-time departure, arrival, and gate information.
+            {t.ui.tools.flightSubtitle}
           </p>
           <div className="mt-8">
             <FlightTrackerBar />

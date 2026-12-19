@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { Search, Plane, Loader2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useLanguage } from '@/context/LanguageContext';
 
-const NOT_FOUND_TEXT = 'Flight not found or data unavailable.';
 
 const toTitleCase = (value: string) => {
   if (!value) return '';
@@ -53,6 +53,9 @@ const formatFlightTime = (isoTime?: string) => {
 };
 
 export default function FlightTrackerBar() {
+  const { t } = useLanguage();
+  const text = t.ui.flight;
+  const NOT_FOUND_TEXT = text.notFound;
   const [flightNumber, setFlightNumber] = useState('');
   const [resultText, setResultText] = useState<string>('');
   const [dashboardData, setDashboardData] = useState<FlightDashboardData | null>(null);
@@ -72,7 +75,7 @@ export default function FlightTrackerBar() {
     try {
       const response = await fetch(`/api/track-flight?flight=${encodeURIComponent(formattedFlightNumber)}`);
       if (!response.ok) {
-        setResultText(NOT_FOUND_TEXT);
+        setResultText(response.status === 429 ? text.tooMany : NOT_FOUND_TEXT);
         return;
       }
 
@@ -131,7 +134,7 @@ export default function FlightTrackerBar() {
           <div className="flex shrink-0 items-center gap-2.5 text-slate-600">
             <Plane className="h-4 w-4 text-emerald-700" aria-hidden />
             <span className="font-headline text-xs font-bold uppercase tracking-[0.16em] text-slate-600">
-              Live Flight Tracker
+              {text.title}
             </span>
           </div>
           <div className="flex flex-1 items-center gap-2">
@@ -139,19 +142,19 @@ export default function FlightTrackerBar() {
               type="text"
               value={flightNumber}
               onChange={(event) => setFlightNumber(event.target.value)}
-              placeholder="Flight Number (e.g., ET 500)"
+              placeholder={text.placeholder}
               className="w-full rounded-2xl border border-white/80 bg-white/75 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
             />
             <button
               type="submit"
               disabled={!flightNumber.trim() || isLoading}
               className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-2xl bg-slate-950 px-3 text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Search flight status"
+              aria-label={text.search}
             >
               {isLoading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span className="hidden text-xs font-headline font-bold sm:inline">Loading</span>
+                  <span className="hidden text-xs font-headline font-bold sm:inline">{text.loading}</span>
                 </>
               ) : (
                 <Search className="h-4 w-4" />
@@ -171,7 +174,7 @@ export default function FlightTrackerBar() {
             >
               <div className="mb-4 flex items-center justify-between">
                 <h4 className="font-headline text-xs font-bold uppercase tracking-[0.16em] text-slate-600">
-                  Visual Flight Dashboard
+                  {text.dashboard}
                 </h4>
                 <span
                   className={`rounded-full px-3 py-1 font-headline text-xs font-bold ${statusBadgeClass(dashboardData.status)}`}
@@ -187,7 +190,7 @@ export default function FlightTrackerBar() {
                   </p>
                   <p className="mt-1 font-body text-sm text-slate-500">{dashboardData.departure.time}</p>
                   <p className="mt-0.5 font-body text-sm text-slate-500">
-                    Terminal {dashboardData.departure.terminal} | Gate {dashboardData.departure.gate}
+                    {text.terminal} {dashboardData.departure.terminal} | {text.gate} {dashboardData.departure.gate}
                   </p>
                 </div>
 
@@ -205,7 +208,7 @@ export default function FlightTrackerBar() {
                   </p>
                   <p className="mt-1 font-body text-sm text-slate-500">{dashboardData.arrival.time}</p>
                   <p className="mt-0.5 font-body text-sm text-slate-500">
-                    Terminal {dashboardData.arrival.terminal} | Gate {dashboardData.arrival.gate}
+                    {text.terminal} {dashboardData.arrival.terminal} | {text.gate} {dashboardData.arrival.gate}
                   </p>
                 </div>
               </div>

@@ -122,6 +122,54 @@ const en: Translations = {
       sai: { title: "3. Sa'i", desc: "Walking seven times between the hills of Safa and Marwah, honoring the faith and perseverance of Hajar." },
       halq: { title: "4. Halq / Taqsir", desc: "Shaving or trimming the hair, symbolizing humility, spiritual rebirth, and the completion of the Umrah rituals." }
     }
+  },
+  // Shared interface text: Book Now form, flight tracker, tools hero.
+  ui: {
+    "concierge": "Darul Safar concierge",
+    "heroBar": "World-class travel solutions for pilgrimage, visa support, and global ticketing.",
+    "learnMore": "Learn More",
+    "quickAccess": "Quick access",
+    "book": {
+      "title": "Book Now",
+      "intro": "Share your details and we will open WhatsApp with your request ready to send.",
+      "name": "Name",
+      "namePlaceholder": "Enter your full name",
+      "phone": "Phone Number",
+      "phonePlaceholder": "Enter your phone number",
+      "service": "Service",
+      "services": {
+        "Visa": "Visa",
+        "Flight": "Flight ticket",
+        "Pilgrimage": "Umrah"
+      },
+      "send": "Send on WhatsApp",
+      "orCall": "Or call",
+      "missing": "Please complete your name and phone number.",
+      "invalidPhone": "Please enter a valid phone number.",
+      "success": "Thank you, {name}! WhatsApp has opened with your request. Press send there and our team will reply to you.",
+      "callFallback": "WhatsApp did not open? Call",
+      "close": "Close"
+    },
+    "flight": {
+      "title": "Live Flight Tracker",
+      "placeholder": "Flight Number (e.g., ET 500)",
+      "search": "Search flight status",
+      "loading": "Loading",
+      "dashboard": "Visual Flight Dashboard",
+      "notFound": "Flight not found or data unavailable.",
+      "tooMany": "Too many searches. Please wait a minute and try again.",
+      "terminal": "Terminal",
+      "gate": "Gate"
+    },
+    "tools": {
+      "pill": "Smart travel tools",
+      "title": "Travel & Trading Tools",
+      "subtitle": "Your digital concierge. Access real-time currency exchange rates, live flight tracking, and smart budget planning designed for the global traveler.",
+      "cta": "Convert currencies, compare city times, plan budgets, and track flights from one calm dashboard.",
+      "tripPlanner": "Trip planner",
+      "noActivity": "No activity planned...",
+      "flightSubtitle": "Real-time departure, arrival, and gate information."
+    }
   }
 };
 

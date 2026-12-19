@@ -1,6 +1,51 @@
 export type Lang = 'en' | 'ar' | 'am' | 'om';
 
+export interface UiText {
+  concierge: string;
+  heroBar: string;
+  learnMore: string;
+  quickAccess: string;
+  book: {
+    title: string;
+    intro: string;
+    name: string;
+    namePlaceholder: string;
+    phone: string;
+    phonePlaceholder: string;
+    service: string;
+    services: { Visa: string; Flight: string; Pilgrimage: string };
+    send: string;
+    orCall: string;
+    missing: string;
+    invalidPhone: string;
+    success: string;
+    callFallback: string;
+    close: string;
+  };
+  flight: {
+    title: string;
+    placeholder: string;
+    search: string;
+    loading: string;
+    dashboard: string;
+    notFound: string;
+    tooMany: string;
+    terminal: string;
+    gate: string;
+  };
+  tools: {
+    pill: string;
+    title: string;
+    subtitle: string;
+    cta: string;
+    tripPlanner: string;
+    noActivity: string;
+    flightSubtitle: string;
+  };
+}
+
 export interface Translations {
+  ui: UiText;
   nav: {
     home: string;
     pilgrimage: string;

@@ -147,14 +147,14 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     }`;
 
   const mobileNavLinkClass = (page: PageKey) =>
-    `block rounded-2xl px-4 py-2 text-left font-headline text-sm font-semibold transition-colors ${
+    `flex min-h-11 items-center rounded-2xl px-4 py-2 text-left font-headline text-sm font-semibold transition-colors ${
       currentPage === page
         ? 'bg-emerald-50 text-emerald-800'
         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
     }`;
 
   const mobileQuickIconBtnClass = (page: PageKey) =>
-    `flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all ${
+    `flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
       currentPage === page
         ? 'bg-emerald-700 text-white shadow-[0_10px_24px_rgba(4,120,87,0.22)]'
         : 'text-slate-500 hover:bg-white/80 hover:text-slate-950'
@@ -182,7 +182,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="relative flex min-w-0 items-center justify-between gap-2">
           <button
             type="button"
-            className="min-w-0 shrink-0 cursor-pointer whitespace-nowrap text-left text-xl font-black tracking-[-0.04em] sm:text-2xl md:text-2xl"
+            className="min-h-11 min-w-0 shrink-0 cursor-pointer whitespace-nowrap text-left text-xl font-black tracking-[-0.04em] sm:text-2xl md:text-2xl"
             onClick={() => navigateTo('home')}
           >
             <span className="text-slate-950">DARUL</span>
@@ -280,7 +280,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => navigateTo('pilgrimage')}
                 className={mobileQuickIconBtnClass('pilgrimage')}
-                aria-label="Pilgrimage"
+                aria-label={t.nav.pilgrimage}
               >
                 <Moon className="h-4 w-4 shrink-0" aria-hidden />
               </button>
@@ -288,7 +288,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => navigateTo('ticketing')}
                 className={mobileQuickIconBtnClass('ticketing')}
-                aria-label="Ticketing"
+                aria-label={t.nav.ticketing}
               >
                 <Plane className="h-4 w-4 shrink-0" aria-hidden />
               </button>
@@ -296,7 +296,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => navigateTo('visas')}
                 className={mobileQuickIconBtnClass('visas')}
-                aria-label="Visas"
+                aria-label={t.nav.visas}
               >
                 <FileText className="h-4 w-4 shrink-0" aria-hidden />
               </button>
@@ -304,7 +304,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 shadow-[0_12px_30px_rgba(15,23,42,0.14)] backdrop-blur-xl transition active:scale-95 ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 shadow-[0_12px_30px_rgba(15,23,42,0.14)] backdrop-blur-xl transition active:scale-95 ${
                 isMobileMenuOpen
                   ? 'bg-emerald-700 text-white hover:bg-emerald-800'
                   : 'bg-slate-950 text-white hover:bg-emerald-800'
@@ -328,7 +328,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
               className="absolute left-3 right-3 top-[calc(100%+0.75rem)] z-[55] max-h-[calc(100vh-7rem)] overflow-y-auto overflow-x-hidden rounded-[2rem] border border-white/70 bg-white/90 p-4 shadow-[0_26px_80px_rgba(15,23,42,0.14)] backdrop-blur-2xl [-ms-overflow-style:none] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
             >
               <div className="mb-4">
-                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-800/80">Quick access</p>
+                <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-emerald-800/80">{t.ui.quickAccess}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -387,7 +387,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => handleLangChange('en')}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
+                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
                       lang === 'en'
                         ? 'border-white bg-white text-emerald-700 shadow-sm'
                         : 'border-transparent text-slate-500'
@@ -398,7 +398,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => handleLangChange('am')}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
+                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
                       lang === 'am'
                         ? 'border-white bg-white text-emerald-700 shadow-sm'
                         : 'border-transparent text-slate-500'
@@ -409,7 +409,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => handleLangChange('ar')}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
+                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
                       lang === 'ar'
                         ? 'border-white bg-white text-emerald-700 shadow-sm'
                         : 'border-transparent text-slate-500'
@@ -420,7 +420,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => handleLangChange('om')}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
+                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
                       lang === 'om'
                         ? 'border-white bg-white text-emerald-700 shadow-sm'
                         : 'border-transparent text-slate-500'
@@ -478,31 +478,31 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
               <h4 className="mb-4 font-headline text-xs font-bold uppercase tracking-widest text-white">
                 {t.footer.quickLinks}
               </h4>
-              <ul className="space-y-3">
+              <ul className="space-y-0">
                 <li>
-                  <Link href="/" className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
+                  <Link href="/" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
                     {t.nav.home}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pilgrimage" className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
+                  <Link href="/pilgrimage" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
                     {t.nav.pilgrimage}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/visas" className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
+                  <Link href="/visas" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
                     {t.nav.visas}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tools" className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
+                  <Link href="/tools" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
                     {t.nav.tools}
                   </Link>
                 </li>
                 <li>
                   <a
                     href={STAFF_PORTAL_URL}
-                    className="font-body text-sm text-white/65 transition-colors hover:text-emerald-200"
+                    className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200"
                   >
                     {t.nav.staffSignIn}
                   </a>
@@ -573,7 +573,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           y: mobileBookFabVisible ? 0 : 10
         }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed bottom-4 right-4 z-40 rounded-full border border-white/10 bg-slate-950/90 px-4 py-2.5 font-headline text-xs font-bold text-white shadow-[0_12px_34px_rgba(15,23,42,0.22)] backdrop-blur-md transition hover:bg-emerald-800 active:scale-95 md:hidden ${mobileBookFabVisible ? '' : 'pointer-events-none'}`}
+        className={`fixed bottom-4 right-4 z-40 min-h-12 rounded-full border border-white/10 bg-slate-950 px-5 py-3 font-headline text-sm font-bold text-white shadow-[0_12px_34px_rgba(15,23,42,0.22)] transition hover:bg-emerald-800 active:scale-95 md:hidden ${mobileBookFabVisible ? '' : 'pointer-events-none'}`}
       >
         {t.hero.cta}
       </motion.button>

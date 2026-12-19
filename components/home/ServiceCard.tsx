@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 type ServiceCardProps = {
   icon: React.ReactNode;
@@ -78,6 +79,7 @@ export default function ServiceCard({
   color = 'blue',
   image
 }: ServiceCardProps) {
+  const { t } = useLanguage();
   const router = useRouter();
   const palette = colorMap[color];
 
@@ -131,7 +133,7 @@ export default function ServiceCard({
             {tags.map((tag) => (
               <span
                 key={tag}
-                className={`rounded-full border px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.16em] backdrop-blur-xl ${palette.tag}`}
+                className={`rounded-full border px-3.5 py-2 text-xs font-black uppercase tracking-[0.16em] backdrop-blur-xl ${palette.tag}`}
               >
                 {tag}
               </span>
@@ -140,7 +142,7 @@ export default function ServiceCard({
 
           <div className="mt-7 inline-flex items-center gap-2 text-sm font-black text-slate-900">
             <span className="relative">
-              Learn More
+              {t.ui.learnMore}
               <span className="absolute -bottom-1 left-0 h-px w-0 bg-current transition-all duration-500 group-hover:w-full" />
             </span>
             <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

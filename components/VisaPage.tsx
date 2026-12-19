@@ -467,7 +467,7 @@ export default function VisaPage() {
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
         >
-          <div className="relative isolate min-h-[500px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
+          <div className="relative isolate min-h-[620px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
             <Image
               src="/services/VDS11.jpg"
               alt="Darul Safar visa consultation"
@@ -486,7 +486,7 @@ export default function VisaPage() {
               </div>
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-52 md:px-10 md:pb-44 lg:px-12 lg:pb-44">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[17.5rem] md:px-10 md:pb-44 lg:px-12 lg:pb-44">
               <div className="max-w-4xl text-left">
                 <h1 className="font-serif text-[2.65rem] font-black leading-[0.95] tracking-[-0.05em] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:text-7xl lg:text-[5.2rem]">
                   {t.title}
@@ -539,7 +539,7 @@ export default function VisaPage() {
           />
 
           <div className="relative z-10 mb-8 text-center md:mb-10">
-            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-800">
+            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
               {t.formEyebrow}
             </span>
             <h2 className="font-serif text-3xl font-black tracking-[-0.04em] text-slate-950 md:text-4xl">
@@ -703,7 +703,7 @@ export default function VisaPage() {
           className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
         >
           <div className="mb-8 text-center md:mb-10">
-            <span className="mb-3 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-800">
+            <span className="mb-3 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
               {t.processEyebrow}
             </span>
             <h2 className="font-serif text-2xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
@@ -770,7 +770,7 @@ export default function VisaPage() {
           className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
         >
           <div className="mb-8 text-center md:mb-10">
-            <span className="mb-3 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-800">
+            <span className="mb-3 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
               {t.requirementsEyebrow}
             </span>
             <h2 className="font-serif text-2xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
@@ -870,7 +870,7 @@ export default function VisaPage() {
 
           <div className="relative z-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <span className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-200/95">
+              <span className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-200/95">
                 {t.finalEyebrow}
               </span>
               <h2 className="max-w-xl font-serif text-3xl font-black tracking-[-0.04em] text-white md:text-4xl">

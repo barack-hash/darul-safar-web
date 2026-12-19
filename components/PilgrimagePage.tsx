@@ -197,7 +197,7 @@ export default function PilgrimagePage() {
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
         >
-          <div className="relative isolate min-h-[500px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
+          <div className="relative isolate min-h-[620px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
             <Image
               src="/pilgrimage.jpg"
               alt="Darul Safar pilgrimage journey"
@@ -210,7 +210,7 @@ export default function PilgrimagePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/78 via-slate-950/28 to-transparent pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950/58 via-slate-950/10 to-transparent pointer-events-none" />
 
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-52 md:px-10 md:pb-36 lg:px-12 lg:pb-32">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[17.5rem] md:px-10 md:pb-36 lg:px-12 lg:pb-32">
               <div className="max-w-4xl">
                 <h1 className="font-serif text-[2.65rem] font-black leading-[0.95] tracking-[-0.05em] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:text-7xl lg:text-[5.8rem]">
                   {pageT.title}
@@ -362,7 +362,7 @@ export default function PilgrimagePage() {
         >
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2 lg:gap-14">
             <div>
-              <span className="mb-6 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-800">
+              <span className="mb-6 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
                 {t.checklistTitle}
               </span>
               <h2 className="mb-6 font-serif text-4xl font-black tracking-[-0.045em] text-slate-950 md:text-6xl">
@@ -459,7 +459,7 @@ export default function PilgrimagePage() {
             aria-hidden
           />
           <div className="relative z-10 px-6 py-12 md:px-12 md:py-14 lg:px-14 lg:py-16">
-            <span className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-200/95">
+            <span className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-200/95">
               {pageT.finalEyebrow}
             </span>
             <h2 className="max-w-3xl font-serif text-3xl font-black tracking-[-0.04em] text-white md:text-5xl">

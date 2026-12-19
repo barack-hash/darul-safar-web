@@ -49,3 +49,24 @@
   background-position: 180% 0, 0 0;
   animation: pilgrimage-image-shimmer 2.2s ease-in-out infinite;
 }
+
+/* Phones: form text under 16px makes iOS zoom the page when a field is tapped. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Respect the phone's "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
