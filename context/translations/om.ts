@@ -3,8 +3,8 @@ import type { Translations } from './types';
 const om: Translations = {
   nav: { home: "Fuula Duraa", pilgrimage: "Umrah", ticketing: "Tikeetii", visas: "Viizaa", tools: "Meeshaalee", solutions: "Furmaata", services: "Tajaajiloota", staffSignIn: "Seensa hojjettootaa" },
   hero: { 
-    tag: "Kaartaa Idil-addunyaa", 
-    headline: "Imaltoota Itoophiyaa Addunyaa Waliin Walquunnamsiisuu.", 
+    tag: "Darul Safar Travel & Trading", 
+    headline: "Umrah, tikeetii xiyyaaraa fi viizaa, Finfinnee irraa.", 
     subtitle: "Darul Safar Travel & Trading furmaata imalaa sadarkaa addunyaa umrah, tikeetii idil-addunyaa fi loojistiksii adda ta'eef ni dhiyeessa.", 
     bookUmrah: "Umrah Galmeessi", 
     globalTicketing: "Tikeetii Idil-addunyaa",
@@ -126,7 +126,7 @@ const om: Translations = {
   // Shared interface text: Book Now form, flight tracker, tools hero.
   ui: {
     "concierge": "Tajaajila Darul Safar",
-    "heroBar": "Furmaata imalaa sadarkaa addunyaa Umrah, deeggarsa viizaa fi tikeetii idil-addunyaaf.",
+    "heroBar": "Waajjira keenya Torhailoch jiru WhatsApp ykn bilbilaan nu qunnamaa.",
     "learnMore": "Dabalata Baraa",
     "quickAccess": "Karaa saffisaa",
     "book": {

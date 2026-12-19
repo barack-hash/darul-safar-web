@@ -3,8 +3,8 @@ import type { Translations } from './types';
 const ar: Translations = {
   nav: { home: "الرئيسية", pilgrimage: "العمرة", ticketing: "التذاكر", visas: "التأشيرات", tools: "الأدوات", solutions: "الحلول", services: "الخدمات", staffSignIn: "دخول الموظفين" },
   hero: { 
-    tag: "رسام الخرائط العالمي", 
-    headline: "ربط المسافرين الإثيوبيين بالعالم.", 
+    tag: "دار السفر للسياحة والتجارة", 
+    headline: "عمرة وتذاكر طيران وتأشيرات، من أديس أبابا.", 
     subtitle: "تقدم دار السفر للسياحة والتجارة حلول سفر عالمية المستوى للعمرة، وحجز التذاكر العالمية، والخدمات اللوجستية المتخصصة.", 
     bookUmrah: "احجز عمرة", 
     globalTicketing: "تذاكر عالمية",
@@ -126,7 +126,7 @@ const ar: Translations = {
   // Shared interface text: Book Now form, flight tracker, tools hero.
   ui: {
     "concierge": "كونسيرج دار السفر",
-    "heroBar": "حلول سفر عالمية المستوى للعمرة ودعم التأشيرات وحجز التذاكر العالمية.",
+    "heroBar": "تواصل مع مكتبنا في تور هايلوتش عبر واتساب أو الهاتف.",
     "learnMore": "اعرف المزيد",
     "quickAccess": "وصول سريع",
     "book": {

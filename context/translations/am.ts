@@ -3,8 +3,8 @@ import type { Translations } from './types';
 const am: Translations = {
   nav: { home: "ዋና ገፅ", pilgrimage: "ዑምራ", ticketing: "ትኬት", visas: "ቪዛ", tools: "መሳሪያዎች", solutions: "መፍትሄዎች", services: "አገልግሎቶች", staffSignIn: "የሰራተኞች መግቢያ" },
   hero: { 
-    tag: "ዓለም አቀፍ ካርታ አዘጋጅ", 
-    headline: "ኢትዮጵያውያን ተጓዦችን ከዓለም ጋር ማገናኘት።", 
+    tag: "ዳሩል ሰፈር የጉዞ እና ንግድ", 
+    headline: "ዑምራ፣ የአየር ትኬት እና ቪዛ፣ ከአዲስ አበባ።", 
     subtitle: "ዳሩል ሰፈር የጉዞ እና ንግድ ለዑምራ፣ ለአለም አቀፍ ትኬት እና ለልዩ ሎጂስቲክስ አለም አቀፍ ደረጃቸውን የጠበቁ የጉዞ መፍትሄዎችን ይሰጣል።", 
     bookUmrah: "ዑምራ ይመዝገቡ", 
     globalTicketing: "ዓለም አቀፍ ትኬት",
@@ -126,7 +126,7 @@ const am: Translations = {
   // Shared interface text: Book Now form, flight tracker, tools hero.
   ui: {
     "concierge": "የዳሩል ሰፈር አገልግሎት",
-    "heroBar": "ለዑምራ፣ ለቪዛ ድጋፍ እና ለአለም አቀፍ ትኬት አለም አቀፍ ደረጃቸውን የጠበቁ የጉዞ መፍትሄዎች።",
+    "heroBar": "በዋትስአፕ ወይም በስልክ ከጦር ኃይሎች ቢሮአችን ጋር ይነጋገሩ።",
     "learnMore": "ተጨማሪ ይወቁ",
     "quickAccess": "ፈጣን መዳረሻ",
     "book": {

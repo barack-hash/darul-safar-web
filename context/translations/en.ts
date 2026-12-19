@@ -3,8 +3,8 @@ import type { Translations } from './types';
 const en: Translations = {
   nav: { home: "Home", pilgrimage: "Pilgrimage", ticketing: "Ticketing", visas: "Visas", tools: "Tools", solutions: "Solutions", services: "Services", staffSignIn: "Staff sign in" },
   hero: { 
-    tag: "The Global Cartographer", 
-    headline: "Connecting Ethiopian Travelers to the Globe.", 
+    tag: "Darul Safar Travel & Trading", 
+    headline: "Umrah, flights and visas, from Addis Ababa.", 
     subtitle: "Darul Safar Travel & Trading provides world-class travel solutions for pilgrimage, global ticketing, and specialized logistics.", 
     bookUmrah: "Book Umrah", 
     globalTicketing: "Global Ticketing",
@@ -126,7 +126,7 @@ const en: Translations = {
   // Shared interface text: Book Now form, flight tracker, tools hero.
   ui: {
     "concierge": "Darul Safar concierge",
-    "heroBar": "World-class travel solutions for pilgrimage, visa support, and global ticketing.",
+    "heroBar": "Talk to our office in Torhailoch on WhatsApp or by phone.",
     "learnMore": "Learn More",
     "quickAccess": "Quick access",
     "book": {

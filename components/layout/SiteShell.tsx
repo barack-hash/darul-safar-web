@@ -139,11 +139,17 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     om: { call: 'Nuuf bilbilaa', whatsapp: 'WhatsApp irratti nuuf barreessaa', map: 'Google Maps irratti bani' }
   }[lang];
 
+  // On the home page the header floats over the hero photo. Until the visitor
+  // scrolls (or opens the menu) it is see-through with white text.
+  const overHero = currentPage === 'home' && !scrolled && !isMobileMenuOpen;
+
   const navLinkClass = (page: PageKey) =>
     `relative inline-block pb-1 font-headline text-sm font-bold tracking-tight transition-colors duration-300 ${
       currentPage === page
-        ? 'text-emerald-700 after:absolute after:bottom-0 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-emerald-600'
-        : 'text-slate-500 hover:text-slate-950'
+        ? `${overHero ? 'text-white after:bg-white' : 'text-emerald-700 after:bg-emerald-600'} after:absolute after:bottom-0 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full`
+        : overHero
+          ? 'text-white/80 hover:text-white'
+          : 'text-slate-500 hover:text-slate-950'
     }`;
 
   const mobileNavLinkClass = (page: PageKey) =>
@@ -157,7 +163,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     `flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
       currentPage === page
         ? 'bg-emerald-700 text-white shadow-[0_10px_24px_rgba(4,120,87,0.22)]'
-        : 'text-slate-500 hover:bg-white/80 hover:text-slate-950'
+        : overHero
+          ? 'text-white hover:bg-white/20'
+          : 'text-slate-500 hover:bg-white/80 hover:text-slate-950'
     }`;
 
   const mobileQuickCardClass = (page: PageKey) =>
@@ -170,14 +178,16 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const langAbbrevClass = (code: Lang) =>
     `text-xs font-bold ${lang === code ? 'text-emerald-700' : 'text-slate-600'}`;
 
-  const headerShellClass = scrolled
+  const headerShellClass = overHero
+    ? 'top-3 border-transparent !bg-transparent shadow-none !backdrop-blur-none'
+    : scrolled
     ? 'top-4 border-white/70 bg-white/70 shadow-[0_18px_55px_rgba(15,23,42,0.08)]'
     : 'top-3 border-white/55 bg-white/55 shadow-[0_14px_40px_rgba(15,23,42,0.05)]';
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F5F5F7] font-body text-gray-900">
       <header
-        className={`fixed z-50 w-[94%] max-w-7xl rounded-full border max-md:!bg-white/95 md:backdrop-blur-2xl transition-all duration-500 ${headerShellClass} left-1/2 -translate-x-1/2 px-4 py-3 md:px-6`}
+        className={`fixed z-50 w-[94%] max-w-7xl rounded-full border ${overHero ? '' : 'max-md:!bg-white/95 md:backdrop-blur-2xl'} transition-all duration-500 ${headerShellClass} left-1/2 -translate-x-1/2 px-4 py-3 md:px-6`}
       >
         <div className="relative flex min-w-0 items-center justify-between gap-2">
           <button
@@ -185,8 +195,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             className="min-h-11 min-w-0 shrink-0 cursor-pointer whitespace-nowrap text-left text-xl font-black tracking-[-0.04em] sm:text-2xl md:text-2xl"
             onClick={() => navigateTo('home')}
           >
-            <span className="text-slate-950">DARUL</span>
-            <span className="text-emerald-700">SAFAR</span>
+            <span className={overHero ? 'text-white' : 'text-slate-950'}>DARUL</span>
+            <span className={overHero ? 'text-emerald-300' : 'text-emerald-700'}>SAFAR</span>
           </button>
 
           <nav className="hidden items-center space-x-8 md:flex">
@@ -212,7 +222,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-                className="flex items-center gap-1.5 rounded-full border border-white/70 bg-white/55 px-3 py-1.5 text-slate-600 backdrop-blur-xl transition-colors hover:bg-white/80 hover:text-slate-950"
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors ${overHero ? 'border-white/40 bg-white/10 text-white hover:bg-white/20' : 'border-white/70 bg-white/55 text-slate-600 backdrop-blur-xl hover:bg-white/80 hover:text-slate-950'}`}
               >
                 <Globe className="h-5 w-5 shrink-0" aria-hidden />
                 <span className="font-label text-sm font-bold">{lang.toUpperCase()}</span>
@@ -268,14 +278,14 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={handleHeaderBookNowClick}
-              className="rounded-full bg-slate-950 px-6 py-2 font-headline font-bold text-white shadow-[0_16px_36px_rgba(15,23,42,0.16)] transition hover:-translate-y-0.5 hover:bg-emerald-800 active:scale-95"
+              className={`rounded-full px-6 py-2 font-headline font-bold transition hover:-translate-y-0.5 active:scale-95 ${overHero ? 'bg-white text-slate-950 hover:bg-emerald-50' : 'bg-slate-950 text-white shadow-[0_16px_36px_rgba(15,23,42,0.16)] hover:bg-emerald-800'}`}
             >
               {t.hero.cta}
             </button>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 md:hidden">
-            <div className="flex items-center gap-1 rounded-full border border-white/70 bg-white/60 p-1 shadow-[0_12px_35px_rgba(15,23,42,0.07)] backdrop-blur-xl">
+            <div className={`flex items-center gap-1 rounded-full border p-1 ${overHero ? 'border-transparent' : 'border-white/70 bg-white/60 shadow-[0_12px_35px_rgba(15,23,42,0.07)] backdrop-blur-xl'}`}>
               <button
                 type="button"
                 onClick={() => navigateTo('pilgrimage')}
@@ -307,7 +317,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 shadow-[0_12px_30px_rgba(15,23,42,0.14)] backdrop-blur-xl transition active:scale-95 ${
                 isMobileMenuOpen
                   ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                  : 'bg-slate-950 text-white hover:bg-emerald-800'
+                  : overHero
+                    ? '!border-white/40 bg-white/15 text-white !shadow-none hover:bg-white/25'
+                    : 'bg-slate-950 text-white hover:bg-emerald-800'
               }`}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-expanded={isMobileMenuOpen}
@@ -444,120 +456,95 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
       <main className="w-full flex-grow pt-20 md:pt-32">{children}</main>
 
-      <footer className="relative w-full px-4 pb-6 pt-10 md:px-8">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[3rem] border border-white/70 bg-slate-950 p-8 shadow-[0_35px_100px_rgba(15,23,42,0.18)] md:p-12">
-          <div
-            className="pointer-events-none absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-emerald-500/[0.18] blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-sky-400/[0.12] blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute bottom-0 right-1/4 h-48 w-48 rounded-full bg-amber-400/[0.10] blur-3xl"
-            aria-hidden
-          />
+      {/* FOOTER: full width and flat, to match the full-bleed hero */}
+      <footer className="relative w-full overflow-hidden bg-slate-950 text-white">
+        {/* Faint star lattice, the same pattern used on the home page */}
+        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.04]" stroke="currentColor" strokeWidth="1">
+          <defs>
+            <pattern id="footer-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="none" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#footer-pattern)" stroke="none" />
+        </svg>
 
-          <div className="relative z-10 grid grid-cols-1 gap-12 md:grid-cols-3">
-            <div className="space-y-4 md:col-span-1">
-              <span className="font-black tracking-[-0.04em] text-2xl">
-                <span className="text-white">DARUL</span>
-                <span className="text-emerald-300">SAFAR</span>
-              </span>
-              <p className="font-body text-sm leading-relaxed text-white/65">{t.footer.brandDesc}</p>
-              <div className="pt-4">
-                <h4 className="mb-2 font-headline text-xs font-bold uppercase tracking-widest text-white">
-                  {t.footer.hq}
-                </h4>
-                <p className="font-body text-sm text-white/65">{OFFICE_ADDRESS}</p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h4 className="mb-4 font-headline text-xs font-bold uppercase tracking-widest text-white">
-                {t.footer.quickLinks}
-              </h4>
-              <ul className="space-y-0">
-                <li>
-                  <Link href="/" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
-                    {t.nav.home}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pilgrimage" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
-                    {t.nav.pilgrimage}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/visas" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
-                    {t.nav.visas}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/tools" className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200">
-                    {t.nav.tools}
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={STAFF_PORTAL_URL}
-                    className="inline-flex min-h-11 items-center font-body text-sm text-white/65 transition-colors hover:text-emerald-200"
-                  >
-                    {t.nav.staffSignIn}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-4 md:col-span-1">
-              <h4 className="mb-4 font-headline text-xs font-bold uppercase tracking-widest text-white">
-                {t.footer.stayConnected}
-              </h4>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href={telHref}
-                    className="flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
-                  >
-                    <Phone className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-medium text-white/65">{contactText.call}</span>
-                      <span dir="ltr" className="block">{PHONE_DISPLAY}</span>
-                    </span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={whatsappUrl('Salam Darul Safar, I have a question.')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
-                  >
-                    <MessageCircle className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
-                    <span className="min-w-0">{contactText.whatsapp}</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={MAP_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15"
-                  >
-                    <MapPin className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-medium text-white/65">{contactText.map}</span>
-                      <span className="block">{OFFICE_ADDRESS}</span>
-                    </span>
-                  </a>
-                </li>
-              </ul>
-            </div>
+        <div className="relative mx-auto max-w-7xl px-5 pb-28 pt-10 md:px-8 md:pb-10 md:pt-14">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark-white.png" alt="" width={81} height={40} loading="lazy" className="h-10 w-auto" />
+            <span className="text-2xl font-black tracking-[-0.04em]">
+              <span className="text-white">DARUL</span>
+              <span className="text-emerald-300">SAFAR</span>
+            </span>
           </div>
 
-          <div className="relative z-10 mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 md:flex-row">
-            <span className="font-body text-sm text-white/45">{t.footer.copyright}</span>
+          {/* Contact: the three ways to reach the office */}
+          <ul className="mt-7 grid gap-2.5 md:grid-cols-3 md:gap-4">
+            <li>
+              <a
+                href={telHref}
+                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 transition hover:bg-white/[0.12]"
+              >
+                <Phone className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-xs font-medium text-white/60">{contactText.call}</span>
+                  <span dir="ltr" className="block text-[15px] font-bold">{PHONE_DISPLAY}</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={whatsappUrl('Salam Darul Safar, I have a question.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 transition hover:bg-white/[0.12]"
+              >
+                <MessageCircle className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
+                <span className="min-w-0 text-[15px] font-bold">{contactText.whatsapp}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={MAP_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 transition hover:bg-white/[0.12]"
+              >
+                <MapPin className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-xs font-medium text-white/60">{contactText.map}</span>
+                  <span className="block text-[15px] font-bold leading-snug">{OFFICE_ADDRESS}</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+
+          {/* Page links */}
+          <nav className="mt-6 flex flex-wrap gap-x-6 border-t border-white/10 pt-4">
+            {(
+              [
+                ['/', t.nav.home],
+                ['/pilgrimage', t.nav.pilgrimage],
+                ['/ticketing', t.nav.ticketing],
+                ['/visas', t.nav.visas],
+                ['/tools', t.nav.tools]
+              ] as const
+            ).map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className="inline-flex min-h-11 items-center text-[15px] font-semibold text-white/80 transition-colors hover:text-emerald-200"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="mt-4 flex flex-col gap-1 border-t border-white/10 pt-4 text-sm text-white/45 md:flex-row md:items-center md:justify-between">
+            <span>{t.footer.copyright}</span>
+            <a href={STAFF_PORTAL_URL} className="inline-flex min-h-11 items-center transition-colors hover:text-white/80">
+              {t.nav.staffSignIn}
+            </a>
           </div>
         </div>
       </footer>
