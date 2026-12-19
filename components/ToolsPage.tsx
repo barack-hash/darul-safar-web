@@ -182,6 +182,8 @@ export default function ToolsPage() {
     <div className="relative w-full min-h-screen overflow-hidden pb-24">
 
       <PageHero
+        portraitImage="/services/tools-portrait.jpg"
+        portraitClassName="-top-[20%] h-[120%]"
         image="/services/TOOLS11.jpg"
         alt="Darul Safar travel tools"
         title={t.ui.tools.title}

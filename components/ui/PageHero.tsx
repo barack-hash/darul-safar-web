@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import { MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { contactLabels } from '@/lib/labels';
@@ -12,8 +12,12 @@ type PageHeroProps = {
   alt: string;
   title: string;
   subtitle: string;
-  /** Tailwind object-position classes for the photo crop. */
+  /** Tailwind object-position classes for the landscape photo crop. */
   imageClassName?: string;
+  /** Portrait photo (9:16) shown on phones instead of the landscape one. */
+  portraitImage?: string;
+  /** Size and offset classes that place the subject of the portrait photo above the text. */
+  portraitClassName?: string;
   /** Green button. Defaults to opening WhatsApp. */
   primaryLabel?: string;
   onPrimary?: () => void;
@@ -32,6 +36,8 @@ export default function PageHero({
   title,
   subtitle,
   imageClassName = 'object-center',
+  portraitImage,
+  portraitClassName = '-top-[20%] h-[120%]',
   primaryLabel,
   onPrimary,
   primaryIcon,
@@ -39,12 +45,39 @@ export default function PageHero({
 }: PageHeroProps) {
   const { lang } = useLanguage();
   const labels = contactLabels[lang];
+  // Phones get the portrait photo, wider screens the landscape one.
+  // The browser downloads only the one it needs.
+  const { props: wide } = getImageProps({ src: image, alt, fill: true, priority: true, sizes: '100vw' });
+  const { props: tall } = getImageProps({
+    src: portraitImage ?? image,
+    alt,
+    fill: true,
+    priority: true,
+    sizes: '100vw',
+  });
+
   const fade = 'linear-gradient(to bottom, black calc(100% - 8rem), transparent)';
 
   return (
-    <section className="relative isolate flex min-h-[78svh] w-full flex-col justify-end md:min-h-[82vh]">
+    <section className="relative isolate flex min-h-[88svh] w-full flex-col justify-end md:min-h-[82vh]">
       <div className="absolute inset-0 -z-10" style={{ maskImage: fade, WebkitMaskImage: fade }}>
-        <Image src={image} alt={alt} fill priority sizes="100vw" className={`object-cover ${imageClassName}`} />
+        <picture>
+          <source media="(min-width: 768px)" srcSet={wide.srcSet} sizes="100vw" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={tall.src}
+            srcSet={tall.srcSet}
+            sizes="100vw"
+            alt={alt}
+            fetchPriority="high"
+            decoding="async"
+            className={`absolute inset-x-0 w-full object-cover ${
+              portraitImage ? `${portraitClassName} object-center` : 'top-0 h-full'
+            } md:top-0 md:h-full ${imageClassName.split(' ').filter((c) => c.startsWith('md:')).join(' ') || 'md:object-center'} ${
+              portraitImage ? '' : imageClassName
+            }`}
+          />
+        </picture>
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/10" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-slate-950/55 to-transparent" />
         <div className="absolute inset-0 hidden bg-gradient-to-r from-slate-950/55 via-slate-950/10 to-transparent md:block" />

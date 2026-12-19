@@ -164,6 +164,8 @@ export default function PilgrimagePage() {
     <div className="relative w-full min-h-screen overflow-hidden">
 
       <PageHero
+        portraitImage="/pilgrimage-portrait.jpg"
+        portraitClassName="-top-[15%] h-[115%]"
         image="/pilgrimage.jpg"
         alt="Darul Safar pilgrimage journey"
         title={pageT.title}

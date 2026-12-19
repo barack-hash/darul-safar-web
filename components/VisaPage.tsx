@@ -457,6 +457,8 @@ export default function VisaPage() {
     <div className="relative w-full min-h-screen overflow-hidden">
 
       <PageHero
+        portraitImage="/services/visas-portrait.jpg"
+        portraitClassName="-top-[20%] h-[120%]"
         image="/services/VDS11.jpg"
         alt="Darul Safar visa and document services"
         title={t.title}

@@ -331,6 +331,8 @@ export default function TicketingPage() {
     <div className="relative w-full min-h-screen overflow-hidden">
 
       <PageHero
+        portraitImage="/services/ticketing-portrait.jpg"
+        portraitClassName="-top-[25%] h-[125%]"
         image="/services/GAT11.jpg"
         alt="Darul Safar global air ticketing"
         title={t.title}
