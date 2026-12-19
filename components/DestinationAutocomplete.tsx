@@ -84,7 +84,7 @@ export default function DestinationAutocomplete({
 
   return (
     <div className="space-y-2 relative" ref={containerRef}>
-      <label htmlFor={inputId} className="block text-xs font-label font-bold uppercase tracking-widest text-emerald-800/90">
+      <label htmlFor={inputId} className="block text-sm font-bold text-slate-700">
         {label}
       </label>
       <input

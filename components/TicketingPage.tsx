@@ -19,6 +19,8 @@ import {
   Globe2
 } from 'lucide-react';
 import { openWhatsApp } from '@/lib/site';
+import PageHero from './ui/PageHero';
+import ContactPanel from './ui/ContactPanel';
 import { useLanguage } from '@/context/LanguageContext';
 import AirportAutocomplete from './AirportAutocomplete';
 
@@ -208,7 +210,6 @@ export default function TicketingPage() {
   const { lang } = useLanguage();
   const t = translations[lang as keyof typeof translations] ?? translations.en;
   const formRef = useRef<HTMLElement | null>(null);
-  const [heroSrc, setHeroSrc] = useState('/services/GAT11.jpg');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<'idle' | 'success' | 'error'>('idle');
   const [submitMessage, setSubmitMessage] = useState('');
@@ -311,6 +312,13 @@ export default function TicketingPage() {
     }
   };
 
+  const airlinesLabel = {
+    en: 'Airlines we book',
+    ar: 'شركات الطيران التي نحجز عليها',
+    am: 'የምንቆርጥባቸው አየር መንገዶች',
+    om: 'Daandiiwwan xiyyaaraa nuti buukii goonu'
+  }[lang as 'en' | 'ar' | 'am' | 'om'] ?? 'Airlines we book';
+
   const scrollToInquiry = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     requestAnimationFrame(() => {
@@ -320,154 +328,39 @@ export default function TicketingPage() {
   };
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden pb-24">
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/2 top-[-20rem] h-[44rem] w-[44rem] -translate-x-1/2 rounded-full bg-emerald-200/35 blur-3xl" />
-        <div className="absolute right-[-16rem] top-[16rem] h-[34rem] w-[34rem] rounded-full bg-sky-200/30 blur-3xl" />
-        <div className="absolute bottom-[4rem] left-[-14rem] h-[32rem] w-[32rem] rounded-full bg-amber-100/55 blur-3xl" />
-      </div>
+    <div className="relative w-full min-h-screen overflow-hidden">
 
-      {/* Hero */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:px-8 md:pb-20 md:pt-36">
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
-        >
-          <div className="relative isolate min-h-[620px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
-            <Image
-              src={heroSrc}
-              alt="Darul Safar global air ticketing"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-[45%_center] md:object-center"
-              onError={() => setHeroSrc('/ticketing.jpg')}
-            />
-
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/78 via-slate-950/28 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/58 via-slate-950/10 to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-slate-950/35 via-slate-950/10 to-transparent" />
-
-            <div className="absolute left-5 top-6 z-20 md:left-10 md:top-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-semibold text-white backdrop-blur-2xl shadow-sm">
-                <Plane className="h-4 w-4 shrink-0 text-white" aria-hidden />
-                <span>{t.heroBadge}</span>
-              </div>
-            </div>
-
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[17.5rem] md:px-10 md:pb-44 lg:px-12 lg:pb-44">
-              <div className="max-w-4xl text-left">
-                <h1 className="font-serif text-[2.65rem] font-black leading-[0.95] tracking-[-0.05em] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:text-7xl lg:text-[5.2rem]">
-                  {t.title}
-                </h1>
-                <p className="mt-4 max-w-2xl text-sm leading-6 text-white/88 md:mt-6 md:text-xl md:leading-9">
-                  {t.subtitle}
-                </p>
-              </div>
-            </div>
-
-            <div className="absolute bottom-3 left-3 right-3 z-30 rounded-[1.6rem] border border-white/30 bg-white/20 p-2 shadow-[0_24px_75px_rgba(0,0,0,0.24)] backdrop-blur-2xl md:bottom-4 md:left-4 md:right-4 md:rounded-[2rem] md:p-3">
-              <div className="grid gap-2 md:grid-cols-[1fr_auto] md:items-center md:gap-3">
-                <div className="rounded-[1.15rem] bg-white/[0.86] px-4 py-3 backdrop-blur-xl md:rounded-[1.45rem] md:px-5 md:py-4">
-                  <p className="max-w-2xl text-center text-xs leading-5 text-slate-800 md:text-left md:text-base md:leading-relaxed">
-                    {t.heroCtaText}
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-nowrap md:gap-3">
-                  <button
-                    type="button"
-                    onClick={scrollToInquiry}
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[1.15rem] bg-emerald-700 px-5 text-sm font-black text-white shadow-[0_18px_40px_rgba(4,120,87,0.28)] transition hover:bg-emerald-800 active:scale-[0.98] md:min-h-14 md:w-auto md:rounded-[1.45rem] md:px-6"
-                  >
-                    {t.form.whatsappBtn}
-                  </button>
-                  <span className="inline-flex min-h-12 w-full items-center justify-center whitespace-normal rounded-[1.15rem] bg-white px-5 text-center text-sm font-black leading-5 text-slate-900 shadow-[0_14px_32px_rgba(15,23,42,0.10)] md:min-h-14 md:w-auto md:rounded-[1.45rem] md:px-6">
-                    {t.heroAirlinePill}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Airline Partners */}
-      <section className="mx-auto mb-24 w-full max-w-7xl px-4 md:mb-32 md:px-8">
-        <motion.div
-          initial={{ opacity: 1, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
-        >
-          <div className="mb-8 text-center md:mb-10">
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-emerald-800/90">
-              {t.partners}
-            </p>
-            <h2 className="font-serif text-2xl font-black tracking-[-0.03em] text-slate-950 md:text-3xl">
-              {t.partnersTitle}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
-            {airlinePartners.map((partner, index) => (
-              <motion.a
-                key={partner.name}
-                href={partner.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 1, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.06, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                className="group flex h-28 items-center justify-center rounded-[2rem] border border-white/80 bg-white/70 p-5 shadow-[0_14px_40px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:bg-white md:p-6"
-              >
-                <div className="relative h-10 w-full md:h-12">
-                  <Image
-                    src={partner.logo}
-                    alt={partner.name}
-                    fill
-                    className="object-contain transition-transform duration-300 group-hover:scale-105"
-                    sizes="(max-width:768px) 40vw, 180px"
-                  />
-                </div>
-              </motion.a>
-            ))}
-          </div>
-        </motion.div>
-      </section>
+      <PageHero
+        image="/services/GAT11.jpg"
+        alt="Darul Safar global air ticketing"
+        title={t.title}
+        subtitle={t.subtitle}
+        imageClassName="object-[45%_center] md:object-center"
+        primaryLabel={t.form.whatsappBtn}
+        onPrimary={scrollToInquiry}
+      />
 
       {/* Flight inquiry form */}
       <section
         id="flight-inquiry"
         ref={formRef}
-        className="relative z-20 mx-auto mb-32 w-full max-w-5xl px-4 md:mb-40 md:px-8"
+        className="relative z-20 mx-auto -mt-10 w-full max-w-3xl scroll-mt-24 px-4 pb-14 md:-mt-14 md:px-8 md:pb-20"
       >
         <motion.div
           initial={{ opacity: 1, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[3rem] border border-white/70 bg-white/55 p-6 shadow-[0_35px_100px_rgba(15,23,42,0.10)] backdrop-blur-2xl [clip-path:inset(0_round_3rem)] [contain:paint] md:p-10 lg:p-12"
+          className="relative rounded-[1.75rem] border border-white/80 bg-white p-5 shadow-[0_18px_45px_rgba(15,23,42,0.08)] md:p-8"
         >
-          <div
-            className="pointer-events-none absolute -right-16 top-0 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-sky-300/20 blur-3xl"
-            aria-hidden
-          />
 
-          <div className="relative z-10 mb-8 text-center md:mb-10">
-            <h3 className="font-serif text-3xl font-black tracking-[-0.04em] text-slate-950 md:text-5xl">
+          <div className="relative z-10 mb-5">
+            <h3 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
               {t.form.title}
             </h3>
           </div>
 
-          <form onSubmit={handleWhatsApp} className="relative z-10 space-y-8">
+          <form onSubmit={handleWhatsApp} className="relative z-10 space-y-5">
             {submitState !== 'idle' && submitMessage && (
               <div
                 className={`flex items-start gap-2 rounded-2xl border px-4 py-3 font-body text-sm ${
@@ -485,7 +378,7 @@ export default function TicketingPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div className="space-y-2">
                 <AirportAutocomplete
                   value={formData.departure}
@@ -531,7 +424,7 @@ export default function TicketingPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-2 text-xs font-label font-bold uppercase tracking-widest text-emerald-800/90">
+                <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
                   <Calendar className="h-4 w-4" /> {t.form.date}
                 </label>
                 <input
@@ -540,13 +433,13 @@ export default function TicketingPage() {
                   onChange={handleChange}
                   required
                   type="date"
-                  className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-3 text-gray-900 shadow-sm transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 />
                 {fieldErrors.date && <p className="font-body text-xs text-red-600">{fieldErrors.date}</p>}
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-2 text-xs font-label font-bold uppercase tracking-widest text-emerald-800/90">
+                <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
                   <Users className="h-4 w-4" /> {t.form.passengers}
                 </label>
                 <input
@@ -556,7 +449,7 @@ export default function TicketingPage() {
                   required
                   type="number"
                   min="1"
-                  className="w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-3 text-gray-900 shadow-sm transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 />
                 {fieldErrors.passengers && (
                   <p className="font-body text-xs text-red-600">{fieldErrors.passengers}</p>
@@ -564,13 +457,13 @@ export default function TicketingPage() {
               </div>
             </div>
 
-            <div className="flex justify-center pt-6">
+            <div className="pt-1">
               <motion.button
                 type="submit"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 disabled={isSubmitting}
-                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-[1.35rem] bg-slate-950 px-8 font-black text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70 md:w-auto"
+                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-8 font-black text-white hover:bg-emerald-800 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70 md:w-auto"
               >
                 <MessageCircle className="h-6 w-6" />
                 {isSubmitting ? 'Loading...' : t.form.whatsappBtn}
@@ -580,169 +473,67 @@ export default function TicketingPage() {
         </motion.div>
       </section>
 
-      {/* Popular Routes */}
-      <section className="mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
-        <motion.div
-          initial={{ opacity: 1, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
-        >
-          <div className="mb-8 text-center md:mb-10">
-            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-              {t.routesEyebrow}
-            </span>
-            <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
-              {t.popularRoutes.title}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                city: t.popularRoutes.dubai,
-                desc: t.popularRoutes.dubaiDesc,
-                code: 'ADD → DXB',
-                Icon: MapPin,
-                glow: 'from-emerald-400/15 via-transparent to-sky-400/10'
-              },
-              {
-                city: t.popularRoutes.jeddah,
-                desc: t.popularRoutes.jeddahDesc,
-                code: 'ADD → JED',
-                Icon: Landmark,
-                glow: 'from-amber-400/12 via-transparent to-emerald-400/10'
-              },
-              {
-                city: t.popularRoutes.istanbul,
-                desc: t.popularRoutes.istanbulDesc,
-                code: 'ADD → IST',
-                Icon: Building2,
-                glow: 'from-sky-400/12 via-transparent to-emerald-400/10'
-              },
-              {
-                city: t.popularRoutes.london,
-                desc: t.popularRoutes.londonDesc,
-                code: 'ADD → LHR',
-                Icon: Globe2,
-                glow: 'from-emerald-400/12 via-transparent to-amber-400/8'
-              }
-            ].map((route, index) => {
-              const RouteIcon = route.Icon;
-              return (
-                <motion.div
-                  key={route.code}
-                  initial={{ opacity: 1, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.06, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="group relative min-h-[230px] overflow-hidden rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white"
-                >
-                  <div
-                    className={`pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-gradient-to-br ${route.glow} opacity-80 blur-2xl transition-opacity duration-500 group-hover:opacity-100`}
-                    aria-hidden
-                  />
-                  <div className="relative z-[1] flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-700">
-                    <RouteIcon className="h-6 w-6" aria-hidden />
-                  </div>
-                  <p className="relative z-[1] mt-4 inline-flex rounded-full border border-white/80 bg-white/70 px-3 py-1 font-mono text-xs font-bold tracking-wide text-slate-700">
-                    {route.code}
-                  </p>
-                  <h3 className="relative z-[1] mt-4 font-headline text-xl font-bold text-slate-900">{route.city}</h3>
-                  <p className="relative z-[1] mt-2 font-body text-sm leading-relaxed text-slate-600">{route.desc}</p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Baggage & Services Guide */}
-      <section className="mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
-        <div className="mb-8 text-center md:mb-10">
-          <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-            {t.baggageEyebrow}
-          </span>
-          <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
-            {t.baggageGuide.title}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Popular routes: tap one to fill in the destination */}
+      <section className="mx-auto w-full max-w-3xl px-4 pb-14 md:px-8 md:pb-20">
+        <h2 className="px-1 font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
+          {t.popularRoutes.title}
+        </h2>
+        <div className="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
           {[
-            { name: 'Ethiopian Airlines', logo: '/ethiopian.png', highlight: t.baggageGuide.ethiopian },
-            { name: 'Qatar Airways', logo: '/qatar.png', highlight: t.baggageGuide.qatar },
-            { name: 'Saudia', logo: '/saudia.png', highlight: t.baggageGuide.saudia },
-            { name: 'Emirates', logo: '/emirates.png', highlight: t.baggageGuide.emirates }
-          ].map((airline, index) => (
-            <motion.div
-              key={airline.name}
-              initial={{ opacity: 1, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.06, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="group flex min-h-[220px] flex-col rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white"
+            { city: t.popularRoutes.dubai, code: 'DXB' },
+            { city: t.popularRoutes.jeddah, code: 'JED' },
+            { city: t.popularRoutes.istanbul, code: 'IST' },
+            { city: t.popularRoutes.london, code: 'LHR' }
+          ].map((route) => (
+            <button
+              type="button"
+              key={route.code}
+              onClick={() => {
+                setFormData((prev) => ({ ...prev, destination: route.city }));
+                scrollToInquiry();
+              }}
+              className="relative overflow-hidden rounded-[1.5rem] border border-white/80 bg-white/80 p-4 text-left shadow-[0_18px_45px_rgba(15,23,42,0.06)] transition hover:bg-white active:scale-[0.97]"
             >
-              <div className="relative mb-5 flex h-20 w-full items-center justify-center rounded-[1.5rem] border border-white/80 bg-white/75 px-4">
-                <div className="relative h-12 w-full max-w-[140px]">
-                  <Image src={airline.logo} alt={airline.name} fill className="object-contain" sizes="140px" />
-                </div>
-              </div>
-              <div className="mt-auto inline-flex items-center gap-2 self-start rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800">
-                <Briefcase className="h-4 w-4 shrink-0" aria-hidden />
-                {airline.highlight}
-              </div>
-            </motion.div>
+              {/* Dashed arc, like a flight route */}
+              <svg aria-hidden viewBox="0 0 100 40" className="h-8 w-full text-emerald-700" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <path d="M6 34C28 2 72 2 94 34" strokeDasharray="3 5" />
+                <circle cx="6" cy="34" r="3" fill="currentColor" stroke="none" />
+                <circle cx="94" cy="34" r="3" fill="currentColor" stroke="none" />
+              </svg>
+              <p dir="ltr" className="mt-2 font-mono text-xs font-bold tracking-wide text-emerald-800">ADD → {route.code}</p>
+              <p className="mt-0.5 text-[15px] font-black leading-tight text-slate-950">{route.city}</p>
+            </button>
           ))}
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-8 md:px-8">
-        <motion.div
-          initial={{ opacity: 1, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[3rem] border border-white/10 bg-slate-950 p-8 shadow-[0_35px_100px_rgba(15,23,42,0.18)] md:p-12"
-        >
-          <div
-            className="pointer-events-none absolute -left-20 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-emerald-500/[0.22] blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -right-16 top-0 h-64 w-64 rounded-full bg-sky-400/[0.18] blur-3xl"
-            aria-hidden
-          />
-
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
-              <span className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-200/95">
-                {t.finalEyebrow}
-              </span>
-              <h2 className="max-w-xl font-serif text-3xl font-black tracking-[-0.04em] text-white md:text-4xl">
-                {t.finalTitle}
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-8 text-white/75 md:text-lg md:leading-8">
-                {t.finalSubtitle}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
-              <button
-                type="button"
-                onClick={scrollToInquiry}
-                className="inline-flex min-h-14 w-full items-center justify-center rounded-[1.35rem] bg-white px-8 font-black text-slate-950 shadow-[0_14px_40px_rgba(0,0,0,0.2)] transition hover:bg-emerald-50 sm:w-auto lg:w-full"
-              >
-                {t.form.whatsappBtn}
-              </button>
-              <span className="inline-flex min-h-12 w-full items-center justify-center rounded-[1.35rem] border border-white/20 bg-white/10 px-6 text-center text-sm font-black text-white backdrop-blur-sm sm:w-auto lg:w-full">
-                {t.heroAirlinePill}
-              </span>
-            </div>
-          </div>
-        </motion.div>
+      {/* Airlines */}
+      <section className="mx-auto w-full max-w-3xl px-4 pb-14 md:px-8 md:pb-20">
+        <p className="px-1 text-sm font-bold text-slate-600">{airlinesLabel}</p>
+        <div className="mt-3 grid grid-cols-4 gap-2 md:gap-4">
+          {airlinePartners.map((partner) => (
+            <a
+              key={partner.name}
+              href={partner.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={partner.name}
+              className="flex h-16 items-center justify-center rounded-2xl border border-white/80 bg-white/80 px-2 md:h-20 md:px-5"
+            >
+              <div className="relative h-8 w-full md:h-10">
+                <Image src={partner.logo} alt={partner.name} fill className="object-contain" sizes="(max-width:768px) 22vw, 160px" />
+              </div>
+            </a>
+          ))}
+        </div>
       </section>
+
+      <ContactPanel
+        title={t.finalTitle}
+        subtitle={t.finalSubtitle}
+        primaryLabel={t.form.whatsappBtn}
+        onPrimary={scrollToInquiry}
+      />
     </div>
   );
 }

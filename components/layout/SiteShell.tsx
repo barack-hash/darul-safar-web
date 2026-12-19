@@ -139,9 +139,12 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     om: { call: 'Nuuf bilbilaa', whatsapp: 'WhatsApp irratti nuuf barreessaa', map: 'Google Maps irratti bani' }
   }[lang];
 
-  // On the home page the header floats over the hero photo. Until the visitor
+  // On pages with a hero photo the header floats over it. Until the visitor
   // scrolls (or opens the menu) it is see-through with white text.
-  const overHero = currentPage === 'home' && !scrolled && !isMobileMenuOpen;
+  const hasHero = ['/', '/pilgrimage', '/ticketing', '/visas', '/tools'].includes(
+    (pathname || '/').replace(/\/+$/, '') || '/'
+  );
+  const overHero = hasHero && !scrolled && !isMobileMenuOpen;
 
   const navLinkClass = (page: PageKey) =>
     `relative inline-block pb-1 font-headline text-sm font-bold tracking-tight transition-colors duration-300 ${
@@ -454,7 +457,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
       </header>
 
-      <main className="w-full flex-grow pt-20 md:pt-32">{children}</main>
+      <main className={`w-full flex-grow ${hasHero ? '' : 'pt-20 md:pt-32'}`}>{children}</main>
 
       {/* FOOTER: full width and flat, to match the full-bleed hero */}
       <footer className="relative w-full overflow-hidden bg-slate-950 text-white">

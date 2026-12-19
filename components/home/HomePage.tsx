@@ -136,7 +136,7 @@ export default function HomePage() {
       initial={false}
       animate="show"
       transition={{ staggerChildren: 0.08 }}
-      className="relative -mt-20 w-full overflow-hidden md:-mt-32"
+      className="relative w-full overflow-hidden"
     >
       {/* Soft app-wide atmosphere */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">

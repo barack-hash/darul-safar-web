@@ -33,11 +33,11 @@ export default function SectionHeader({
           {eyebrow}
         </span>
       )}
-      <h2 className="font-serif text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-4">
+      <h2 className="text-balance font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-5xl mb-3">
         {title}
       </h2>
       {subtitle && (
-        <p className="font-body text-slate-600 text-lg leading-relaxed max-w-3xl mx-auto">
+        <p className="font-body text-slate-600 text-base leading-7 md:text-lg max-w-3xl mx-auto">
           {subtitle}
         </p>
       )}

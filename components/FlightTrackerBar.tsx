@@ -128,7 +128,7 @@ export default function FlightTrackerBar() {
     <div className="w-full">
       <form
         onSubmit={handleSubmit}
-        className="rounded-[2.5rem] border border-white/70 bg-white/55 p-4 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-6"
+        className="rounded-[2rem] border border-white/70 bg-white/80 p-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-6"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
           <div className="flex shrink-0 items-center gap-2.5 text-slate-600">

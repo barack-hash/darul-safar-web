@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion, animate } from 'motion/react';
 import {
+  ArrowLeftRight,
   RefreshCw,
   ArrowRightLeft,
   Clock,
@@ -17,6 +18,7 @@ import {
   ChevronDown,
   Trash2
 } from 'lucide-react';
+import PageHero from './ui/PageHero';
 import { useLanguage } from '@/context/LanguageContext';
 import FlightTrackerBar from './FlightTrackerBar';
 
@@ -51,7 +53,6 @@ export default function ToolsPage() {
   const { t } = useLanguage();
   const pageT = t.toolsPage;
   const converterRef = useRef<HTMLElement | null>(null);
-  const [heroSrc, setHeroSrc] = useState('/services/TOOLS11.jpg');
 
   const scrollToConverter = () => {
     converterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -179,103 +180,35 @@ export default function ToolsPage() {
 
   return (
     <div className="relative w-full min-h-screen overflow-hidden pb-24">
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/2 top-[-20rem] h-[44rem] w-[44rem] -translate-x-1/2 rounded-full bg-emerald-200/35 blur-3xl" />
-        <div className="absolute right-[-16rem] top-[16rem] h-[34rem] w-[34rem] rounded-full bg-sky-200/30 blur-3xl" />
-        <div className="absolute bottom-[4rem] left-[-14rem] h-[32rem] w-[32rem] rounded-full bg-amber-100/55 blur-3xl" />
-      </div>
 
-      {/* Hero */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:px-8 md:pb-20 md:pt-36">
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
-        >
-          <div className="relative isolate min-h-[620px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-800 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[620px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[680px]">
-            <Image
-              src={heroSrc}
-              alt="Darul Safar travel tools dashboard"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-              onError={() => setHeroSrc('/hero-main.jpg')}
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/10 to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-slate-950/35 via-slate-950/10 to-transparent" />
-
-            <div className="absolute left-5 top-6 z-20 md:left-10 md:top-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-semibold text-white backdrop-blur-2xl">
-                <Clock className="h-4 w-4 shrink-0 text-white" aria-hidden />
-                <span>{t.ui.tools.pill}</span>
-              </div>
-            </div>
-
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[17.5rem] md:px-10 md:pb-44 lg:px-12 lg:pb-44">
-              <div className="max-w-4xl text-left">
-                <h1 className="font-serif text-[2.65rem] font-black leading-[0.95] tracking-[-0.05em] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:text-7xl lg:text-[5.2rem]">
-                  {t.ui.tools.title}
-                </h1>
-                <p className="mt-4 max-w-2xl font-body text-sm leading-6 text-white/88 md:mt-6 md:text-xl md:leading-9">
-                  {t.ui.tools.subtitle}
-                </p>
-              </div>
-            </div>
-
-            <div className="absolute bottom-3 left-3 right-3 z-30 rounded-[1.6rem] border border-white/30 bg-white/20 p-2 shadow-[0_24px_75px_rgba(0,0,0,0.24)] backdrop-blur-2xl md:bottom-4 md:left-4 md:right-4 md:rounded-[2rem] md:p-3">
-              <div className="grid gap-2 md:grid-cols-[1fr_auto] md:items-center md:gap-3">
-                <div className="rounded-[1.15rem] bg-white/[0.86] px-4 py-3 backdrop-blur-xl md:rounded-[1.45rem] md:px-5 md:py-4">
-                  <p className="max-w-2xl text-center text-xs leading-5 text-slate-800 md:text-left md:text-base md:leading-relaxed">
-                    {t.ui.tools.cta}
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-nowrap md:gap-3">
-                  <button
-                    type="button"
-                    onClick={scrollToConverter}
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[1.15rem] bg-emerald-700 px-5 text-sm font-black text-white shadow-[0_18px_40px_rgba(4,120,87,0.28)] transition hover:bg-emerald-800 active:scale-[0.98] md:min-h-14 md:w-auto md:rounded-[1.45rem] md:px-6"
-                  >
-                    {pageT.title}
-                  </button>
-                  <span className="inline-flex min-h-12 w-full items-center justify-center whitespace-normal rounded-[1.15rem] bg-white px-5 text-center text-sm font-black leading-5 text-slate-900 shadow-[0_14px_32px_rgba(15,23,42,0.10)] md:min-h-14 md:w-auto md:rounded-[1.45rem] md:px-6">
-                    Currency • Time • Planner • Flights
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
+      <PageHero
+        image="/services/TOOLS11.jpg"
+        alt="Darul Safar travel tools"
+        title={t.ui.tools.title}
+        subtitle={t.ui.tools.subtitle}
+        primaryLabel={pageT.title}
+        onPrimary={scrollToConverter}
+        primaryIcon={<ArrowLeftRight className="h-5 w-5 shrink-0" aria-hidden />}
+      />
 
       {/* Currency converter */}
       <section
         ref={converterRef}
         id="currency-converter"
-        className="relative z-20 mx-auto mb-24 w-full max-w-5xl px-4 md:mb-32 md:px-8"
+        className="relative z-20 mx-auto -mt-10 w-full max-w-5xl scroll-mt-24 px-4 pb-14 md:-mt-14 md:px-8 md:pb-20"
       >
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[3rem] border border-white/70 bg-white/55 p-6 shadow-[0_35px_100px_rgba(15,23,42,0.10)] backdrop-blur-2xl [clip-path:inset(0_round_3rem)] [contain:paint] md:p-10 lg:p-12"
+          className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10 lg:p-12"
         >
-          <div
-            className="pointer-events-none absolute -right-16 top-0 h-56 w-56 rounded-full bg-emerald-400/12 blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-sky-300/18 blur-3xl"
-            aria-hidden
-          />
 
           <div className="relative z-10 mb-8 text-center md:mb-10">
             <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
               {pageT.title}
             </span>
-            <h2 className="font-serif text-3xl font-black tracking-[-0.04em] text-slate-950 md:text-4xl">
+            <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
               {pageT.title}
             </h2>
             <p className="mx-auto mt-3 max-w-2xl font-body text-base leading-relaxed text-slate-600 md:text-lg">
@@ -363,19 +296,19 @@ export default function ToolsPage() {
                   <h3 className="mb-6 text-center font-label text-xs font-bold uppercase tracking-[0.2em] text-emerald-800/90">
                     {pageT.commonPairs}
                   </h3>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+                  <div className="grid grid-cols-3 gap-2 md:gap-5">
                     {[{ from: 'USD' }, { from: 'SAR' }, { from: 'AED' }].map((pair) => (
                       <motion.div
                         key={pair.from}
                         initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
-                        className="flex flex-col items-center justify-center gap-2 rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:bg-white"
+                        className="flex flex-col items-center justify-center gap-1 rounded-[1.25rem] border border-white/75 bg-white/80 px-1 py-4 text-center md:rounded-[2rem] md:p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:bg-white"
                       >
-                        <span className="font-headline text-lg font-bold text-slate-600">
+                        <span className="font-headline text-sm font-bold text-slate-600 md:text-lg">
                           1 {pair.from}
                         </span>
-                        <span className="font-headline text-2xl font-black text-emerald-700">
+                        <span className="font-headline text-[15px] font-black leading-tight text-emerald-700 md:text-2xl">
                           {calculateConversion(1, pair.from, 'ETB').toLocaleString(undefined, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
@@ -393,51 +326,51 @@ export default function ToolsPage() {
       </section>
 
       {/* World clock */}
-      <section className="mx-auto mb-24 w-full max-w-7xl px-4 md:mb-32 md:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-14 md:px-8 md:pb-20">
         <motion.div
           initial={{ opacity: 1, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
+          className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10"
         >
           <div className="mb-8 text-center md:mb-10">
-            <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
+            <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
               {pageT.clock.title}
             </h2>
             <p className="mt-2 font-body text-slate-600">{pageT.clock.localTime}</p>
           </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2 md:gap-5">
             {clockCities.map((city) => (
               <motion.div
                 key={city.id}
                 initial={{ opacity: 1, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="relative overflow-hidden rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl transition hover:-translate-y-1 md:p-8"
+                className="relative overflow-hidden rounded-[1.25rem] border border-white/75 bg-white/80 px-1 py-4 text-center shadow-[0_16px_50px_rgba(15,23,42,0.06)] md:rounded-[2rem] md:p-8 md:text-left"
               >
-                <div className="absolute right-6 top-6 flex items-center gap-2">
+                <div className="absolute right-3 top-3 hidden items-center gap-2 md:right-6 md:top-6 md:flex">
                   <span className="relative flex h-2.5 w-2.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
                   </span>
                 </div>
-                <h3 className="font-headline text-lg font-bold uppercase tracking-widest text-slate-600">
+                <h3 className="font-headline text-xs font-bold uppercase tracking-wide text-slate-600 md:text-lg md:tracking-widest">
                   {city.name}
                 </h3>
-                <div className="mt-4 flex min-h-[4.5rem] items-baseline justify-center gap-1.5 font-headline font-light tracking-tighter text-slate-950">
+                <div className="mt-1 flex items-baseline justify-center gap-1 md:mt-4 md:min-h-[4.5rem] md:gap-1.5 font-headline font-light tracking-tighter text-slate-950">
                   {currentTime ? (
                     <>
-                      <span className="text-5xl md:text-6xl">{formatTime(currentTime, city.tz).split(' ')[0]}</span>
-                      <span className="text-2xl font-medium tracking-normal text-slate-500">
+                      <span className="text-2xl font-normal md:text-6xl md:font-light">{formatTime(currentTime, city.tz).split(' ')[0]}</span>
+                      <span className="text-xs font-medium tracking-normal text-slate-500 md:text-2xl">
                         {formatTime(currentTime, city.tz).split(' ')[1]}
                       </span>
                     </>
                   ) : (
-                    <span className="font-medium tabular-nums text-4xl text-slate-300">--:--</span>
+                    <span className="font-medium tabular-nums text-2xl text-slate-300 md:text-4xl">--:--</span>
                   )}
                 </div>
-                <div className="mt-2 min-h-[1.25rem] font-body text-sm font-medium text-slate-500">
+                <div className="mt-1 min-h-[1.25rem] font-body text-xs font-medium text-slate-500 md:mt-2 md:text-sm">
                   {currentTime ? formatDate(currentTime, city.tz) : '—'}
                 </div>
               </motion.div>
@@ -447,20 +380,20 @@ export default function ToolsPage() {
       </section>
 
       {/* Trip planner + budget */}
-      <section className="mx-auto mb-24 w-full max-w-7xl px-4 md:mb-32 md:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-14 md:px-8 md:pb-20">
         <motion.div
           initial={{ opacity: 1, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
+          className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10"
         >
           <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="text-center md:text-left">
               <span className="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
                 {t.ui.tools.tripPlanner}
               </span>
-              <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
+              <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
                 {pageT.planner.title}
               </h2>
             </div>
@@ -475,7 +408,7 @@ export default function ToolsPage() {
           </div>
 
           <div className="flex flex-col gap-10">
-            <div className="w-full rounded-[2.5rem] border border-white/75 bg-white/60 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl md:p-8">
+            <div className="w-full rounded-[2rem] border border-white/75 bg-white/80 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] md:p-8">
               <h3 className="mb-6 font-headline text-2xl font-bold text-slate-900">{pageT.planner.itinerary}</h3>
               <div className="relative space-y-6 before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:-translate-x-px before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
                 {itinerary.map((day) => (
@@ -495,7 +428,7 @@ export default function ToolsPage() {
                       className={`flex-1 cursor-pointer overflow-hidden rounded-[2rem] border shadow-sm transition-all ${
                         expandedDayId === day.id
                           ? 'border-emerald-200 bg-white/80 p-8 shadow-[0_12px_40px_rgba(15,23,42,0.06)]'
-                          : 'border-white/80 bg-white/60 p-5 hover:border-emerald-100'
+                          : 'border-white/80 bg-white/80 p-5 hover:border-emerald-100'
                       }`}
                     >
                       <motion.div layout className="mb-2 flex items-center justify-between">
@@ -565,7 +498,7 @@ export default function ToolsPage() {
               </button>
             </div>
 
-            <div className="mx-auto flex w-full max-w-2xl flex-col rounded-[2.5rem] border border-white/75 bg-white/60 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl md:p-8">
+            <div className="mx-auto flex w-full max-w-2xl flex-col rounded-[2rem] border border-white/75 bg-white/80 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] md:p-8">
               <div className="mb-8 flex items-center justify-between">
                 <h3 className="font-headline text-2xl font-bold text-slate-900">{pageT.planner.budget}</h3>
                 <select
@@ -667,15 +600,15 @@ export default function ToolsPage() {
       </section>
 
       {/* Flight tracker */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-8 md:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-20 md:px-8 md:pb-28">
         <motion.div
           initial={{ opacity: 1, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
+          className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10"
         >
-          <h2 className="font-serif text-3xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
+          <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
             {t.ui.flight.title}
           </h2>
           <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-slate-600 md:text-lg">

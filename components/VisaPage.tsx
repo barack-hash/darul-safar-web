@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle, AlertCircle, Send, Globe2, FileText, Camera, Landmark, Files, MessageCircle, ClipboardList } from 'lucide-react';
 import { openWhatsApp } from '@/lib/site';
+import PageHero from './ui/PageHero';
+import ContactPanel from './ui/ContactPanel';
 import { useLanguage } from '@/context/LanguageContext';
 import DestinationAutocomplete from './DestinationAutocomplete';
 
@@ -448,101 +450,31 @@ export default function VisaPage() {
   };
 
   const inputClass =
-    'w-full rounded-2xl border border-white/80 bg-white/70 px-4 py-3 text-gray-900 shadow-sm transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30';
-  const labelClass = 'block text-xs font-label font-bold uppercase tracking-widest text-emerald-800/90';
+    'w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-gray-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30';
+  const labelClass = 'block text-sm font-bold text-slate-700';
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden pb-24">
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/2 top-[-20rem] h-[44rem] w-[44rem] -translate-x-1/2 rounded-full bg-emerald-200/35 blur-3xl" />
-        <div className="absolute right-[-16rem] top-[16rem] h-[34rem] w-[34rem] rounded-full bg-sky-200/30 blur-3xl" />
-        <div className="absolute bottom-[4rem] left-[-14rem] h-[32rem] w-[32rem] rounded-full bg-amber-100/55 blur-3xl" />
-      </div>
+    <div className="relative w-full min-h-screen overflow-hidden">
 
-      {/* Hero */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 md:px-8 md:pb-20 md:pt-36">
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full rounded-[2.25rem] border border-white/70 bg-white/45 p-1.5 shadow-[0_35px_100px_rgba(15,23,42,0.14)] backdrop-blur-2xl md:rounded-[3.4rem] md:p-2"
-        >
-          <div className="relative isolate min-h-[620px] overflow-hidden rounded-[2rem] bg-slate-200 [clip-path:inset(0_round_2rem)] [contain:paint] md:min-h-[680px] md:rounded-[2.65rem] md:[clip-path:inset(0_round_2.65rem)] lg:min-h-[720px]">
-            <Image
-              src="/services/VDS11.jpg"
-              alt="Darul Safar visa consultation"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/78 via-slate-950/28 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/58 via-slate-950/10 to-transparent" />
-
-            <div className="absolute left-5 top-6 z-20 md:left-10 md:top-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-semibold text-white backdrop-blur-2xl">
-                <Globe2 className="h-4 w-4 shrink-0 text-white" aria-hidden />
-                <span>{t.heroBadge}</span>
-              </div>
-            </div>
-
-            <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[17.5rem] md:px-10 md:pb-44 lg:px-12 lg:pb-44">
-              <div className="max-w-4xl text-left">
-                <h1 className="font-serif text-[2.65rem] font-black leading-[0.95] tracking-[-0.05em] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:text-7xl lg:text-[5.2rem]">
-                  {t.title}
-                </h1>
-                <p className="mt-4 max-w-2xl text-sm leading-6 text-white/88 md:mt-6 md:text-xl md:leading-9">
-                  {t.subtitle}
-                </p>
-              </div>
-            </div>
-
-            <div className="absolute bottom-3 left-3 right-3 z-30 rounded-[1.6rem] border border-white/30 bg-white/20 p-2 shadow-[0_24px_75px_rgba(0,0,0,0.24)] backdrop-blur-2xl md:bottom-4 md:left-4 md:right-4 md:rounded-[2rem] md:p-3">
-              <div className="grid gap-2 md:grid-cols-[1fr_auto] md:items-center md:gap-3">
-                <div className="rounded-[1.15rem] bg-white/[0.86] px-4 py-3 backdrop-blur-xl md:rounded-[1.45rem] md:px-5 md:py-4">
-                  <p className="max-w-2xl text-center text-xs leading-5 text-slate-800 md:text-left md:text-base md:leading-relaxed">
-                    {t.heroCtaText}
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-nowrap md:gap-3">
-                  <button
-                    type="button"
-                    onClick={scrollToForm}
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[1.15rem] bg-emerald-700 px-5 text-sm font-black text-white shadow-[0_18px_40px_rgba(4,120,87,0.28)] transition hover:bg-emerald-800 active:scale-[0.98] md:min-h-14 md:w-auto md:rounded-[1.45rem] md:px-6"
-                  >
-                    {t.form.submit}
-                  </button>
-                  <span className="inline-flex min-h-12 w-full items-center justify-center whitespace-normal rounded-[1.15rem] bg-white px-5 text-center text-sm font-black leading-5 text-slate-900 shadow-[0_14px_32px_rgba(15,23,42,0.10)] md:min-h-14 md:w-auto md:rounded-[1.45rem] md:px-6">
-                    {t.heroServicePill}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
+      <PageHero
+        image="/services/VDS11.jpg"
+        alt="Darul Safar visa and document services"
+        title={t.title}
+        subtitle={t.subtitle}
+        primaryLabel={t.form.submit}
+        onPrimary={scrollToForm}
+      />
 
       {/* Visa review form */}
       <section
         id="visa-review"
         ref={formRef}
-        className="relative z-20 mx-auto mb-28 w-full max-w-5xl px-4 md:mb-36 md:px-8"
+        className="relative z-20 mx-auto -mt-10 w-full max-w-3xl scroll-mt-24 px-4 pb-14 md:-mt-14 md:px-8 md:pb-20"
       >
-        <div className="relative overflow-hidden rounded-[3rem] border border-white/70 bg-white/55 p-6 shadow-[0_35px_100px_rgba(15,23,42,0.10)] backdrop-blur-2xl [clip-path:inset(0_round_3rem)] [contain:paint] md:p-10 lg:p-12">
-          <div
-            className="pointer-events-none absolute -right-16 top-0 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-sky-300/20 blur-3xl"
-            aria-hidden
-          />
+        <div className="relative rounded-[1.75rem] border border-white/80 bg-white p-5 shadow-[0_18px_45px_rgba(15,23,42,0.08)] md:p-8">
 
-          <div className="relative z-10 mb-8 text-center md:mb-10">
-            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-              {t.formEyebrow}
-            </span>
-            <h2 className="font-serif text-3xl font-black tracking-[-0.04em] text-slate-950 md:text-4xl">
+          <div className="relative z-10 mb-5">
+            <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
               {t.form.submit}
             </h2>
           </div>
@@ -555,7 +487,7 @@ export default function VisaPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, y: -20 }}
                 onSubmit={handleSubmit}
-                className="relative z-10 space-y-8"
+                className="relative z-10 space-y-5"
               >
                 {submitError && (
                   <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50/80 px-4 py-3 font-body text-sm text-red-700">
@@ -563,7 +495,7 @@ export default function VisaPage() {
                     <span>{submitError}</span>
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className={labelClass}>{t.form.visaType}</label>
                     <select
@@ -652,7 +584,7 @@ export default function VisaPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-stretch gap-6 border-t border-slate-200/70 pt-8 md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-col items-stretch gap-4 border-t border-slate-200/70 pt-5 md:flex-row md:items-center md:justify-between">
                   <div className="flex items-start gap-3 text-sm text-slate-600">
                     <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600/90" aria-hidden />
                     <p>{t.disclaimer}</p>
@@ -660,7 +592,7 @@ export default function VisaPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[1.35rem] bg-slate-950 px-8 font-black text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70 md:w-auto"
+                    className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-700 hover:bg-emerald-800 px-8 font-black text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70 md:w-auto"
                   >
                     {isSubmitting ? t.form.sending : t.form.submit}
                     {!isSubmitting && <Send className="h-4 w-4" aria-hidden />}
@@ -672,7 +604,7 @@ export default function VisaPage() {
                 key="success"
                 initial={false}
                 animate={{ opacity: 1, scale: 1 }}
-                className="relative z-10 flex flex-col items-center justify-center rounded-[2rem] border border-emerald-100/80 bg-emerald-50/40 px-6 py-14 text-center backdrop-blur-sm md:py-16"
+                className="relative z-10 flex flex-col items-center justify-center rounded-[2rem] border border-emerald-100/80 bg-emerald-50/40 px-6 py-14 text-center md:py-16"
               >
                 <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm">
                   <CheckCircle className="h-10 w-10" aria-hidden />
@@ -693,208 +625,80 @@ export default function VisaPage() {
         </div>
       </section>
 
-      {/* Process */}
-      <section className="mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
-        <motion.div
-          initial={{ opacity: 1, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
-        >
-          <div className="mb-8 text-center md:mb-10">
-            <span className="mb-3 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-              {t.processEyebrow}
-            </span>
-            <h2 className="font-serif text-2xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
-              {t.processTitle}
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                step: '01',
-                title: t.form.visaType,
-                desc: t.processDesc1,
-                Icon: FileText
-              },
-              {
-                step: '02',
-                title: t.requirements.docs,
-                desc: t.processDesc2,
-                Icon: ClipboardList
-              },
-              {
-                step: '03',
-                title: t.form.submit,
-                desc: t.processDesc3,
-                Icon: Send
-              },
-              {
-                step: '04',
-                title: t.whatsappBtn,
-                desc: t.processDesc4,
-                Icon: MessageCircle
-              }
-            ].map((item, index) => {
-              const StepIcon = item.Icon;
-              return (
-                <motion.div
-                  key={item.step}
-                  initial={{ opacity: 1, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative overflow-hidden rounded-[2rem] border border-white/75 bg-white/65 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white"
-                >
-                  <span className="text-xs font-black text-emerald-600/80">{item.step}</span>
-                  <div className="mt-3 flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
-                    <StepIcon className="h-5 w-5" aria-hidden />
-                  </div>
-                  <h3 className="mt-4 font-headline text-lg font-bold text-slate-900">{item.title}</h3>
-                  <p className="mt-2 font-body text-sm leading-relaxed text-slate-600">{item.desc}</p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
+      {/* Process: four steps joined by a dashed line */}
+      <section className="mx-auto w-full max-w-7xl px-5 pb-14 md:px-8 md:pb-20">
+        <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
+          {t.processTitle}
+        </h2>
+        <ol className="mt-7 grid gap-0 md:mt-10 md:grid-cols-4 md:gap-6">
+          {[
+            { title: t.form.visaType, desc: t.processDesc1, Icon: FileText },
+            { title: t.requirements.docs, desc: t.processDesc2, Icon: ClipboardList },
+            { title: t.form.submit, desc: t.processDesc3, Icon: Send },
+            { title: t.whatsappBtn, desc: t.processDesc4, Icon: MessageCircle }
+          ].map((item, i, all) => {
+            const StepIcon = item.Icon;
+            return (
+              <li key={i} className="relative flex gap-4 pb-8 last:pb-0 md:flex-col md:gap-5 md:pb-0">
+                {i < all.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="absolute left-7 top-14 h-[calc(100%-3.5rem)] border-l-2 border-dashed border-emerald-700/25 md:left-14 md:top-7 md:h-0 md:w-[calc(100%-2rem)] md:border-l-0 md:border-t-2"
+                  />
+                )}
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-emerald-800 shadow-[0_10px_30px_rgba(15,23,42,0.08)] ring-1 ring-emerald-100">
+                  <StepIcon className="h-6 w-6" aria-hidden />
+                  <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">
+                    {i + 1}
+                  </span>
+                </div>
+                <div className="min-w-0 pt-1 md:pt-0">
+                  <h3 className="text-lg font-black leading-tight tracking-tight text-slate-950">{item.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-6 text-slate-600">{item.desc}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       {/* Requirements */}
-      <section className="relative z-20 mx-auto mb-28 w-full max-w-7xl px-4 md:mb-36 md:px-8">
-        <motion.div
-          initial={{ opacity: 1, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[3rem] border border-white/70 bg-white/50 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.08)] backdrop-blur-2xl md:p-10"
-        >
-          <div className="mb-8 text-center md:mb-10">
-            <span className="mb-3 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-              {t.requirementsEyebrow}
-            </span>
-            <h2 className="font-serif text-2xl font-black tracking-[-0.035em] text-slate-950 md:text-4xl">
-              {t.requirements.title}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: t.requirements.passport,
-                desc: activeReqs.passportDesc,
-                bubble: 'border-emerald-100 bg-emerald-50 text-emerald-700'
-              },
-              {
-                title: t.requirements.photos,
-                desc: activeReqs.photosDesc,
-                bubble: 'border-amber-100 bg-amber-50 text-amber-800'
-              },
-              {
-                title: t.requirements.financial,
-                desc: activeReqs.financialDesc,
-                bubble: 'border-slate-200 bg-slate-100 text-slate-700'
-              },
-              {
-                title: t.requirements.docs,
-                desc: activeReqs.docsDesc,
-                bubble: 'border-emerald-100/80 bg-emerald-50/90 text-emerald-800'
-              }
-            ].map((req, index) => {
-              const icons = [
-                <FileText key="f" className="h-7 w-7" aria-hidden />,
-                <Camera key="c" className="h-7 w-7" aria-hidden />,
-                <Landmark key="l" className="h-7 w-7" aria-hidden />,
-                <Files key="fs" className="h-7 w-7" aria-hidden />
-              ];
-              return (
-                <motion.div
-                  key={req.title}
-                  initial={{ opacity: 1, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex min-h-[220px] flex-col items-center rounded-[2rem] border border-white/75 bg-white/65 p-6 text-center shadow-[0_16px_50px_rgba(15,23,42,0.06)] backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white"
-                >
-                  <div
-                    className={`mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border ${req.bubble}`}
-                  >
-                    {icons[index]}
-                  </div>
-                  <h3 className="font-headline text-lg font-bold text-slate-900">{req.title}</h3>
-                  <p className="mt-2 flex-grow font-body text-sm leading-relaxed text-slate-600">
-                    {req.desc}
-                  </p>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <div className="mt-10 rounded-[2rem] border border-white/15 bg-slate-950/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-            <div className="flex flex-col items-center justify-between gap-4 md:flex-row md:gap-6">
-              <p className="max-w-xl text-center text-sm leading-relaxed text-white/80 md:text-left">
-                {t.processDesc4}
-              </p>
-              <motion.button
-                type="button"
-                onClick={handleWhatsApp}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[1.35rem] bg-emerald-600 px-8 py-4 font-black text-white shadow-[0_18px_40px_rgba(4,120,87,0.35)] transition hover:bg-emerald-500 md:w-auto"
+      <section className="mx-auto w-full max-w-7xl px-4 pb-14 md:px-8 md:pb-20">
+        <h2 className="px-1 font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
+          {t.requirements.title}
+        </h2>
+        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-4">
+          {[
+            { title: t.requirements.passport, desc: activeReqs.passportDesc, Icon: FileText },
+            { title: t.requirements.photos, desc: activeReqs.photosDesc, Icon: Camera },
+            { title: t.requirements.financial, desc: activeReqs.financialDesc, Icon: Landmark },
+            { title: t.requirements.docs, desc: activeReqs.docsDesc, Icon: Files }
+          ].map((req) => {
+            const ReqIcon = req.Icon;
+            return (
+              <div
+                key={req.title}
+                className="flex gap-4 rounded-[1.5rem] border border-white/80 bg-white/80 p-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)] lg:flex-col lg:p-6"
               >
-                <MessageCircle className="h-6 w-6" aria-hidden />
-                {t.whatsappBtn}
-              </motion.button>
-            </div>
-          </div>
-        </motion.div>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100">
+                  <ReqIcon className="h-6 w-6" aria-hidden />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-black leading-tight text-slate-950">{req.title}</h3>
+                  <p className="mt-1 text-[15px] leading-6 text-slate-600">{req.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-8 md:px-8">
-        <motion.div
-          initial={{ opacity: 1, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[3rem] border border-white/10 bg-slate-950 p-8 shadow-[0_35px_100px_rgba(15,23,42,0.18)] md:p-12"
-        >
-          <div
-            className="pointer-events-none absolute -left-20 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-emerald-500/[0.22] blur-3xl"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -right-16 top-0 h-64 w-64 rounded-full bg-sky-400/[0.18] blur-3xl"
-            aria-hidden
-          />
-
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
-              <span className="mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-200/95">
-                {t.finalEyebrow}
-              </span>
-              <h2 className="max-w-xl font-serif text-3xl font-black tracking-[-0.04em] text-white md:text-4xl">
-                {t.finalTitle}
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-8 text-white/75 md:text-lg md:leading-8">
-                {t.finalSubtitle}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
-              <button
-                type="button"
-                onClick={scrollToForm}
-                className="inline-flex min-h-14 w-full items-center justify-center rounded-[1.35rem] bg-white px-8 font-black text-slate-950 shadow-[0_14px_40px_rgba(0,0,0,0.2)] transition hover:bg-emerald-50 sm:w-auto lg:w-full"
-              >
-                {t.form.submit}
-              </button>
-              <span className="inline-flex min-h-12 w-full items-center justify-center rounded-[1.35rem] border border-white/20 bg-white/10 px-6 text-center text-sm font-black text-white backdrop-blur-sm sm:w-auto lg:w-full">
-                {t.heroServicePill}
-              </span>
-            </div>
-          </div>
-        </motion.div>
-      </section>
+      <ContactPanel
+        title={t.finalTitle}
+        subtitle={t.finalSubtitle}
+        primaryLabel={t.form.submit}
+        onPrimary={scrollToForm}
+      />
     </div>
   );
 }
