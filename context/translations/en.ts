@@ -143,6 +143,7 @@ const en: Translations = {
         "Pilgrimage": "Umrah"
       },
       "send": "Send on WhatsApp",
+      "saved": "We save your name and phone number so that we can answer you.",
       "orCall": "Or call",
       "missing": "Please complete your name and phone number.",
       "invalidPhone": "Please enter a valid phone number.",

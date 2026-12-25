@@ -5,8 +5,16 @@ import { X, CheckCircle, AlertCircle, Phone } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
 import { openWhatsApp, telHref, PHONE_DISPLAY } from '@/lib/site';
+import {
+  BOOK_NOW_SERVICES,
+  isBookNowService,
+  isValidPhone,
+  MAX_NAME_LENGTH,
+  SERVICE_NAMES_FOR_STAFF,
+  type BookNowService
+} from '@/lib/booking';
 
-export type BookNowService = 'Visa' | 'Flight' | 'Pilgrimage';
+export type { BookNowService };
 
 interface BookNowModalProps {
   isOpen: boolean;
@@ -16,17 +24,20 @@ interface BookNowModalProps {
 
 type SubmitState = 'idle' | 'success' | 'error';
 
-const serviceOptions: BookNowService[] = ['Visa', 'Flight', 'Pilgrimage'];
+const normalizeService = (value: string): BookNowService => (isBookNowService(value) ? value : 'Flight');
 
-/** Service names written in the WhatsApp message, always in English so staff read the same words. */
-const serviceNamesForStaff: Record<BookNowService, string> = {
-  Visa: 'Visa',
-  Flight: 'Flight ticket',
-  Pilgrimage: 'Umrah'
-};
-
-const normalizeService = (value: string): BookNowService =>
-  serviceOptions.includes(value as BookNowService) ? (value as BookNowService) : 'Flight';
+/**
+ * Also sends the request to the staff portal, so it is not lost when WhatsApp is never sent.
+ * keepalive lets it finish when WhatsApp opens in this same tab. WhatsApp works without it, so a failure stays silent.
+ */
+function sendToPortal(request: { name: string; phone: string; service: BookNowService; website: string }): void {
+  void fetch('/api/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+    keepalive: true
+  }).catch(() => undefined);
+}
 
 const fieldClassName =
   'w-full min-h-12 rounded-2xl border border-white/80 bg-white/70 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30';
@@ -40,6 +51,7 @@ export default function BookNowModal({ isOpen, onClose, initialService = 'Flight
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState<BookNowService>(initialService);
+  const [website, setWebsite] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -83,21 +95,20 @@ export default function BookNowModal({ isOpen, onClose, initialService = 'Flight
       setErrorMessage(text.missing);
       return;
     }
-    // Accept local and international formats: digits with optional +, spaces, dashes or brackets.
-    const digits = phone.replace(/[\s\-()]/g, '');
-    if (!/^\+?[0-9]{8,15}$/.test(digits)) {
+    if (!isValidPhone(phone.trim())) {
       setSubmitState('error');
       setErrorMessage(text.invalidPhone);
       return;
     }
 
     setErrorMessage('');
+    sendToPortal({ name: name.trim(), phone: phone.trim(), service, website });
 
     // The request goes to the Darul Safar WhatsApp number as a ready-to-send message.
     openWhatsApp(
       [
         'Salam Darul Safar, I would like to make a booking.',
-        `Service: ${serviceNamesForStaff[service]}`,
+        `Service: ${SERVICE_NAMES_FOR_STAFF[service]}`,
         `Name: ${name.trim()}`,
         `Phone: ${phone.trim()}`
       ].join('\n')
@@ -197,6 +208,7 @@ export default function BookNowModal({ isOpen, onClose, initialService = 'Flight
                       id="lead-name"
                       type="text"
                       autoComplete="name"
+                      maxLength={MAX_NAME_LENGTH}
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       placeholder={text.namePlaceholder}
@@ -234,12 +246,24 @@ export default function BookNowModal({ isOpen, onClose, initialService = 'Flight
                       onChange={(event) => setService(normalizeService(event.target.value))}
                       className={fieldClassName}
                     >
-                      {serviceOptions.map((option) => (
+                      {BOOK_NOW_SERVICES.map((option) => (
                         <option key={option} value={option}>
                           {text.services[option]}
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  {/* Only robots find and fill in this field. */}
+                  <div className="hidden" aria-hidden>
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(event) => setWebsite(event.target.value)}
+                    />
                   </div>
 
                   {submitState === 'error' && (
@@ -258,6 +282,7 @@ export default function BookNowModal({ isOpen, onClose, initialService = 'Flight
                   >
                     {text.send}
                   </button>
+                  <p className="text-center font-body text-sm leading-6 text-slate-600">{text.saved}</p>
                   <a
                     href={telHref}
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[1.35rem] border border-white/80 bg-white/70 px-6 py-3 font-headline text-sm font-bold text-slate-800 shadow-sm transition hover:bg-white active:scale-95"

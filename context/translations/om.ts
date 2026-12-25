@@ -143,6 +143,7 @@ const om: Translations = {
         "Pilgrimage": "Umrah"
       },
       "send": "WhatsApp'n ergaa",
+      "saved": "Deebii isiniif kennuuf maqaa fi lakkoofsa bilbilaa keessan ni olkeessina.",
       "orCall": "Yookaan bilbilaa",
       "missing": "Maaloo maqaa fi lakkoofsa bilbilaa keessan guutaa.",
       "invalidPhone": "Maaloo lakkoofsa bilbilaa sirrii galchaa.",

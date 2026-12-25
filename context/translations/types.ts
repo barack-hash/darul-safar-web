@@ -15,6 +15,7 @@ export interface UiText {
     service: string;
     services: { Visa: string; Flight: string; Pilgrimage: string };
     send: string;
+    saved: string;
     orCall: string;
     missing: string;
     invalidPhone: string;
