@@ -7,6 +7,8 @@ type ShellTexts = {
   call: string;
   callShort: string;
   whatsapp: string;
+  /** Under the icon in the bar at the thumb */
+  whatsappShort: string;
   map: string;
   privacy: string;
   skip: string;
@@ -24,6 +26,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'Call us',
     callShort: 'Call',
     whatsapp: 'Message us on WhatsApp',
+    whatsappShort: 'WhatsApp',
     map: 'Open the map',
     privacy: 'Privacy',
     skip: 'Go to the main text',
@@ -37,6 +40,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'ይደውሉልን',
     callShort: 'ይደውሉ',
     whatsapp: 'በዋትስአፕ ይጻፉልን',
+    whatsappShort: 'ዋትስአፕ',
     map: 'ካርታውን ይክፈቱ',
     privacy: 'የግል መረጃ',
     skip: 'ወደ ዋናው ጽሑፍ ሂድ',
@@ -50,6 +54,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'Nuuf bilbilaa',
     callShort: 'Bilbilaa',
     whatsapp: 'WhatsApp irratti nuuf barreessaa',
+    whatsappShort: 'WhatsApp',
     map: 'Kaartaa bani',
     privacy: 'Odeeffannoo dhuunfaa',
     skip: 'Gara barreeffama ijootti darbi',
@@ -63,6 +68,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'اتصل بنا',
     callShort: 'اتصل',
     whatsapp: 'راسلنا على واتساب',
+    whatsappShort: 'واتساب',
     map: 'افتح الخريطة',
     privacy: 'الخصوصية',
     skip: 'انتقل إلى النص الرئيسي',

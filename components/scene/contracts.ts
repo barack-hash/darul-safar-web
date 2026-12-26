@@ -27,11 +27,13 @@ export type BoardingPassProps = {
   className?: string;
 };
 
-/** `country` is the name to show, or null. Each finished step adds one stamp. */
+/** `country` and `kind` are the words to show, or null. Each finished step adds one stamp; the tick with "Sent" comes only when `sent` is true. */
 export type PassportProps = {
   stage: 0 | 1 | 2 | 3;
   country: string | null;
-  labels: { title: string; example: string; where: string; what: string; reach: string };
+  kind: string | null;
+  sent: boolean;
+  labels: { title: string; example: string; where: string; what: string; reach: string; sent: string };
   className?: string;
 };
 

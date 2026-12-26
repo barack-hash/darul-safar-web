@@ -10,10 +10,10 @@ import { PAGES, type PageKey } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
-type MobileMenuProps = { current: PageKey | null; onClose: () => void; onBook: () => void };
+type MobileMenuProps = { current: PageKey | null; onClose: () => void; word: string; onPress: () => void };
 
 /** Fills the screen under the header: large rows with a picture, a word and what it is for. */
-export function MobileMenu({ current, onClose, onBook }: MobileMenuProps) {
+export function MobileMenu({ current, onClose, word, onPress }: MobileMenuProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
   const sheet = useRef<HTMLDivElement>(null);
@@ -58,13 +58,13 @@ export function MobileMenu({ current, onClose, onBook }: MobileMenuProps) {
       </nav>
       <div className="mt-auto grid gap-3 pt-5">
         <LanguageRow />
-        <button type="button" onClick={onBook} className="btn btn-green w-full">
-          {t.hero.cta}
+        <button type="button" onClick={onPress} className="btn btn-green w-full">
+          {word}
         </button>
         <div className="grid grid-cols-2 gap-3">
           <a href={whatsappUrl('Salam Darul Safar, I have a question.')} target="_blank" rel="noopener noreferrer" className="btn btn-line px-3">
             <WhatsAppIcon className="h-6 w-6 shrink-0 text-green" />
-            WhatsApp
+            {text.whatsappShort}
           </a>
           <a href={telHref} aria-label={`${text.call}: ${PHONE_DISPLAY}`} className="btn btn-line px-3">
             <Phone className="h-5 w-5 shrink-0 text-green" aria-hidden />

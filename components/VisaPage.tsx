@@ -8,7 +8,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
 import { isVisaPlace, typedName } from '@/lib/places';
 import { whatsappUrl } from '@/lib/site';
-import { useDraft } from './forms/requests';
+import { useDraft, useSending } from './forms/requests';
 import VisaForm, { EMPTY_VISA, visaPlaceForStaff, visaStage, type VisaDraft } from './forms/VisaForm';
 import RouteSteps from './RouteSteps';
 import ContactPanel from './ui/ContactPanel';
@@ -35,6 +35,7 @@ export default function VisaPage() {
   const { t } = useLanguage();
   const text = t.visas;
   const { draft, change, forget, clear } = useDraft('visa', EMPTY_VISA);
+  const sending = useSending('visa', forget);
   const stage = visaStage(draft);
   const country = isVisaPlace(draft.place) ? t.visaPlaces[draft.place] : typedName(draft.place);
 
@@ -60,7 +61,7 @@ export default function VisaPage() {
       <section className="wrap relative z-10 grid gap-8 pb-14 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
         <div className="contents lg:order-2 lg:-mt-24 lg:block">
           <div className="-mt-32 lg:mt-0">
-            <Passport stage={stage} country={country ?? null} labels={text.passport} />
+            <Passport stage={stage} country={country ?? null} kind={draft.type && text.types[draft.type]} sent={sending.state === 'saved'} labels={text.passport} />
           </div>
 
           <div id="visa-papers" className="order-2 scroll-mt-24 border-t border-line pt-10 lg:mt-10 lg:border-0 lg:px-1 lg:pt-0">
@@ -105,8 +106,8 @@ export default function VisaPage() {
           </div>
         </div>
 
-        <div id="visa-inquiry" className="order-1 scroll-mt-24 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
-          <VisaForm draft={draft} change={change} forget={forget} clear={clear} />
+        <div id="visa-inquiry" data-request-form className="order-1 scroll-mt-24 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
+          <VisaForm draft={draft} change={change} clear={clear} sending={sending} />
         </div>
       </section>
 

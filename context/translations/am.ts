@@ -122,7 +122,7 @@ const am: Translations = {
     times: { '30-days': 'በቀጣይ 30 ቀናት', '3-months': 'በ3 ወራት ውስጥ', later: 'ቆይቶ ወይም በሚቀጥለው ዓመት' },
     send: 'የቪዛ እገዛ ይጠይቁ',
     decides: 'ቪዛ የሚሰጠው ኤምባሲው ወይም ቆንስላው ነው፤ ዳሩል ሰፈር አይደለም።',
-    passport: { title: 'የቪዛ ደረጃዎችዎ', example: 'ምሳሌ ነው፣ እውነተኛ ፓስፖርት አይደለም', where: 'አገር', what: 'ቪዛ', reach: 'ዝግጁ' },
+    passport: { title: 'የቪዛ ደረጃዎችዎ', example: 'ምሳሌ ነው፣ እውነተኛ ፓስፖርት አይደለም', where: 'አገር', what: 'የቪዛ ዓይነት', reach: 'ስልክ ቁጥርዎ', sent: 'ተልኳል' },
     papers: {
       title: 'የሚያስፈልጉ ሰነዶች',
       general: 'ለብዙ ቪዛዎች የሚያስፈልጉ ሰነዶች',

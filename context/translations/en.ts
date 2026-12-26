@@ -125,7 +125,7 @@ const en = {
     times: { '30-days': 'In the next 30 days', '3-months': 'Within 3 months', later: 'Later or next year' },
     send: 'Ask for visa help',
     decides: 'The embassy or consulate decides who gets a visa, not Darul Safar.',
-    passport: { title: 'Your visa steps', example: 'Example, not a real passport', where: 'Country', what: 'Visa', reach: 'Ready' },
+    passport: { title: 'Your visa steps', example: 'Example, not a real passport', where: 'Country', what: 'Kind of visa', reach: 'Your number', sent: 'Sent' },
     papers: {
       title: 'Papers you need',
       general: 'Papers for most visas',

@@ -171,6 +171,26 @@
   color: #3f4d60;
 }
 
+/* the one tick: the request is saved */
+.sent {
+  --tilt: -7deg;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.3125rem;
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2.5px solid currentcolor;
+  border-radius: 0.625rem;
+  box-shadow: inset 0 0 0 2px #f3ecd6, inset 0 0 0 3px currentcolor;
+  color: #065f46;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transform: rotate(var(--tilt));
+  animation: press 0.5s 0.15s cubic-bezier(0.5, 0, 0.8, 0.5) backwards;
+}
+
 /* the way in three steps */
 .way {
   position: relative;
@@ -196,13 +216,18 @@
   border: 2px solid #8a7d52;
   border-radius: 50%;
   background: #f3ecd6;
-  color: #fff;
-  transition: background 0.3s ease 0.5s, border-color 0.3s ease 0.5s;
+  color: #566377;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.3s ease 0.5s, border-color 0.3s ease 0.5s, color 0.3s ease 0.5s;
 }
 
 .way i[data-done] {
   border-color: #047857;
   background: #047857;
+  color: #fff;
 }
 
 /* three places for stamps on the page */
@@ -332,6 +357,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sway,
+  .sent,
   .spot[data-done] .stamp {
     animation: none;
   }

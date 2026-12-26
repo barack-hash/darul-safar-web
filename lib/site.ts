@@ -22,6 +22,13 @@ export function requestBookNow(service: BookNowServiceName): void {
   window.dispatchEvent(new CustomEvent<BookNowServiceName>(BOOK_NOW_EVENT, { detail: service }));
 }
 
+/**
+ * On Air tickets and Visas the form stands on the page itself. There the main button does not open a second, empty form:
+ * it sends this event, and the form goes to its first question without an answer.
+ */
+export const ASK_EVENT = 'darulsafar:ask';
+export const requestAsk = (): void => void window.dispatchEvent(new Event(ASK_EVENT));
+
 export const telHref = `tel:${PHONE_E164}`;
 
 export function whatsappUrl(message?: string): string {

@@ -122,7 +122,7 @@ const om: Translations = {
     times: { '30-days': 'Guyyoota 30 itti aanan', '3-months': 'Ji’oota 3 keessatti', later: 'Booda ykn bara dhufu' },
     send: 'Gargaarsa viizaa gaafadhaa',
     decides: 'Viizaa kan kennu embaasii ykn qoonsilaa dha, Darul Safar miti.',
-    passport: { title: 'Tarkaanfiiwwan viizaa keessanii', example: 'Fakkeenya, paaspoortii dhugaa miti', where: 'Biyya', what: 'Viizaa', reach: 'Qophaa’e' },
+    passport: { title: 'Tarkaanfiiwwan viizaa keessanii', example: 'Fakkeenya, paaspoortii dhugaa miti', where: 'Biyya', what: 'Gosa viizaa', reach: 'Lakkoofsa keessan', sent: 'Ergameera' },
     papers: {
       title: 'Waraqaa isin barbaachisu',
       general: 'Waraqaa viizaa baay’eef barbaachisu',
