@@ -459,6 +459,11 @@
     line-height: 1.3;
   }
 
+  /* Afaan Oromo: the longest "example" words need the room of the logo */
+  :global([lang="om"]) .head > svg {
+    display: none;
+  }
+
   /* only the edge of the way back looks out */
   .second {
     top: -0.5rem;

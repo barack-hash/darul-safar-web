@@ -1,21 +1,12 @@
 "use client";
 
-import { CircleAlert, Minus, Plus, type LucideIcon } from 'lucide-react';
+import { Minus, Plus, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { MAX_NAME_LENGTH, MAX_PEOPLE } from '@/lib/booking';
-
-export function FieldError({ id, children }: { id: string; children?: string }) {
-  if (!children) return null;
-  return (
-    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-[15px] font-medium leading-snug text-red">
-      <CircleAlert className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden />
-      {children}
-    </p>
-  );
-}
+import { FieldError } from './FieldError';
 
 export function Label({ htmlFor, icon: Icon, children }: { htmlFor?: string; icon?: LucideIcon; children: ReactNode }) {
   const inside = (
@@ -138,7 +129,7 @@ export function SendButton({ children, busy }: { children: ReactNode; busy: bool
       </button>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
         {t.form.saves}{' '}
-        <Link href="/privacy" className="font-semibold text-green-deep underline underline-offset-4">
+        <Link href="/privacy" className="py-3 font-semibold text-green-deep underline underline-offset-4">
           {t.form.savesMore}
         </Link>
       </p>

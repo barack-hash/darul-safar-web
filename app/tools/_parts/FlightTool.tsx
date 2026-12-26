@@ -2,7 +2,7 @@
 
 import { CircleAlert, Loader2, Phone, Plane, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { FieldError } from '@/components/forms/fields';
+import { FieldError } from '@/components/forms/FieldError';
 import { useLanguage } from '@/context/LanguageContext';
 import { showDay } from '@/lib/days';
 import { isAirport } from '@/lib/places';
@@ -135,13 +135,13 @@ export default function FlightTool() {
             className="field code !text-2xl uppercase placeholder:font-text placeholder:font-normal placeholder:text-muted rtl:text-right"
           />
         </div>
+        <div role="alert" className="-mt-3 empty:hidden sm:order-last sm:col-span-2">
+          {wrong ? <FieldError id="flight-number-error">{text[problem]}</FieldError> : null}
+        </div>
         <button type="submit" className="btn btn-green" disabled={busy}>
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Search className="h-5 w-5" aria-hidden />}
           {text.search}
         </button>
-        <div role="alert" className="-mt-1.5 empty:hidden sm:col-span-2">
-          {wrong ? <FieldError id="flight-number-error">{text[problem]}</FieldError> : null}
-        </div>
       </form>
 
       <div id="flight-answer" role="status" className="mt-6">
