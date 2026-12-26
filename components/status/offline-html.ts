@@ -39,7 +39,7 @@ main{width:100%;max-width:36rem;margin:0 auto;padding:2rem 1.25rem 3rem}
 .row{display:grid;gap:.75rem;margin-top:1.25rem}
 .b{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.7rem 1.4rem;border-radius:26px;border:1.5px solid #c3cad2;background:#fff;color:var(--ink);font:inherit;font-weight:600;font-size:1.05rem;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
 .b.go{background:var(--g);border-color:var(--g);color:#fff}
-.b svg{width:22px;height:22px;flex:none;color:var(--g)}.b.go svg{color:inherit}
+bdi{white-space:nowrap}.b svg{width:22px;height:22px;flex:none;color:var(--g)}.b.go svg{color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #say{font-weight:600;color:#065f46}#say:empty{margin:0}
 h2{margin:2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line);font-size:1.1rem;line-height:1.5}
@@ -49,7 +49,7 @@ input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--g)}
 input:checked+span{color:#566377;text-decoration:line-through}
 @keyframes ring{from{transform:scale(.1);opacity:.9}to{transform:scale(1.5);opacity:0}}
 @keyframes sway{from{transform:translateX(-5px)}to{transform:translateX(5px) scaleX(1.06)}}
-@media(min-width:900px){body{flex-direction:row}#sea{flex:1 1 50%;height:auto;min-height:100vh;position:sticky;top:0}#sea svg.logo{width:min(26vw,24rem)}main{flex:1 1 50%;max-width:none;margin:auto 0;padding:3rem clamp(2rem,5vw,6rem)}main>*{max-width:34rem}.row{grid-template-columns:1fr 1fr}.row .go{grid-column:1/-1}}
+@media(min-width:900px){body{flex-direction:row}#sea{flex:1 1 50%;height:auto;min-height:100vh;position:sticky;top:0}#sea svg.logo{width:min(26vw,24rem)}main{flex:1 1 50%;max-width:none;margin:auto 0;padding:3rem clamp(2rem,5vw,6rem)}main>*{max-width:34rem}.row{max-width:24rem}}
 @media(prefers-reduced-motion:reduce){#sea:before{animation:none}#tap{display:none}}
 `;
 
@@ -100,13 +100,17 @@ const js = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 const PHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>';
 const WHATSAPP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.9a8.1 8.1 0 1 1-4.3 15l-.4-.2-2.6.7.7-2.5-.3-.4A8.1 8.1 0 0 1 12 3.9Zm-3.5 4c-.2 0-.5 0-.7.3-.3.3-1 .9-1 2.3 0 1.3 1 2.6 1.1 2.8.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.4-.1-.6.1l-.9 1.100c-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5v-.5l-.9-2c-.2-.5-.4-.4-.6-.4Z"/></svg>';
 
-/** `logo` is the text of public/logo/mark-white-gold-plane.svg; `head` is the headline font as base64: without internet nothing else can bring it. */
-export function offlineHtml(logo: string, head: string): string {
+/**
+ * `logo` is the text of public/logo/mark-white-gold-plane.svg.
+ * Without internet the fonts of the website are usually not there: the phone's own letters (system-ui) stand in, for the headline too.
+ * A font inside this file would be stopped by the security rules in next.config.ts (font-src 'self').
+ */
+export function offlineHtml(logo: string): string {
   const t = words.en as Record<string, string>;
   const line = (key: string) => `data-t="${key}">${t[key]}`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#04231c"><title>${t.offline}</title>
-<style>@font-face{font-family:'DS Head';src:url(data:font/woff2;base64,${head});font-weight:600 700}@font-face{font-family:'DS Text';src:url(/fonts/ds-text-latin.woff2);font-weight:400 700;font-display:optional}${CSS.replace(/\n/g, '')}</style></head>
+<style>@font-face{font-family:'DS Head';src:url(/fonts/ds-head-latin.woff2);font-weight:600 700;font-display:optional}@font-face{font-family:'DS Text';src:url(/fonts/ds-text-latin.woff2);font-weight:400 700;font-display:optional}${CSS.replace(/\n/g, '')}</style></head>
 <body><div id="sea">${logo.replace('<svg', '<svg class="logo" role="img" aria-label="Darul Safar"')}<button id="tap" type="button" ${line('tap')}</button></div>
 <main><h1 ${line('offline')}</h1><p ${line('offlineText')}</p>
 <div class="row"><button class="b go" id="again" type="button" ${line('again')}</button><a class="b" href="${telHref}">${PHONE_ICON}<span ${line('call')}</span> <bdi dir="ltr">${PHONE_DISPLAY}</bdi></a><a class="b" href="${whatsappUrl('Salam Darul Safar.')}">${WHATSAPP_ICON}<span ${line('whatsapp')}</span></a></div><p id="say" role="status"></p><p ${line('noNet')}</p>
