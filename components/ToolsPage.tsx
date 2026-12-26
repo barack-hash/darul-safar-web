@@ -1,626 +1,112 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
-import { motion, animate } from 'motion/react';
-import {
-  ArrowLeftRight,
-  RefreshCw,
-  ArrowRightLeft,
-  Clock,
-  Plus,
-  MapPin,
-  Activity,
-  Plane,
-  Building,
-  Utensils,
-  FileText,
-  ChevronDown,
-  Trash2
-} from 'lucide-react';
-import PageHero from './ui/PageHero';
+import { ArrowLeftRight, CalendarDays, Clock3, Plane, Wallet, type LucideIcon } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, type ComponentType } from 'react';
+import BudgetTool from '@/app/tools/_parts/BudgetTool';
+import ClockTool from '@/app/tools/_parts/ClockTool';
+import FlightTool from '@/app/tools/_parts/FlightTool';
+import MoneyTool from '@/app/tools/_parts/MoneyTool';
+import TripTool from '@/app/tools/_parts/TripTool';
+import { PageHero } from '@/components/_stand-ins';
 import { useLanguage } from '@/context/LanguageContext';
-import FlightTrackerBar from './FlightTrackerBar';
 
-const CURRENCIES = ["USD", "ETB", "SAR", "AED", "EUR"];
+const TOOLS = {
+  money: { icon: ArrowLeftRight, Tool: MoneyTool },
+  flight: { icon: Plane, Tool: FlightTool },
+  clock: { icon: Clock3, Tool: ClockTool },
+  trip: { icon: CalendarDays, Tool: TripTool },
+  budget: { icon: Wallet, Tool: BudgetTool },
+} satisfies Record<string, { icon: LucideIcon; Tool: ComponentType }>;
+type ToolName = keyof typeof TOOLS;
+const NAMES = Object.keys(TOOLS) as ToolName[];
 
-function AnimatedNumber({ value }: { value: number }) {
-  const nodeRef = useRef<HTMLSpanElement>(null);
-  const prevValue = useRef(value);
+/** Which tool is open stands in the address (?tool=money), so a link opens it and Back closes it. */
+function Tools({ open }: { open: ToolName | null }) {
+  const { t } = useLanguage();
+  const title = useRef<HTMLHeadingElement>(null);
+  const pressed = useRef(false);
+  const top = useRef<HTMLDivElement>(null);
+
+  // Somebody who comes with a link to one tool lands on it, not on the picture above it.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tool')) top.current?.scrollIntoView();
+  }, []);
 
   useEffect(() => {
-    const node = nodeRef.current;
-    if (node) {
-      const controls = animate(prevValue.current, value, {
-        duration: 0.5,
-        ease: "easeOut",
-        onUpdate(v) {
-          node.textContent = v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-      });
-      prevValue.current = value;
-      return () => controls.stop();
-    }
-  }, [value]);
+    if (!pressed.current) return;
+    pressed.current = false;
+    title.current?.focus({ preventScroll: true });
+    title.current?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
 
-  return <span ref={nodeRef}>{value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>;
+  const choose = (name: ToolName) => {
+    pressed.current = true;
+    window.history.pushState(null, '', `/tools?tool=${name}`);
+  };
+
+  return (
+    <div ref={top} className="wrap scroll-mt-16 pb-20 pt-8 lg:scroll-mt-20 lg:pb-28 lg:pt-14">
+      <h2 className="sr-only">{t.tools.choose}</h2>
+      <ul className={open ? 'grid grid-cols-5 gap-1 min-[400px]:gap-1.5 sm:gap-3' : 'grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-5'}>
+        {NAMES.map((name, i) => {
+          const { icon: Icon } = TOOLS[name];
+          const text = t.tools[name];
+          const on = open === name;
+          return (
+            <li key={name} className={open ? 'min-w-0' : i < 2 ? 'md:col-span-3' : i === 4 ? 'col-span-2' : 'md:col-span-2'}>
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={open ? text.title : undefined}
+                onClick={() => choose(name)}
+                className={
+                  open
+                    ? `flex min-h-18 w-full flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-[13px] font-semibold leading-tight transition-colors min-[400px]:text-[15px] sm:min-h-14 sm:flex-row sm:gap-2.5 sm:text-base ${on ? 'bg-green text-white' : 'text-ink-2 ring-1 ring-line hover:ring-green'}`
+                    : `flex h-full min-h-36 w-full flex-col justify-between gap-5 rounded-3xl p-5 text-start text-lg font-semibold leading-snug transition-colors md:p-7 ${i < 2 ? 'bg-green-soft hover:bg-[#d3ebdf] md:min-h-48 md:text-xl' : 'ring-1 ring-line hover:ring-2 hover:ring-green'}`
+                }
+              >
+                <Icon className={open ? 'h-6 w-6 shrink-0' : 'h-10 w-10 text-green'} strokeWidth={open ? 2 : 1.5} aria-hidden />
+                <span className="max-w-full">{open ? text.short : text.title}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {open ? (
+        <section aria-labelledby="tool-title" className="mt-10 lg:mt-14">
+          <h2 id="tool-title" ref={title} tabIndex={-1} className="h-section scroll-mt-28 outline-none">
+            {t.tools[open].title}
+          </h2>
+          {open === 'flight' ? <p className="mt-2 text-ink-2">{t.tools.flight.sub}</p> : null}
+          <div className="mt-6 lg:mt-8">{NAMES.map((name) => (name === open ? <OpenTool key={name} name={name} /> : null))}</div>
+        </section>
+      ) : null}
+    </div>
+  );
 }
 
-const selectClass =
-  'rounded-2xl border-0 bg-slate-100/80 py-2 pl-4 pr-8 font-headline text-xl font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 appearance-none cursor-pointer hover:bg-slate-100 transition-colors';
+function OpenTool({ name }: { name: ToolName }) {
+  const { Tool } = TOOLS[name];
+  return <Tool />;
+}
+
+function ToolsFromAddress() {
+  const wanted = useSearchParams().get('tool');
+  return <Tools open={NAMES.includes(wanted as ToolName) ? (wanted as ToolName) : null} />;
+}
 
 export default function ToolsPage() {
   const { t } = useLanguage();
-  const pageT = t.toolsPage;
-  const converterRef = useRef<HTMLElement | null>(null);
-
-  const scrollToConverter = () => {
-    converterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const [amount, setAmount] = useState<string>("1000");
-  const [fromCurrency, setFromCurrency] = useState("USD");
-  const [toCurrency, setToCurrency] = useState("ETB");
-
-  const [rates, setRates] = useState<Record<string, number> | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [isSwapping, setIsSwapping] = useState(false);
-
-  const [currentTime, setCurrentTime] = useState<Date | null>(null);
-
-  useEffect(() => {
-    setCurrentTime(new Date());
-    // The clocks show hours and minutes only, so a refresh every 15 seconds is enough.
-    const timer = setInterval(() => setCurrentTime(new Date()), 15000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const fetchRates = async () => {
-      try {
-        setIsLoading(true);
-        const response = await fetch('/api/rates');
-        if (!response.ok) throw new Error('Failed to fetch');
-        const data = await response.json();
-        setRates(data.rates);
-
-        const date = new Date(data.time_last_updated * 1000);
-        setLastUpdated(
-          date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' ' + date.toLocaleDateString()
-        );
-        setError(false);
-      } catch (err) {
-        console.error(err);
-        setError(true);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchRates();
-  }, []);
-
-  const handleSwap = () => {
-    setIsSwapping(true);
-    setFromCurrency(toCurrency);
-    setToCurrency(fromCurrency);
-    setTimeout(() => setIsSwapping(false), 300);
-  };
-
-  const calculateConversion = (amt: number, from: string, to: string) => {
-    if (!rates) return 0;
-    const rateFrom = rates[from];
-    const rateTo = rates[to];
-    if (!rateFrom || !rateTo) return 0;
-
-    const inUSD = amt / rateFrom;
-    return inUSD * rateTo;
-  };
-
-  const numericAmount = parseFloat(amount) || 0;
-  const result = calculateConversion(numericAmount, fromCurrency, toCurrency);
-
-  const formatTime = (date: Date, timeZone: string) => {
-    return date.toLocaleTimeString('en-US', { timeZone, hour: '2-digit', minute: '2-digit', hour12: true });
-  };
-
-  const formatDate = (date: Date, timeZone: string) => {
-    return date.toLocaleDateString('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' });
-  };
-
-  const clockCities = [
-    { id: 'addisAbaba', tz: 'Africa/Addis_Ababa', name: pageT.clock.addisAbaba },
-    { id: 'riyadh', tz: 'Asia/Riyadh', name: pageT.clock.riyadh },
-    { id: 'dubai', tz: 'Asia/Dubai', name: pageT.clock.dubai }
-  ];
-
-  const [itinerary, setItinerary] = useState([{ id: 1, activity: '', location: '' }]);
-  const [expandedDayId, setExpandedDayId] = useState<number | null>(1);
-
-  const addDay = () => {
-    const newId = itinerary.length + 1;
-    setItinerary([...itinerary, { id: newId, activity: '', location: '' }]);
-    setExpandedDayId(newId);
-  };
-
-  const updateDay = (id: number, field: 'activity' | 'location', value: string) => {
-    setItinerary(itinerary.map((day) => (day.id === id ? { ...day, [field]: value } : day)));
-  };
-
-  const [budgetCurrency, setBudgetCurrency] = useState("USD");
-  const [budget, setBudget] = useState({
-    flights: 0,
-    accommodation: 0,
-    food: 0,
-    visas: 0
-  });
-
-  const updateBudget = (field: keyof typeof budget, value: string) => {
-    setBudget({ ...budget, [field]: parseFloat(value) || 0 });
-  };
-
-  const totalBudgetInBase = budget.flights + budget.accommodation + budget.food + budget.visas;
-  const totalBudgetInETB = calculateConversion(totalBudgetInBase, budgetCurrency, "ETB");
-
-  const getPercentage = (value: number) => {
-    if (totalBudgetInBase === 0) return 0;
-    return (value / totalBudgetInBase) * 100;
-  };
-
-  const handleClearAll = () => {
-    setItinerary([{ id: 1, activity: '', location: '' }]);
-    setExpandedDayId(1);
-    setBudget({ flights: 0, accommodation: 0, food: 0, visas: 0 });
-  };
-
-  const inputCardClass =
-    'rounded-[2rem] border border-white/80 bg-white/70 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] transition-shadow focus-within:ring-2 focus-within:ring-emerald-500/30';
-
   return (
-    <div className="relative w-full min-h-screen overflow-hidden pb-24">
-
-      <PageHero
-        portraitImage="/services/tools-portrait.jpg"
-        portraitClassName="-top-[20%] h-[120%]"
-        image="/services/TOOLS11.jpg"
-        alt="Darul Safar travel tools"
-        title={t.ui.tools.title}
-        subtitle={t.ui.tools.subtitle}
-        primaryLabel={pageT.title}
-        onPrimary={scrollToConverter}
-        primaryIcon={<ArrowLeftRight className="h-5 w-5 shrink-0" aria-hidden />}
-      />
-
-      {/* Currency converter */}
-      <section
-        ref={converterRef}
-        id="currency-converter"
-        className="relative z-20 mx-auto -mt-10 w-full max-w-5xl scroll-mt-24 px-4 pb-14 md:-mt-14 md:px-8 md:pb-20"
-      >
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10 lg:p-12"
-        >
-
-          <div className="relative z-10 mb-8 text-center md:mb-10">
-            <span className="mb-4 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-              {pageT.title}
-            </span>
-            <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
-              {pageT.title}
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl font-body text-base leading-relaxed text-slate-600 md:text-lg">
-              {pageT.subtitle}
-            </p>
-          </div>
-
-          {isLoading ? (
-            <div className="relative z-10 flex flex-col items-center justify-center py-16">
-              <RefreshCw className="mb-4 h-10 w-10 animate-spin text-emerald-700" aria-hidden />
-              <p className="font-body text-slate-600">{pageT.loading}</p>
-            </div>
-          ) : error ? (
-            <div className="relative z-10 flex flex-col items-center justify-center py-16">
-              <p className="font-body text-red-600">{pageT.error}</p>
-            </div>
-          ) : (
-            <div className="relative z-10 flex flex-col gap-6">
-              <div className={inputCardClass}>
-                <label className="mb-2 block text-xs font-label font-bold uppercase tracking-widest text-emerald-800/80">
-                  {pageT.from}
-                </label>
-                <div className="flex items-center justify-between gap-4">
-                  <input
-                    type="number"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="w-full bg-transparent font-headline text-4xl font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none md:text-5xl"
-                    placeholder="0.00"
-                  />
-                  <select
-                    value={fromCurrency}
-                    onChange={(e) => setFromCurrency(e.target.value)}
-                    className={selectClass}
-                  >
-                    {CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="relative z-20 -my-10 flex justify-center">
-                <motion.button
-                  type="button"
-                  onClick={handleSwap}
-                  animate={{ rotate: isSwapping ? 180 : 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-950 text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] transition hover:bg-emerald-800 hover:-translate-y-0.5"
-                  aria-label="Swap currencies"
-                >
-                  <ArrowRightLeft className="h-6 w-6" />
-                </motion.button>
-              </div>
-
-              <div className={inputCardClass}>
-                <label className="mb-2 block text-xs font-label font-bold uppercase tracking-widest text-emerald-800/80">
-                  {pageT.to}
-                </label>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="w-full overflow-hidden text-ellipsis font-headline text-4xl font-bold text-emerald-700 md:text-5xl">
-                    <AnimatedNumber value={result} />
-                  </div>
-                  <select value={toCurrency} onChange={(e) => setToCurrency(e.target.value)} className={selectClass}>
-                    {CURRENCIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="mt-2 flex items-center justify-center gap-2 font-body text-xs text-slate-500">
-                <Clock className="h-4 w-4 text-emerald-700/70" aria-hidden />
-                <span>
-                  {pageT.lastUpdated}: {lastUpdated}
-                </span>
-              </div>
-
-              {rates && (
-                <div className="mt-10 border-t border-slate-200/70 pt-10">
-                  <h3 className="mb-6 text-center font-label text-xs font-bold uppercase tracking-[0.2em] text-emerald-800/90">
-                    {pageT.commonPairs}
-                  </h3>
-                  <div className="grid grid-cols-3 gap-2 md:gap-5">
-                    {[{ from: 'USD' }, { from: 'SAR' }, { from: 'AED' }].map((pair) => (
-                      <motion.div
-                        key={pair.from}
-                        initial={false}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="flex flex-col items-center justify-center gap-1 rounded-[1.25rem] border border-white/75 bg-white/80 px-1 py-4 text-center md:rounded-[2rem] md:p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:bg-white"
-                      >
-                        <span className="font-headline text-sm font-bold text-slate-600 md:text-lg">
-                          1 {pair.from}
-                        </span>
-                        <span className="font-headline text-[15px] font-black leading-tight text-emerald-700 md:text-2xl">
-                          {calculateConversion(1, pair.from, 'ETB').toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                          })}{' '}
-                          ETB
-                        </span>
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </motion.div>
-      </section>
-
-      {/* World clock */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-14 md:px-8 md:pb-20">
-        <motion.div
-          initial={{ opacity: 1, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10"
-        >
-          <div className="mb-8 text-center md:mb-10">
-            <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
-              {pageT.clock.title}
-            </h2>
-            <p className="mt-2 font-body text-slate-600">{pageT.clock.localTime}</p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 md:gap-5">
-            {clockCities.map((city) => (
-              <motion.div
-                key={city.id}
-                initial={{ opacity: 1, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="relative overflow-hidden rounded-[1.25rem] border border-white/75 bg-white/80 px-1 py-4 text-center shadow-[0_16px_50px_rgba(15,23,42,0.06)] md:rounded-[2rem] md:p-8 md:text-left"
-              >
-                <div className="absolute right-3 top-3 hidden items-center gap-2 md:right-6 md:top-6 md:flex">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  </span>
-                </div>
-                <h3 className="font-headline text-xs font-bold uppercase tracking-wide text-slate-600 md:text-lg md:tracking-widest">
-                  {city.name}
-                </h3>
-                <div className="mt-1 flex items-baseline justify-center gap-1 md:mt-4 md:min-h-[4.5rem] md:gap-1.5 font-headline font-light tracking-tighter text-slate-950">
-                  {currentTime ? (
-                    <>
-                      <span className="text-2xl font-normal md:text-6xl md:font-light">{formatTime(currentTime, city.tz).split(' ')[0]}</span>
-                      <span className="text-xs font-medium tracking-normal text-slate-500 md:text-2xl">
-                        {formatTime(currentTime, city.tz).split(' ')[1]}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="font-medium tabular-nums text-2xl text-slate-300 md:text-4xl">--:--</span>
-                  )}
-                </div>
-                <div className="mt-1 min-h-[1.25rem] font-body text-xs font-medium text-slate-500 md:mt-2 md:text-sm">
-                  {currentTime ? formatDate(currentTime, city.tz) : '—'}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Trip planner + budget */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-14 md:px-8 md:pb-20">
-        <motion.div
-          initial={{ opacity: 1, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10"
-        >
-          <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row">
-            <div className="text-center md:text-left">
-              <span className="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-emerald-800">
-                {t.ui.tools.tripPlanner}
-              </span>
-              <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
-                {pageT.planner.title}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="inline-flex items-center gap-2 rounded-2xl border border-red-100 bg-white/70 px-4 py-2.5 font-headline text-sm font-bold text-red-600 shadow-sm transition hover:border-red-200 hover:bg-red-50/60"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden />
-              {pageT.planner.clearAll}
-            </button>
-          </div>
-
-          <div className="flex flex-col gap-10">
-            <div className="w-full rounded-[2rem] border border-white/75 bg-white/80 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] md:p-8">
-              <h3 className="mb-6 font-headline text-2xl font-bold text-slate-900">{pageT.planner.itinerary}</h3>
-              <div className="relative space-y-6 before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:-translate-x-px before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
-                {itinerary.map((day) => (
-                  <motion.div
-                    key={day.id}
-                    initial={false}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35 }}
-                    className="relative flex items-start gap-6"
-                  >
-                    <div className="z-10 mt-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-100 bg-emerald-50 font-headline text-sm font-bold text-emerald-800 shadow-sm">
-                      {day.id}
-                    </div>
-                    <motion.div
-                      layout
-                      onClick={() => setExpandedDayId(expandedDayId === day.id ? null : day.id)}
-                      className={`flex-1 cursor-pointer overflow-hidden rounded-[2rem] border shadow-sm transition-all ${
-                        expandedDayId === day.id
-                          ? 'border-emerald-200 bg-white/80 p-8 shadow-[0_12px_40px_rgba(15,23,42,0.06)]'
-                          : 'border-white/80 bg-white/80 p-5 hover:border-emerald-100'
-                      }`}
-                    >
-                      <motion.div layout className="mb-2 flex items-center justify-between">
-                        <span className="font-headline font-bold text-slate-900">
-                          {pageT.planner.day} {day.id}
-                        </span>
-                        <motion.div
-                          animate={{ rotate: expandedDayId === day.id ? 180 : 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          <ChevronDown className="h-4 w-4 text-slate-500" aria-hidden />
-                        </motion.div>
-                      </motion.div>
-                      {expandedDayId === day.id ? (
-                        <motion.div
-                          initial={false}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.08 }}
-                          className="mt-4 flex flex-col gap-4"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="flex items-start gap-2 text-slate-600 focus-within:text-emerald-700">
-                            <Activity className="mt-1 h-4 w-4 shrink-0" aria-hidden />
-                            <textarea
-                              placeholder={pageT.planner.activityDetails}
-                              value={day.activity}
-                              onChange={(e) => updateDay(day.id, 'activity', e.target.value)}
-                              onInput={(e) => {
-                                const target = e.target as HTMLTextAreaElement;
-                                target.style.height = 'auto';
-                                target.style.height = `${target.scrollHeight}px`;
-                              }}
-                              className="min-h-[60px] w-full resize-none overflow-hidden border-b border-slate-200 bg-transparent font-body text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none"
-                            />
-                          </div>
-                          <div className="flex items-start gap-2 text-slate-600 focus-within:text-emerald-700">
-                            <MapPin className="mt-1 h-4 w-4 shrink-0" aria-hidden />
-                            <textarea
-                              placeholder={pageT.planner.locationNotes}
-                              value={day.location}
-                              onChange={(e) => updateDay(day.id, 'location', e.target.value)}
-                              onInput={(e) => {
-                                const target = e.target as HTMLTextAreaElement;
-                                target.style.height = 'auto';
-                                target.style.height = `${target.scrollHeight}px`;
-                              }}
-                              className="min-h-[60px] w-full resize-none overflow-hidden border-b border-slate-200 bg-transparent font-body text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none"
-                            />
-                          </div>
-                        </motion.div>
-                      ) : (
-                        <p className="truncate font-body text-sm text-slate-600">
-                          {day.activity || <span className="italic text-slate-400">{t.ui.tools.noActivity}</span>}
-                        </p>
-                      )}
-                    </motion.div>
-                  </motion.div>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={addDay}
-                className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-200 py-4 font-headline font-bold text-emerald-700 transition hover:bg-emerald-50"
-              >
-                <Plus className="h-5 w-5" aria-hidden />
-                {pageT.planner.addDay}
-              </button>
-            </div>
-
-            <div className="mx-auto flex w-full max-w-2xl flex-col rounded-[2rem] border border-white/75 bg-white/80 p-6 shadow-[0_16px_50px_rgba(15,23,42,0.06)] md:p-8">
-              <div className="mb-8 flex items-center justify-between">
-                <h3 className="font-headline text-2xl font-bold text-slate-900">{pageT.planner.budget}</h3>
-                <select
-                  value={budgetCurrency}
-                  onChange={(e) => setBudgetCurrency(e.target.value)}
-                  className="rounded-2xl border border-white/80 bg-slate-100/80 px-3 py-1.5 font-headline text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-                >
-                  {CURRENCIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex-grow space-y-6">
-                {[
-                  {
-                    id: 'flights' as const,
-                    label: pageT.planner.flights,
-                    icon: <Plane className="h-5 w-5" />,
-                    bar: 'bg-emerald-500/85',
-                    iconBg: 'bg-emerald-600'
-                  },
-                  {
-                    id: 'accommodation' as const,
-                    label: pageT.planner.accommodation,
-                    icon: <Building className="h-5 w-5" />,
-                    bar: 'bg-slate-500/75',
-                    iconBg: 'bg-slate-600'
-                  },
-                  {
-                    id: 'food' as const,
-                    label: pageT.planner.food,
-                    icon: <Utensils className="h-5 w-5" />,
-                    bar: 'bg-amber-500/80',
-                    iconBg: 'bg-amber-600'
-                  },
-                  {
-                    id: 'visas' as const,
-                    label: pageT.planner.visas,
-                    icon: <FileText className="h-5 w-5" />,
-                    bar: 'bg-sky-500/75',
-                    iconBg: 'bg-sky-600'
-                  }
-                ].map((item) => (
-                  <div key={item.id} className="group">
-                    <div className="mb-2 flex items-center justify-between">
-                      <div className="flex items-center gap-3 text-slate-700">
-                        <div className={`rounded-lg p-2 text-white shadow-sm ${item.iconBg}`}>{item.icon}</div>
-                        <span className="font-headline font-medium">{item.label}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-body text-sm text-slate-500">{budgetCurrency}</span>
-                        <input
-                          type="number"
-                          value={budget[item.id] || ''}
-                          onChange={(e) => updateBudget(item.id, e.target.value)}
-                          placeholder="0"
-                          className="w-24 rounded-xl border border-white/80 bg-white/70 px-3 py-1.5 text-right font-headline font-bold text-slate-900 transition focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-                        />
-                      </div>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${getPercentage(budget[item.id])}%` }}
-                        transition={{ duration: 0.5, ease: 'easeOut' }}
-                        className={`h-full rounded-full ${item.bar}`}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-8 border-t border-slate-200/70 pt-8">
-                <div className="mb-2 flex items-end justify-between">
-                  <span className="font-headline text-sm font-bold uppercase tracking-widest text-slate-500">
-                    {pageT.planner.totalBudget}
-                  </span>
-                  <div className="text-right">
-                    <span className="font-headline text-3xl font-black text-slate-900">
-                      <AnimatedNumber value={totalBudgetInBase} />
-                    </span>
-                    <span className="ml-2 font-headline font-bold text-slate-500">{budgetCurrency}</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                  <span className="flex items-center gap-2 font-body font-medium text-emerald-800">
-                    <RefreshCw className="h-4 w-4" aria-hidden />
-                    {pageT.planner.estInEtb}
-                  </span>
-                  <span className="font-headline text-xl font-bold text-emerald-800">
-                    <AnimatedNumber value={totalBudgetInETB} /> ETB
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Flight tracker */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-20 md:px-8 md:pb-28">
-        <motion.div
-          initial={{ opacity: 1, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-[0_18px_45px_rgba(15,23,42,0.06)] md:p-10"
-        >
-          <h2 className="font-serif text-[1.75rem] font-black leading-tight tracking-[-0.03em] text-slate-950 md:text-4xl">
-            {t.ui.flight.title}
-          </h2>
-          <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-slate-600 md:text-lg">
-            {t.ui.tools.flightSubtitle}
-          </p>
-          <div className="mt-8">
-            <FlightTrackerBar />
-          </div>
-        </motion.div>
-      </section>
-    </div>
+    <>
+      <PageHero picture="tools-hero" alt="" title={t.tools.title} subtitle={t.tools.sub}>
+        <></>
+      </PageHero>
+      <Suspense fallback={<Tools open={null} />}>
+        <ToolsFromAddress />
+      </Suspense>
+    </>
   );
 }

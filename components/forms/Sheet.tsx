@@ -17,6 +17,8 @@ export function Sheet({ title, tall = false, onClose, children }: { title: strin
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else dialog.setAttribute('open', '');
+    // Not on the close button, where the browser puts it. A form that wants the cursor takes it after this.
+    dialog.focus();
     // The page behind stays where it is.
     const { overflow } = document.documentElement.style;
     document.documentElement.style.overflow = 'hidden';
@@ -28,8 +30,9 @@ export function Sheet({ title, tall = false, onClose, children }: { title: strin
   return (
     <dialog
       ref={box}
+      tabIndex={-1}
       aria-labelledby={titleId}
-      className={`${styles.sheet} ${tall ? styles.tall : ''}`}
+      className={`${styles.sheet} outline-none ${tall ? styles.tall : ''}`}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

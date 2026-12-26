@@ -138,7 +138,7 @@ export function SendButton({ children, busy }: { children: ReactNode; busy: bool
       </button>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
         {t.form.saves}{' '}
-        <Link href="/privacy" className="whitespace-nowrap font-semibold text-green-deep underline underline-offset-4">
+        <Link href="/privacy" className="font-semibold text-green-deep underline underline-offset-4">
           {t.form.savesMore}
         </Link>
       </p>

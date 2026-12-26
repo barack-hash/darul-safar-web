@@ -212,6 +212,7 @@ const om: Translations = {
     sub: 'Tokko filadhaa.',
     choose: 'Meeshaa filadhaa',
     clear: 'Haqi',
+    sure: 'Hunda haqnaa? Irra deebi’aa tuqaa.',
     kept: 'Bilbila kana qofa irra tura.',
     money: {
       short: 'Maallaqa',
@@ -229,7 +230,7 @@ const om: Translations = {
       again: 'Irra deebi’ii yaali',
     },
     clock: { short: 'Sa’aatii', title: 'Sa’aatii magaalota biroo', addis: 'Finfinnee', riyadh: 'Riyaad', dubai: 'Dubaay', same: 'Sa’aatii Finfinnee waliin tokko', ahead: 'Finfinnee sa’aatii {n} dursa' },
-    trip: { short: 'Imala', title: 'Guyyoota keessan karoorfadhaa', day: 'Guyyaa', what: 'Maal hojjettu?', where: 'Eessatti?', empty: 'Hanga ammaatti karoorri hin jiru', add: 'Guyyaa dabali' },
+    trip: { short: 'Imala', title: 'Guyyoota keessan karoorfadhaa', day: 'Guyyaa', what: 'Maal hojjettu?', where: 'Eessatti?', add: 'Guyyaa dabali' },
     budget: { short: 'Baajata', title: 'Baasii keessan herregaa', currency: 'Maallaqa', flights: 'Balalii', hotel: 'Hoteela', food: 'Nyaata', visas: 'Viizaa', total: 'Waliigala', birr: 'Tilmaama birriidhaan' },
     flight: {
       short: 'Balalii',

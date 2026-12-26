@@ -212,6 +212,7 @@ const ar: Translations = {
     sub: 'اختر واحدة.',
     choose: 'اختر أداة',
     clear: 'مسح',
+    sure: 'مسح الكل؟ اضغط مرة أخرى.',
     kept: 'محفوظة على هذا الهاتف فقط.',
     money: {
       short: 'العملات',
@@ -229,7 +230,7 @@ const ar: Translations = {
       again: 'حاول مرة أخرى',
     },
     clock: { short: 'الوقت', title: 'الوقت في مدن أخرى', addis: 'أديس أبابا', riyadh: 'الرياض', dubai: 'دبي', same: 'نفس وقت أديس أبابا', ahead: 'متقدمة {n} ساعة على أديس أبابا' },
-    trip: { short: 'الرحلة', title: 'خطط لأيامك', day: 'يوم', what: 'ماذا ستفعل؟', where: 'أين؟', empty: 'لا يوجد شيء مخطط بعد', add: 'أضف يومًا' },
+    trip: { short: 'الرحلة', title: 'خطط لأيامك', day: 'يوم', what: 'ماذا ستفعل؟', where: 'أين؟', add: 'أضف يومًا' },
     budget: { short: 'الميزانية', title: 'احسب التكلفة', currency: 'العملة', flights: 'الطيران', hotel: 'الفندق', food: 'الطعام', visas: 'التأشيرات', total: 'المجموع', birr: 'تقريبًا بالبر' },
     flight: {
       short: 'الطيران',

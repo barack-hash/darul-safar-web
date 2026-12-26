@@ -215,6 +215,7 @@ const en = {
     sub: 'Choose one.',
     choose: 'Choose a tool',
     clear: 'Clear',
+    sure: 'Clear all? Press again.',
     kept: 'Saved on this phone only.',
     money: {
       short: 'Money',
@@ -232,7 +233,7 @@ const en = {
       again: 'Try again',
     },
     clock: { short: 'Time', title: 'Time in other cities', addis: 'Addis Ababa', riyadh: 'Riyadh', dubai: 'Dubai', same: 'Same time as Addis Ababa', ahead: '{n} hour ahead of Addis Ababa' },
-    trip: { short: 'Trip', title: 'Plan your days', day: 'Day', what: 'What do you do?', where: 'Where?', empty: 'Nothing planned yet', add: 'Add a day' },
+    trip: { short: 'Trip', title: 'Plan your days', day: 'Day', what: 'What do you do?', where: 'Where?', add: 'Add a day' },
     budget: { short: 'Budget', title: 'Count the cost', currency: 'Currency', flights: 'Flights', hotel: 'Hotel', food: 'Food', visas: 'Visas', total: 'Total', birr: 'About, in birr' },
     flight: {
       short: 'Flight',

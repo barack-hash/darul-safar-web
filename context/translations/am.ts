@@ -212,6 +212,7 @@ const am: Translations = {
     sub: 'አንዱን ይምረጡ።',
     choose: 'መሳሪያ ይምረጡ',
     clear: 'ያጽዱ',
+    sure: 'ሁሉም ይጥፋ? እንደገና ይጫኑ።',
     kept: 'በዚህ ስልክ ላይ ብቻ ይቀመጣል።',
     money: {
       short: 'ገንዘብ',
@@ -229,7 +230,7 @@ const am: Translations = {
       again: 'እንደገና ይሞክሩ',
     },
     clock: { short: 'ሰዓት', title: 'የሌሎች ከተሞች ሰዓት', addis: 'አዲስ አበባ', riyadh: 'ሪያድ', dubai: 'ዱባይ', same: 'ከአዲስ አበባ ጋር ተመሳሳይ ሰዓት', ahead: 'ከአዲስ አበባ በ{n} ሰዓት ይቀድማል' },
-    trip: { short: 'ጉዞ', title: 'ቀናትዎን ያቅዱ', day: 'ቀን', what: 'ምን ያደርጋሉ?', where: 'የት?', empty: 'እስካሁን ምንም አልታቀደም', add: 'ቀን ይጨምሩ' },
+    trip: { short: 'ጉዞ', title: 'ቀናትዎን ያቅዱ', day: 'ቀን', what: 'ምን ያደርጋሉ?', where: 'የት?', add: 'ቀን ይጨምሩ' },
     budget: { short: 'በጀት', title: 'ወጪዎን ያስሉ', currency: 'ገንዘብ', flights: 'በረራ', hotel: 'ሆቴል', food: 'ምግብ', visas: 'ቪዛ', total: 'ጠቅላላ', birr: 'በብር ግምት' },
     flight: {
       short: 'በረራ',
