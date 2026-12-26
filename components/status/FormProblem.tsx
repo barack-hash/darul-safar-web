@@ -1,6 +1,6 @@
 "use client";
 
-import { Phone, WifiOff } from 'lucide-react';
+import { CircleAlert, Phone, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
@@ -13,6 +13,7 @@ export function FormProblem({ message, onRetry }: { message?: string; onRetry: (
   const { lang, t } = useLanguage();
   const [offline, setOffline] = useState(false);
   const text = FORM_TEXTS[lang];
+  const Icon = offline ? WifiOff : CircleAlert;
 
   useEffect(() => {
     const look = () => setOffline(!navigator.onLine);
@@ -28,7 +29,7 @@ export function FormProblem({ message, onRetry }: { message?: string; onRetry: (
   return (
     <div role="alert" className="rounded-2xl bg-gold-soft p-5 text-ink">
       <p className="flex items-center gap-2 font-semibold">
-        <WifiOff className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden />
+        <Icon className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden />
         {text.title}
       </p>
       <p className="mt-1 text-ink-2">{offline ? text.offline : text.text}</p>
