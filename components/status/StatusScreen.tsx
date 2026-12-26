@@ -8,7 +8,7 @@ import css from './status.module.css';
 import { SCENE_TEXTS } from './texts';
 
 // Fetched only when the screen is shown. Without a connection the dark sky stays, and the words are there anyway.
-const Scene = lazy(() => import('./scene').catch(() => ({ default: () => null })));
+const Scene = lazy(() => import('@/components/scene/MiniCrossing').catch(() => ({ default: () => null })));
 
 /** One plain sentence, one thing to do first, and two ways to reach us. */
 export function StatusScreen({ title, text, children }: { title: string; text: string; children: ReactNode }) {

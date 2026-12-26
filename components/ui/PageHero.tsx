@@ -38,7 +38,7 @@ export default function PageHero({ picture, alt, title, subtitle, whatsappMessag
       <div aria-hidden className="h-44 shrink-0 md:h-36" />
       <div className={css.words}>
         <div className="wrap pb-10 lg:pb-16">
-          <h1 className="h-hero max-w-3xl">{title}</h1>
+          <h1 className={`h-hero max-w-3xl ${css.title}`}>{title}</h1>
           {subtitle ? <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{subtitle}</p> : null}
           {children ?? (
             <div className="mt-6 flex flex-wrap gap-3">

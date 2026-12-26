@@ -63,3 +63,11 @@
     --before: 28vw;
   }
 }
+
+/* Afaan Oromo has long words. On a 360 px phone this keeps the longest headline at three lines without smaller letters. */
+@media (max-width: 389px) {
+  :lang(om) .title {
+    margin-inline-end: -0.75rem;
+    letter-spacing: -0.033em;
+  }
+}
