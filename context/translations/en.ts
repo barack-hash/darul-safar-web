@@ -228,6 +228,7 @@ const en = {
       last: 'Last update: {day}',
       guide: 'A bank may give a different rate.',
       common: 'To Ethiopian birr',
+      names: { USD: 'US dollar', ETB: 'Ethiopian birr', SAR: 'Saudi riyal', AED: 'UAE dirham', EUR: 'Euro' },
       loading: 'Getting the rates…',
       error: 'The rates did not load.',
       again: 'Try again',

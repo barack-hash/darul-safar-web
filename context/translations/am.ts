@@ -225,6 +225,7 @@ const am: Translations = {
       last: 'መጨረሻ የታደሰው፦ {day}',
       guide: 'ባንክ የተለየ ዋጋ ሊሰጥ ይችላል።',
       common: 'ወደ ብር',
+      names: { USD: 'የአሜሪካ ዶላር', ETB: 'የኢትዮጵያ ብር', SAR: 'የሳዑዲ ሪያል', AED: 'የኤምሬትስ ድርሃም', EUR: 'ዩሮ' },
       loading: 'ተመኖችን በማምጣት ላይ…',
       error: 'ተመኖቹ አልመጡም።',
       again: 'እንደገና ይሞክሩ',

@@ -4,16 +4,16 @@ import { ArrowUpDown, ChevronDown, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { showDay } from '@/lib/days';
-import { cleanAmount, CURRENCIES, currencyName, money, useRates, type Currency } from './rates';
+import { cleanAmount, CURRENCIES, money, useRates, type Currency } from './rates';
 
 export function CurrencySelect({ id, value, onChange }: { id: string; value: Currency; onChange: (value: Currency) => void }) {
-  const { lang } = useLanguage();
+  const { t } = useLanguage();
   return (
     <span className="relative block">
       <select id={id} value={value} onChange={(event) => onChange(event.target.value as Currency)} className="field appearance-none !pe-11">
         {CURRENCIES.map((code) => (
           <option key={code} value={code}>
-            {code} · {currencyName(code, lang)}
+            {code} · {t.tools.money.names[code]}
           </option>
         ))}
       </select>

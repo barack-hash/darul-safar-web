@@ -48,15 +48,3 @@ export const cleanAmount = (typed: string) =>
     .replace(/[^\d.]/g, '')
     .replace(/(\..*)\./g, '$1')
     .slice(0, 12);
-
-// Browsers do not know these in Afaan Oromo and would show English ones.
-export const OROMO_CURRENCIES: Record<Currency, string> = { USD: 'Doolaara Ameerikaa', ETB: 'Birrii Itoophiyaa', SAR: 'Riyaala Sa’udii', AED: 'Dirhama Imireetotaa', EUR: 'Yuuroo' };
-
-export function currencyName(code: Currency, lang: string): string {
-  if (lang === 'om') return OROMO_CURRENCIES[code];
-  try {
-    return new Intl.DisplayNames([lang, 'en'], { type: 'currency' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}

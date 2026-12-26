@@ -225,6 +225,7 @@ const om: Translations = {
       last: 'Dhumarra kan haaromfame: {day}',
       guide: 'Baankiin gatii adda ta’e kennuu danda’a.',
       common: 'Gara birriitti',
+      names: { USD: 'Doolaara US', ETB: 'Birrii Itoophiyaa', SAR: 'Riyaala Sa’udii', AED: 'Dirhama UAE', EUR: 'Yuuroo' },
       loading: 'Gatii fidaa jira…',
       error: 'Gatiin hin dhufne.',
       again: 'Irra deebi’ii yaali',

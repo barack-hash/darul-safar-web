@@ -119,7 +119,7 @@ export function BoardingPass({ from, to, depart, back, people, name, labels, lan
   const cell = (label: string, value: string) => (
     <div className="min-w-0">
       <dt className="text-[13px] text-muted">{label}</dt>
-      <dd dir="auto" className="line-clamp-2 text-base font-semibold break-words rtl:text-right">{value || '–'}</dd>
+      <dd dir="auto" className="text-base font-semibold [overflow-wrap:anywhere] rtl:text-right">{value || '–'}</dd>
     </div>
   );
   return (
