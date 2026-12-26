@@ -21,7 +21,7 @@ export type PassportProps = {
 /**
  * A made-up passport: no state, no coat of arms. It lies closed until the first step is done, then it opens, and every finished step puts a stamp on the page.
  * A stamp says what the visitor has done, never what an office decides. The only tick is on "Sent".
- * The stamps are a list for people who listen to the page.
+ * People who listen to the page hear a list of the stamps that are there, not the empty places.
  */
 export default function Passport({ stage, country, kind, sent, labels, className = '' }: PassportProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ export default function Passport({ stage, country, kind, sent, labels, className
               {steps.map(({ word, done: name, Icon }, i) => {
                 const done = stage > i;
                 return (
-                  <li key={i} className={css.spot} data-done={done || undefined}>
+                  <li key={i} aria-hidden={!done || undefined} className={css.spot} data-done={done || undefined}>
                     <span key={done ? 'done' : 'open'} className={css.stamp}>
                       <Icon aria-hidden className={css.icon} strokeWidth={2.4} />
                       <span dir="auto" className={css.word}>{(done && name) || word}</span>

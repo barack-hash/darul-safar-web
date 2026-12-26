@@ -202,18 +202,18 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
             })}
           </ul>
           <div data-question className="mt-6">
-          <p id="visa-when" className="label">
-            {text.when}
-          </p>
-          <ul id="visa-times" aria-labelledby="visa-when" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            {VISA_TIMES.map((when) => (
-              <li key={when}>
-                <button type="button" aria-pressed={draft.when === when} onClick={() => pick({ when })} className={`${choice(draft.when === when)} min-h-12 w-full px-4 py-2.5`}>
-                  {text.times[when]}
-                </button>
-              </li>
-            ))}
-          </ul>
+            <p id="visa-when" className="label">
+              {text.when}
+            </p>
+            <ul id="visa-times" aria-labelledby="visa-when" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              {VISA_TIMES.map((when) => (
+                <li key={when}>
+                  <button type="button" aria-pressed={draft.when === when} onClick={() => pick({ when })} className={`${choice(draft.when === when)} min-h-12 w-full px-4 py-2.5`}>
+                    {text.times[when]}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         </Step>
 
