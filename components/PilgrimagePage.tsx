@@ -22,8 +22,8 @@ export default function PilgrimagePage() {
 
   return (
     <>
-      <LightCourt className="flex min-h-[min(88svh,46rem)] flex-col justify-end">
-        <div className="wrap relative pb-10 pt-28 lg:pb-16">
+      <LightCourt>
+        <div className="wrap relative pb-10 pt-2 lg:pb-16">
           <h1 className="h-hero max-w-[16ch] text-balance">{text.title}</h1>
           <p className="mt-3 max-w-md text-white/90 lg:text-lg">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">

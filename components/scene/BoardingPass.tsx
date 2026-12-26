@@ -3,7 +3,7 @@
 import { PlaneLanding, PlaneTakeoff, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { LogoMark } from '@/components/brand/LogoMark';
-import { showDay } from './day';
+import { showDay } from '@/lib/days';
 import { useTurn } from './turn';
 import css from './boarding-pass.module.css';
 

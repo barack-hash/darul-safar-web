@@ -26,7 +26,7 @@ const om: Translations = {
   home: {
     title: 'Umrah, tikeetii xiyyaaraa fi viizaa, Finfinnee irraa.',
     sub: 'Waajjira keenya Torhailoch jiru WhatsApp ykn bilbilaan nu qunnamaa.',
-    scene: { fly: 'Balali’aa', again: 'Irra deebi’i', skip: 'Irra darbi', look: 'Ilaaluuf harkisaa' },
+    scene: { fly: 'Balali’aa', again: 'Irra deebi’i', skip: 'Irra darbi', look: 'Ilaaluuf harkisaa', from: 'Finfinnee', to: 'Jiddaa' },
     needs: 'Maal barbaaddu?',
     umrah: { title: 'Umrah', text: 'Viizaa, balalii fi hoteela walitti.' },
     flights: { title: 'Tikeetii xiyyaaraa', text: 'Balalii idil-addunyaa Finfinnee irraa.' },
