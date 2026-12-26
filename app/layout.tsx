@@ -32,11 +32,12 @@ export default function RootLayout({
         {/* The two Latin files every page needs. Amharic and Arabic letters are fetched only when a page shows them. */}
         <link rel="preload" href="/fonts/ds-head-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/ds-text-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {/* Apply the saved language and text direction before the page paints. */}
+        {/* Apply the saved language and text direction before the page paints. Its words come a moment later: until then,
+            but never longer than 3 seconds, globals.css shows only the colors and pictures, so nothing jumps. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var l=localStorage.getItem('darulsafar-lang');if(l==='am'||l==='ar'||l==='om'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}"
+              "try{var l=localStorage.getItem('darulsafar-lang');if(l==='am'||l==='ar'||l==='om'){var d=document.documentElement;d.lang=l;d.dir=l==='ar'?'rtl':'ltr';d.dataset.words='wait';setTimeout(function(){delete d.dataset.words},3000)}}catch(e){}"
           }}
         />
       </head>

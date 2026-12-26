@@ -64,10 +64,10 @@ export default function PackageTable() {
                   <span className="min-w-0">{name}</span>
                 </span>
               </th>
-              <td className={`py-4 pe-6 text-ink-2 ${column('economy')}`}>
+              <td className={`py-4 pe-6 text-ink-2 [overflow-wrap:anywhere] ${column('economy')}`}>
                 {economy}
               </td>
-              <td className={`py-4 pe-6 text-ink-2 ${column('premium')}`}>
+              <td className={`py-4 pe-6 text-ink-2 [overflow-wrap:anywhere] ${column('premium')}`}>
                 {premium}
               </td>
             </tr>

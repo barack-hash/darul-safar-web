@@ -62,71 +62,69 @@ export default function VisaPage() {
         <></>
       </PageHero>
 
-      <section className="wrap relative z-10 grid gap-5 pb-14 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
-        <div className="contents lg:order-2 lg:-mt-24 lg:block">
-          {/* A press on the passport goes to the first open question. With the keyboard the form itself comes next. */}
-          <div onClick={requestAsk} className="-mt-28 cursor-pointer md:-mt-32 lg:mt-0">
-            <Passport stage={stage} country={country ?? null} kind={draft.type && text.types[draft.type]} sent={sending.state === 'saved'} labels={text.passport} />
-          </div>
-
-          <div id="visa-papers" className="order-2 border-t border-line pt-8 lg:mt-10 lg:border-0 lg:px-1 lg:pt-0">
-            <h2 id="visa-papers-title" tabIndex={-1} className="h-section outline-none">{text.papers.title}</h2>
-            <p aria-live="polite" className="mt-1.5 font-semibold text-green-deep">
-              {exact && country ? [country, draft.type && text.types[draft.type]].filter(Boolean).join(' · ') : text.papers.general}
-            </p>
-            <p className="mt-1 text-ink-2">{text.papers.hint}</p>
-            <ul className="mt-4">
-              {PAPERS.map(([name, Icon]) => {
-                const have = draft.have.includes(name);
-                const about = (
-                  <>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{text.papers[name]}</span>
-                      <span className="block text-ink-2">{words(text, name)}</span>
-                    </span>
-                    <Icon className={`mt-0.5 h-6 w-6 shrink-0 ${needed(name) ? 'text-green' : 'text-muted'}`} strokeWidth={1.75} aria-hidden />
-                  </>
-                );
-                if (!needed(name))
-                  return (
-                    <li key={name} className="flex items-start gap-3.5 border-b border-line py-3.5">
-                      <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center text-muted">
-                        <Minus className="h-5 w-5" strokeWidth={2.5} />
-                      </span>
-                      {about}
-                    </li>
-                  );
-                return (
-                  <li key={name} className="border-b border-line">
-                    <label className="flex cursor-pointer items-start gap-3.5 py-3.5">
-                      <input
-                        type="checkbox"
-                        className="peer sr-only"
-                        checked={have}
-                        onChange={() => change({ have: have ? draft.have.filter((one) => one !== name) : [...draft.have, name] })}
-                      />
-                      <span
-                        aria-hidden
-                        className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green ${have ? 'border-green bg-green text-white' : 'border-line-strong'}`}
-                      >
-                        {have ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
-                      </span>
-                      {about}
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-4 text-ink-2">{text.papers.changes}</p>
-            <a href={whatsappUrl(question)} target="_blank" rel="noopener noreferrer" className="btn btn-line mt-4">
-              <WhatsAppIcon className="h-6 w-6 shrink-0 text-green" />
-              {text.papers.ask}
-            </a>
-          </div>
+      <section className="wrap relative z-10 grid gap-5 pb-14 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-24">
+        {/* A press on the passport goes to the first open question. With the keyboard the form itself comes next. */}
+        <div onClick={requestAsk} className="-mt-28 cursor-pointer md:-mt-32 lg:col-start-2 lg:row-start-1 lg:-mt-24">
+          <Passport stage={stage} country={country ?? null} kind={draft.type && text.types[draft.type]} sent={sending.state === 'saved'} labels={text.passport} />
         </div>
 
-        <div id="visa-inquiry" data-request-form className="order-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
+        <div id="visa-inquiry" data-request-form className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
           <VisaForm papers={PAPERS.filter(([name]) => needed(name)).length} draft={draft} change={change} clear={clear} sending={sending} />
+        </div>
+
+        <div id="visa-papers" className="border-t border-line pt-8 lg:col-start-2 lg:row-start-2 lg:mt-10 lg:border-0 lg:px-1 lg:pt-0">
+          <h2 id="visa-papers-title" tabIndex={-1} className="h-section outline-none">{text.papers.title}</h2>
+          <p aria-live="polite" className="mt-1.5 font-semibold text-green-deep">
+            {exact && country ? [country, draft.type && text.types[draft.type]].filter(Boolean).join(' · ') : text.papers.general}
+          </p>
+          <p className="mt-1 text-ink-2">{text.papers.hint}</p>
+          <ul className="mt-4">
+            {PAPERS.map(([name, Icon]) => {
+              const have = draft.have.includes(name);
+              const about = (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{text.papers[name]}</span>
+                    <span className="block text-ink-2">{words(text, name)}</span>
+                  </span>
+                  <Icon className={`mt-0.5 h-6 w-6 shrink-0 ${needed(name) ? 'text-green' : 'text-muted'}`} strokeWidth={1.75} aria-hidden />
+                </>
+              );
+              if (!needed(name))
+                return (
+                  <li key={name} className="flex items-start gap-3.5 border-b border-line py-3.5">
+                    <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center text-muted">
+                      <Minus className="h-5 w-5" strokeWidth={2.5} />
+                    </span>
+                    {about}
+                  </li>
+                );
+              return (
+                <li key={name} className="border-b border-line">
+                  <label className="flex cursor-pointer items-start gap-3.5 py-3.5">
+                    <input
+                      type="checkbox"
+                      className="peer sr-only"
+                      checked={have}
+                      onChange={() => change({ have: have ? draft.have.filter((one) => one !== name) : [...draft.have, name] })}
+                    />
+                    <span
+                      aria-hidden
+                      className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green ${have ? 'border-green bg-green text-white' : 'border-line-strong'}`}
+                    >
+                      {have ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
+                    </span>
+                    {about}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-4 text-ink-2">{text.papers.changes}</p>
+          <a href={whatsappUrl(question)} target="_blank" rel="noopener noreferrer" className="btn btn-line mt-4">
+            <WhatsAppIcon className="h-6 w-6 shrink-0 text-green" />
+            {text.papers.ask}
+          </a>
         </div>
       </section>
 

@@ -292,3 +292,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Another language was chosen and its words are still on the way (app/layout.tsx): only colors and pictures, so nothing jumps. */
+html[data-words='wait'] main * {
+  visibility: hidden;
+}
+html[data-words='wait'] main :is(.on-dark, .on-dark picture, .on-dark picture *) {
+  visibility: visible;
+}

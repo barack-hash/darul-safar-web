@@ -66,6 +66,10 @@ export function PlaceSheet({ title, options, quick, chosen, showCode = false, on
         <input ref={input} type="text" enterKeyHint="done" autoComplete="off" value={word} onChange={(event) => setWord(event.target.value)} placeholder={t.form.search} aria-label={t.form.search} maxLength={40} className="field !ps-12 placeholder:text-muted" />
         </div>
       </form>
+      {/* Read out while somebody types: the first places that fit, or that none was found. */}
+      <p role="status" className="sr-only">
+        {wanted ? (found.length ? found.slice(0, 3).map((option) => option.name).join(', ') : t.form.noMatch) : ''}
+      </p>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line px-2 pb-6 pt-2 sm:px-3">
         {wanted ? (
           <>
