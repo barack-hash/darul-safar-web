@@ -1,0 +1,112 @@
+import am from '@/context/translations/am';
+import ar from '@/context/translations/ar';
+import en from '@/context/translations/en';
+import om from '@/context/translations/om';
+import { PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
+import { CRASH_TEXTS, OFFLINE_TEXTS, SCENE_TEXTS } from './texts';
+import { BROKE_TEXTS } from './texts-small';
+
+/**
+ * The offline page as one complete file: words in four languages, drawing, logo, packing list, styles and script inside.
+ * So exactly one small file is stored on the device, and it works when nothing else does.
+ */
+
+// The same list and the same place in the browser as components/pilgrimage/PackingList.tsx: a tick made here is there too.
+const PACKING = ['ihram', 'soap', 'passport', 'visa', 'vaccine', 'sandals', 'mat', 'medicine'] as const;
+const PACKING_KEY = 'darulsafar-packing';
+
+const words = Object.fromEntries(
+  Object.entries({ en, am, om, ar }).map(([lang, t]) => {
+    const key = lang as keyof typeof OFFLINE_TEXTS;
+    const { offline, offlineText } = CRASH_TEXTS[key];
+    return [key, { ...OFFLINE_TEXTS[key], ...SCENE_TEXTS[key], offline, offlineText, again: BROKE_TEXTS[key].again, count: t.umrah.packing.count, done: t.umrah.packing.done, ...Object.fromEntries(PACKING.map((one) => [one, t.umrah.packing[one]])) }];
+  }),
+);
+
+const CSS = `
+:root{--n:#04231c;--g:#047857;--gold:#d4af37;--ink:#0f172a;--ink2:#3f4d60;--line:#e6e9ed}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:400 17px/1.6 'DS Text','DS Text Ar',system-ui,sans-serif}
+h1{margin:0;font:700 clamp(1.75rem,1.3rem + 1.6vw,2.6rem)/1.2 'DS Head','DS Head Ar',Georgia,serif;text-wrap:balance}
+html[lang=am] h1,html[lang=ar] h1{line-height:1.4}
+p{margin:.5rem 0 0;color:var(--ink2)}
+#sea{position:relative;flex:0 0 auto;height:clamp(15rem,40vh,24rem);overflow:hidden;display:grid;place-items:center;background:linear-gradient(#04231c,#0a3d30 62%,#13604b 69.8%,#0b3b30 70%,#04231c);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sea:before{content:'';position:absolute;inset:70% 0 0;background:repeating-linear-gradient(rgb(240 217 138/.42) 0 2px,transparent 2px 11px);-webkit-mask-image:radial-gradient(9rem 100% at 50% 0,#000,transparent);mask-image:radial-gradient(9rem 100% at 50% 0,#000,transparent);animation:sway 5s ease-in-out infinite alternate}
+#sea svg.logo{width:min(56vw,15rem);height:auto;margin-bottom:1rem}
+#sea i{position:absolute;width:9rem;height:2.6rem;margin:-1.3rem -4.5rem;border:2px solid #f0d98a;border-radius:50%;animation:ring 2.4s ease-out both;pointer-events:none}
+#tap{position:absolute;bottom:.6rem;border:0;border-radius:99px;min-height:44px;padding:0 1rem;background:rgb(3 17 18/.74);color:#fff;font:600 .95rem/1 inherit;font-family:inherit;cursor:pointer}
+main{width:100%;max-width:36rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+.row{display:grid;gap:.75rem;margin-top:1.25rem}
+.b{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.7rem 1.4rem;border-radius:26px;border:1.5px solid #c3cad2;background:#fff;color:var(--ink);font:600 1.05rem/1.3 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.b.go{background:var(--g);border-color:var(--g);color:#fff}
+.b svg{width:22px;height:22px;flex:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#say{min-height:1.6em;font-weight:600;color:#065f46}
+h2{margin:2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line);font-size:1.1rem;line-height:1.5}
+ul{list-style:none;margin:.5rem 0 0;padding:0}
+label{display:flex;align-items:center;gap:.8rem;min-height:48px;cursor:pointer}
+input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--g)}
+input:checked+span{color:#566377;text-decoration:line-through}
+@keyframes ring{from{transform:scale(.1);opacity:.9}to{transform:scale(1.5);opacity:0}}
+@keyframes sway{from{transform:translateX(-5px)}to{transform:translateX(5px) scaleX(1.06)}}
+@media(min-width:900px){body{flex-direction:row}#sea{flex:1 1 50%;height:auto;min-height:100vh;position:sticky;top:0}#sea svg.logo{width:min(26vw,24rem)}main{flex:1 1 50%;max-width:none;margin:auto 0;padding:3rem clamp(2rem,5vw,6rem)}main>*{max-width:34rem}.row{grid-template-columns:1fr 1fr}.row .go{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#sea:before{animation:none}#tap{display:none}}
+`;
+
+// Runs in the browser. Plain old-style script on purpose: there is no build step for it.
+const SCRIPT = `
+(function(){
+  var lang='en',d=document,$=function(i){return d.getElementById(i)},say=$('say');
+  function get(s,k){try{return s().getItem(k)}catch(e){return null}}
+  function set(s,k,v){try{s().setItem(k,v)}catch(e){}}
+  function here(){return localStorage}function visit(){return sessionStorage}
+  var kept=get(here,'darulsafar-lang');if(kept&&Object.prototype.hasOwnProperty.call(W,kept))lang=kept;
+  var t=W[lang];d.documentElement.lang=lang;d.documentElement.dir=lang==='ar'?'rtl':'ltr';d.title=t.offline;
+  d.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t[e.getAttribute('data-t')]});
+
+  var boxes=[].slice.call(d.querySelectorAll('input')),ticks=[];
+  try{ticks=JSON.parse(get(here,PACK)||'[]')}catch(e){}if(!Array.isArray(ticks))ticks=[];
+  function count(){var n=boxes.filter(function(b){return b.checked}).length;$('count').textContent=n===boxes.length?t.done:t.count.replace('{count}',n)}
+  boxes.forEach(function(b){b.checked=ticks.indexOf(b.value)>-1;b.onchange=function(){set(here,PACK,JSON.stringify(boxes.filter(function(x){return x.checked}).map(function(x){return x.value})));count()}});count();
+
+  var sea=$('sea');
+  function ring(x,y){for(var n=0;n<3;n++){var i=d.createElement('i');i.style.left=x+'px';i.style.top=y+'px';i.style.animationDelay=n*260+'ms';i.onanimationend=function(){this.remove()};sea.appendChild(i)}}
+  sea.addEventListener('pointerdown',function(e){var r=sea.getBoundingClientRect(),y=e.clientY-r.top;if(e.target.id!=='tap'&&y>r.height*.66)ring(e.clientX-r.left,y)});
+  $('tap').onclick=function(){var r=sea.getBoundingClientRect();ring(r.width*(.25+Math.random()*.5),r.height*.8)};
+
+  // Back to the page by itself. This page stands at the address of the page that could not be fetched, so a reload opens that page.
+  var busy=false,wait=3000,timer,list=location.pathname.replace(/\\/+$/,'')==='/offline',show=list&&/[?&]show/.test(location.search);
+  function mayGo(){var now=Date.now(),last=[];try{last=JSON.parse(get(visit,'ds-back')||'[]').filter(function(x){return now-x<60000})}catch(e){}if(last.length>2)return false;last.push(now);set(visit,'ds-back',JSON.stringify(last));return true}
+  function look(pressed){
+    if(busy||(show&&!pressed))return;busy=true;clearTimeout(timer);
+    var stop='AbortController' in window?new AbortController():null,late=setTimeout(function(){if(stop)stop.abort()},10000);
+    fetch(location.pathname+location.search,{method:'HEAD',cache:'no-store',signal:stop?stop.signal:undefined}).then(function(){
+      clearTimeout(late);busy=false;
+      if(!pressed&&!mayGo()){plan();return}
+      say.textContent=t.back;if(list)location.replace('/');else location.reload();
+    },function(){clearTimeout(late);busy=false;if(pressed)say.textContent=t.still;plan()});
+  }
+  function plan(){clearTimeout(timer);timer=setTimeout(function(){if(d.visibilityState==='visible')look(false);else plan()},wait);wait=Math.min(wait*1.5,20000)}
+  $('again').onclick=function(){say.textContent='';look(true)};
+  addEventListener('online',function(){wait=3000;look(false)});
+  d.addEventListener('visibilitychange',function(){if(d.visibilityState==='visible'){wait=3000;look(false)}});
+  plan();
+})();
+`;
+
+// Text inside a script tag: "<" is written so that no word can end the script.
+const js = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+/** `logo` is the text of public/logo/mark-white-gold-plane.svg */
+export function offlineHtml(logo: string): string {
+  const t = words.en as Record<string, string>;
+  const line = (key: string) => `data-t="${key}">${t[key]}`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#04231c"><title>${t.offline}</title>
+<style>@font-face{font-family:'DS Head';src:url(/fonts/ds-head-latin.woff2);font-weight:600 700;font-display:optional}@font-face{font-family:'DS Text';src:url(/fonts/ds-text-latin.woff2);font-weight:400 700;font-display:optional}${CSS.replace(/\n/g, '')}</style></head>
+<body><div id="sea">${logo.replace('<svg', '<svg class="logo" role="img" aria-label="Darul Safar"')}<button id="tap" type="button" ${line('tap')}</button></div>
+<main><h1 ${line('offline')}</h1><p ${line('offlineText')}</p><p id="say" role="status"></p>
+<div class="row"><button class="b go" id="again" type="button" ${line('again')}</button><a class="b" href="${telHref}"><span ${line('call')}</span> <bdi dir="ltr">${PHONE_DISPLAY}</bdi></a><a class="b" href="${whatsappUrl('Salam Darul Safar.')}" ${line('whatsapp')}</a></div><p ${line('noNet')}</p>
+<h2 ${line('pack')}</h2><p id="count"></p><ul>${PACKING.map((one) => `<li><label><input type="checkbox" value="${one}"><span ${line(one)}</span></label></li>`).join('')}</ul></main>
+<script>var W=${js(words)},PACK=${js(PACKING_KEY)};${SCRIPT}</script></body></html>`;
+}

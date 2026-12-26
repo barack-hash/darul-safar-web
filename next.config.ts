@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
     ].join('; ');
 
     return [
+      // The browser always asks for the newest version of the offline helper.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       {
         source: '/:path*',
         headers: [

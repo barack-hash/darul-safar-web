@@ -1,0 +1,67 @@
+/* The dark top of the status screens. Tall enough for the header that lies over it on the menu pages. */
+.top {
+  --mini-h: clamp(17rem, 44svh, 26rem);
+  display: grid;
+  height: var(--mini-h);
+  overflow: hidden;
+  background: #04231c;
+}
+
+.sea {
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background: linear-gradient(to bottom, #04231c, #0a3d30 62%, #13604b 69.8%, #0b3b30 70%, #04231c);
+}
+
+.sea::before {
+  content: '';
+  position: absolute;
+  inset: 70% 0 0;
+  background: repeating-linear-gradient(to bottom, rgb(240 217 138 / 0.42) 0 2px, transparent 2px 11px);
+  mask-image: radial-gradient(9rem 100% at 50% 0, #000, transparent);
+}
+
+.sea img {
+  width: min(56vw, 15rem);
+  height: auto;
+  margin-top: 1.5rem;
+}
+
+/* Loading. Nothing is seen for the first half second, so a page that is nearly ready does not flash. */
+.wait {
+  animation: show 0.3s 0.5s both;
+}
+
+.slow {
+  animation: show 0.3s 7s both;
+}
+
+.plane {
+  offset-path: path('M4 76 C 70 -12 170 -12 236 76');
+  animation: fly 2.6s 0.5s ease-in-out infinite;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes fly {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane {
+    offset-distance: 50%;
+    animation: none;
+  }
+}
