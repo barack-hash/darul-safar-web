@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HomePage from '@/components/home/HomePage';
+import OfficeJsonLd from '@/components/seo/OfficeJsonLd';
 
 export const metadata: Metadata = {
   title: { absolute: 'Darul Safar | Umrah, air tickets and visas from Addis Ababa' },
@@ -28,5 +29,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <HomePage />;
+  return (
+    <>
+      <OfficeJsonLd />
+      <HomePage />
+    </>
+  );
 }
