@@ -8,7 +8,12 @@ const OFFICE_MAP_URL =
 const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
-    // Keep converted images cached for 31 days so they are not re-made on every visit.
+    // The only sizes and qualities that are made. lib/pictures.ts uses the same numbers.
+    deviceSizes: [480, 640, 828, 1080, 1280, 1536],
+    imageSizes: [128, 256, 384],
+    qualities: [60, 75],
+    // Converted pictures are kept for 31 days, filed under their address. Pictures from lib/pictures.ts have a fingerprint
+    // in the address, so a new file is shown at once. Files in public/ do not: give those a new name when they change.
     minimumCacheTTL: 60 * 60 * 24 * 31
   },
   async headers() {
@@ -27,6 +32,8 @@ const nextConfig: NextConfig = {
     ].join('; ');
 
     return [
+      // The browser always asks for the newest version of the offline helper.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       {
         source: '/:path*',
         headers: [

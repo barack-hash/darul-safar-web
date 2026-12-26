@@ -1,0 +1,74 @@
+// Every picture of the website, in one list. The files are in /pictures.
+//
+// To swap a picture: put a new file with the SAME NAME in /pictures and build. Nothing else changes.
+// Each address holds a fingerprint of the file, so nobody can be shown an old copy of a picture that was replaced.
+// ("-phone" files are upright and used on narrow screens, "-wide" files on tablets and computers.)
+
+type Picture = {
+  /** For narrow screens. Without it the wide file is used everywhere. */
+  phone?: URL;
+  wide: URL;
+  /** Which part must stay visible when the picture is cut, "left top" in percent: phone, then wide. */
+  focus?: [phone: string, wide: string];
+  /** Colour of the box until the picture is there. */
+  tint: string;
+  /** A drawing (svg) is sent as it is. */
+  drawing?: true;
+};
+
+const list = {
+  'ticketing-hero': {
+    phone: new URL('../pictures/ticketing-hero-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/ticketing-hero-wide.jpg', import.meta.url),
+    focus: ['50% 0%', '100% 42%'],
+    tint: '#04231c',
+  },
+  'visas-hero': {
+    phone: new URL('../pictures/visas-hero-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/visas-hero-wide.jpg', import.meta.url),
+    focus: ['50% 0%', '100% 100%'],
+    tint: '#04231c',
+  },
+  'tools-hero': {
+    phone: new URL('../pictures/tools-hero-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/tools-hero-wide.jpg', import.meta.url),
+    focus: ['50% 0%', '100% 60%'],
+    tint: '#04231c',
+  },
+  'service-umrah': {
+    phone: new URL('../pictures/service-umrah-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/service-umrah-wide.jpg', import.meta.url),
+    focus: ['50% 60%', '50% 52%'],
+    tint: '#a08a68',
+  },
+  'service-flights': { wide: new URL('../pictures/service-flights.jpg', import.meta.url), focus: ['49% 50%', '50% 48%'], tint: '#9aa08c' },
+  'service-visas': { wide: new URL('../pictures/service-visas.jpg', import.meta.url), focus: ['55% 50%', '50% 46%'], tint: '#a5713c' },
+  'office-map': {
+    phone: new URL('../pictures/office-map-phone.svg', import.meta.url),
+    wide: new URL('../pictures/office-map-wide.svg', import.meta.url),
+    tint: '#eef3f0',
+    drawing: true,
+  },
+} satisfies Record<string, Picture>;
+
+export type PictureName = keyof typeof list;
+export const PICTURES: Record<PictureName, Picture> = list;
+
+/** Sizes the server may make; the same numbers are in next.config.ts. */
+const PHONE_WIDTHS = [256, 384, 480, 640, 828];
+const WIDE_WIDTHS = [256, 384, 640, 828, 1080, 1280, 1536];
+
+/**
+ * The address of a smaller copy, as AVIF or WebP, whichever the browser reads (made by Next.js, see `images` in next.config.ts).
+ * Written by hand because next/image would add its code to every page.
+ */
+const copy = (file: string, width: number, quality: number) => `/_next/image?url=${encodeURIComponent(file)}&w=${width}&q=${quality}`;
+
+export function sourcesOf(name: PictureName, quality: 60 | 75) {
+  const { phone, wide, focus, tint, drawing } = PICTURES[name];
+  const set = (url: URL, widths: number[]) => {
+    const file = url.toString();
+    return drawing ? { src: file, srcSet: file } : { src: copy(file, widths[widths.length - 2], quality), srcSet: widths.map((w) => `${copy(file, w, quality)} ${w}w`).join(', ') };
+  };
+  return { phone: set(phone ?? wide, PHONE_WIDTHS), wide: set(wide, WIDE_WIDTHS), focus: focus ?? ['50% 50%', '50% 50%'], tint };
+}

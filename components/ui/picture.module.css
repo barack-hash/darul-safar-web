@@ -1,0 +1,66 @@
+/* Stands on all four edges of its box. `max-width: none`: Tailwind limits pictures to 100%, which rounds down on some screens. */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--phone);
+}
+
+@media (min-width: 768px) {
+  .fill {
+    object-position: var(--wide);
+  }
+}
+
+/* The dark cover between a top picture and the words on it: strong only where words stand (white on it reaches at least 4.5:1).
+   Phones and tablets: it hangs on the words, so it is right for every language and length. Computers: it comes from the side of the words.
+   There it starts in full brand green, so the picture has no visible edge. */
+.words {
+  --n: 4 35 28;
+  position: relative;
+}
+
+.words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2.75rem 0 -20rem;
+  background: linear-gradient(to bottom, transparent, rgb(var(--n) / 0.32) 1.25rem, rgb(var(--n) / 0.71) 2.8rem, rgb(var(--n) / 0.78) 6rem, rgb(var(--n) / 0.93) 9.5rem, rgb(var(--n)) 15rem);
+}
+
+.shade {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .words::before {
+    display: none;
+  }
+
+  .shade {
+    --n: 4 35 28;
+    --to: right;
+    --end: calc(max(0px, 50vw - 38.75rem) + 45rem - 28vw); /* where the longest headline ends; the picture starts at 28vw */
+    display: block;
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(var(--n) / 0.45), transparent 26%),
+      linear-gradient(to var(--to), rgb(var(--n)), rgb(var(--n) / 0.8) calc(var(--end) * 0.55), rgb(var(--n) / 0.64) var(--end), transparent calc(var(--end) + 12rem));
+  }
+
+  :global([dir='rtl']) .shade {
+    --to: left;
+  }
+}
+
+/* Afaan Oromo has long words. On a 360 px phone this keeps the longest headline at three lines without smaller letters. */
+@media (max-width: 389px) {
+  :lang(om) .title {
+    margin-inline-end: -0.75rem;
+    letter-spacing: -0.033em;
+  }
+}

@@ -1,0 +1,68 @@
+/* The dark top of the status screens. Tall enough for the header that lies over it on the menu pages. */
+.top {
+  --mini-h: clamp(17rem, 44svh, 26rem);
+  display: grid;
+  height: var(--mini-h);
+  overflow: hidden;
+  background: #04231c;
+}
+
+/* "One moment": a small plane crosses while the next page is on its way. After 7 seconds the phone number comes too. */
+.wait {
+  animation: show 0.25s both;
+}
+
+.sky {
+  display: block;
+  width: 9rem;
+  margin: 0 auto;
+  overflow: hidden;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 1px, transparent 1.6px) 0 50% / 9px 4px repeat-x;
+}
+
+.sky svg {
+  display: block;
+  animation: cross 1.9s ease-in-out infinite;
+}
+
+:global([dir='rtl']) .sky {
+  transform: scaleX(-1);
+  direction: ltr;
+}
+
+.slow {
+  display: grid;
+  justify-items: center;
+  max-height: 0;
+  overflow: hidden;
+  animation: grow 0.4s 7s forwards;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes cross {
+  from {
+    transform: translateX(-1.5rem);
+  }
+  to {
+    transform: translateX(9rem);
+  }
+}
+
+@keyframes grow {
+  to {
+    max-height: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky svg {
+    transform: translateX(3.8rem);
+    animation: none;
+  }
+}
