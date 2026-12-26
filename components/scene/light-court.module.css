@@ -125,3 +125,26 @@
     left: calc(var(--mx) - 9 * var(--u));
   }
 }
+
+/* Telephones held sideways: words beside the arch, not under it */
+@media (min-width: 700px) and (max-height: 500px) {
+  .court {
+    min-height: max(100svh, 25rem);
+  }
+
+  .still,
+  .foot {
+    --u: min(7cqw, (64cqh - 5rem) / 4.2);
+    --fy: 64cqh;
+    --mx: 80cqw;
+  }
+
+  :global([dir="rtl"]) .still,
+  :global([dir="rtl"]) .foot {
+    --mx: 20cqw;
+  }
+
+  .shade {
+    height: 100%;
+  }
+}

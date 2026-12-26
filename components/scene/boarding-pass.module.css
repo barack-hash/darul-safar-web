@@ -1,0 +1,410 @@
+/* A pass of paper in space, made with CSS only. --ry and --rx come from turn.ts and go from -1 to 1. */
+.scene {
+  --side: 1;
+  position: relative;
+  padding-top: 2.25rem;
+  perspective: 68rem;
+  touch-action: pan-y pinch-zoom;
+}
+
+.scene[dir="rtl"] {
+  --side: -1;
+}
+
+.sway,
+.turn,
+.pass {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.turn {
+  transform: rotateX(calc(7deg - var(--rx, 0) * 5deg)) rotateY(calc(var(--side) * -9deg + var(--ry, 0) * 9deg)) rotateZ(calc(var(--side) * 0.6deg));
+}
+
+.sway {
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: translateY(-2px) rotateY(calc(var(--side) * -1.6deg));
+  }
+
+  to {
+    transform: translateY(3px) rotateY(calc(var(--side) * 2deg)) rotateX(-1deg);
+  }
+}
+
+/* the soft shadow on the page below */
+.shadow {
+  position: absolute;
+  inset: 40% 5% -1.1rem;
+  border-radius: 50%;
+  background: rgb(4 35 28 / 38%);
+  filter: blur(22px);
+  transform: translateX(calc(var(--ry, 0) * -10px));
+}
+
+.pass {
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(120% 90% at 100% 0, rgb(4 120 87 / 7%), transparent 60%),
+    repeating-radial-gradient(circle at 50% 160%, transparent 0 9px, rgb(4 120 87 / 5%) 9px 10px),
+    #fffdf8;
+  color: #0f172a;
+  /* thickness of the card, on the side that turns away from the light */
+  box-shadow:
+    calc(var(--side) * 1px) 1px 0 #e9e2d0,
+    calc(var(--side) * 2px) 2px 0 #ddd4bd,
+    calc(var(--side) * 3px) 3px 0 #cfc5aa,
+    0 18px 34px -14px rgb(4 35 28 / 40%);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  padding: 0.75rem 1.125rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  border-bottom: 2px solid #d4af37;
+  background: linear-gradient(100deg, #04231c, #0a4a39);
+  color: #fff;
+}
+
+.title {
+  font-family: var(--font-head);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.example {
+  margin-inline-start: auto;
+  padding: 0.0625rem 0.625rem;
+  border: 1px solid rgb(240 217 138 / 65%);
+  border-radius: 99px;
+  color: #f0d98a;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.route {
+  display: grid;
+  grid-template-columns: minmax(4.9rem, auto) minmax(3.5rem, 1fr) minmax(4.9rem, auto);
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem 1.125rem 0.875rem;
+  transform: translateZ(14px);
+  transform-style: preserve-3d;
+}
+
+.place {
+  display: flex;
+  min-width: 0;
+  max-width: 8.5rem;
+  flex-direction: column;
+}
+
+.place:last-child {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: #566377;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: #047857;
+}
+
+.code {
+  display: inline-flex;
+  margin-block: 0.125rem;
+  color: #04231c;
+  direction: ltr;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.15;
+  perspective: 12rem;
+}
+
+.code[data-empty],
+.city[data-empty],
+.value[data-empty] {
+  color: #566377;
+  font-weight: 400;
+}
+
+.letter {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  animation: flip 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: rotateX(-88deg);
+  }
+}
+
+.big {
+  color: #04231c;
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.city {
+  color: #3f4d60;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* The route. The plane sits on a circle, so turning the circle moves it along the line */
+.arc {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform: translateZ(18px);
+}
+
+.scene[dir="rtl"] .arc {
+  transform: translateZ(18px) scaleX(-1);
+}
+
+.plan {
+  fill: none;
+  stroke: #c3cad2;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.drawn {
+  fill: none;
+  stroke: #d4af37;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: butt;
+  stroke-width: 3.5;
+}
+
+.arc[data-on] .drawn {
+  stroke-dashoffset: 0;
+  animation: draw 1.5s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.start,
+.end {
+  fill: #fffdf8;
+  stroke: #7d8794;
+  stroke-width: 2.5;
+}
+
+.start[data-on],
+.arc[data-on] .end {
+  fill: #047857;
+  stroke: #047857;
+}
+
+.arc[data-on] .end {
+  animation: arrive 0.4s 1.2s ease-out backwards;
+}
+
+@keyframes arrive {
+  from {
+    fill: #fffdf8;
+    stroke: #7d8794;
+  }
+}
+
+.fly {
+  fill: #065f46;
+  transform: rotate(-40deg);
+  transform-origin: 80px 106.7px;
+}
+
+.arc[data-on] .fly {
+  transform: rotate(0deg);
+  animation: fly 1.3s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
+@keyframes fly {
+  from {
+    transform: rotate(-40deg);
+  }
+}
+
+/* one small person for each traveller */
+.seats {
+  display: inline-flex;
+  gap: 4px;
+  margin-inline-start: 0.5rem;
+}
+
+.seats i {
+  width: 8px;
+  height: 13px;
+  background:
+    radial-gradient(circle at 50% 3px, #047857 2.6px, transparent 3px),
+    radial-gradient(ellipse 4px 6.5px at 50% 13px, #047857 94%, transparent);
+  animation: write 0.3s ease-out backwards;
+}
+
+/* The torn line with a half hole at both ends, then the lower part */
+.foot::before,
+.foot::after {
+  content: "";
+  position: absolute;
+  top: -0.5rem;
+  width: 0.5rem;
+  height: 0.9375rem;
+  background: rgb(4 35 28 / 30%);
+  box-shadow: inset 0 3px 4px rgb(4 35 28 / 35%);
+}
+
+.foot::before {
+  left: 0;
+  border-radius: 0 99px 99px 0;
+}
+
+.foot::after {
+  right: 0;
+  border-radius: 99px 0 0 99px;
+}
+
+.foot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0.875rem 1.125rem 1.125rem;
+  border-top: 2px dashed #c9c0a6;
+  transform: translateZ(8px);
+}
+
+.cell {
+  min-width: 0;
+}
+
+.cell[data-wide] {
+  grid-column: 1 / -1;
+}
+
+.value {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fill {
+  display: inline-block;
+  max-width: 100%;
+  animation: write 0.35s ease-out backwards;
+}
+
+@keyframes write {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+}
+
+/* the way back: a second pass behind the first, its upper edge can be read */
+.second {
+  position: absolute;
+  inset: -2.125rem 0.875rem auto;
+  display: flex;
+  height: 7rem;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.875rem;
+  border-radius: 1rem 1rem 0 0;
+  background: linear-gradient(to bottom, #fbf2d8, #e9dcb4);
+  box-shadow: 0 10px 24px -8px rgb(4 35 28 / 45%);
+  color: #04231c;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translate3d(0, 2.25rem, -16px);
+  transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.25s ease;
+}
+
+.second[data-on] {
+  opacity: 1;
+  transform: translate3d(0, 0, -16px);
+}
+
+.second .icon {
+  margin-top: 0.0625rem;
+}
+
+.way {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.way bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  flex: none;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+/* light that slides over the card when it turns */
+.light {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+  background: linear-gradient(105deg, rgb(255 255 255 / 0%) 30%, rgb(255 255 255 / 20%) 47%, rgb(255 255 255 / 0%) 62%) no-repeat;
+  background-position: calc(50% + var(--ry, 0) * 90%) 0;
+  background-size: 220% 100%;
+  pointer-events: none;
+  transform: translateZ(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .letter,
+  .fill,
+  .arc[data-on] .drawn,
+  .arc[data-on] .end,
+  .arc[data-on] .fly {
+    animation: none;
+  }
+
+  .second {
+    transition: none;
+  }
+}
