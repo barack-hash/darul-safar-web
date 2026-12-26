@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HomePage from '@/components/home/HomePage';
+import OfficeJsonLd from '@/components/seo/OfficeJsonLd';
 
 export const metadata: Metadata = {
   title: 'Darul Safar | Premium Travel & Pilgrimage for Ethiopian Travelers',
@@ -29,5 +30,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <HomePage />;
+  return (
+    <>
+      <OfficeJsonLd />
+      <HomePage />
+    </>
+  );
 }
