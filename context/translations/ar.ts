@@ -97,7 +97,7 @@ const ar: Translations = {
       backEarly: 'لا يمكن أن تعود قبل أن تذهب.',
       people: 'اكتب رقمًا من 1 إلى 99.',
     },
-    pass: { title: 'رحلتك', example: 'مثال، وليس تذكرة', city: 'المدينة', date: 'اليوم' },
+    pass: { title: 'رحلتك', example: 'مثال، وليس تذكرة', city: 'المدينة', date: 'التاريخ' },
     next: {
       title: 'ماذا يحدث بعد ذلك',
       send: { title: 'اضغط إرسال في واتساب', text: 'رحلتك مكتوبة في الرسالة.' },
