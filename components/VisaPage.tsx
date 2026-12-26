@@ -69,6 +69,7 @@ export default function VisaPage() {
         </div>
 
         <div id="visa-inquiry" data-request-form className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
+          <h2 className="sr-only">{text.send}</h2>
           <VisaForm papers={PAPERS.filter(([name]) => needed(name)).length} draft={draft} change={change} clear={clear} sending={sending} />
         </div>
 

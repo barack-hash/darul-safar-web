@@ -96,7 +96,7 @@ export default function Crossing({ labels, className = '', children }: CrossingP
     <section ref={hero} className={`on-dark ${css.hero} ${className}`}>
       <div ref={stage} className={css.stage}>
         <div className={css.frame}>
-          <picture>
+          <picture data-moves>
             <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/crossing-wide.avif" />
             <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/crossing-wide.webp" />
             <source type="image/avif" srcSet="/scene/crossing-tall.avif" />

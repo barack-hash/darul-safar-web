@@ -39,7 +39,7 @@ export function LanguagePicker({ light }: { light: boolean }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`${SHELL_TEXTS[lang].language}: ${LANG_NAMES.find(([code]) => code === lang)?.[1]}`}
-        className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] font-semibold transition-colors ${light ? 'hover:bg-white/15' : 'hover:bg-sunk'}`}
+        className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] max-[359px]:px-1.5 font-semibold transition-colors ${light ? 'hover:bg-white/15' : 'hover:bg-sunk'}`}
       >
         <Globe className="h-5 w-5 shrink-0" aria-hidden />
         <span>{short}</span>
