@@ -1,0 +1,330 @@
+/* A small book in space, made with CSS only. The spine is in the middle of the box: closed, the cover lies on the page; open, it lies beside it. */
+.scene {
+  --side: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: 0.75rem 1rem;
+  perspective: 62rem;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* books of right-to-left languages open the other way */
+:global([dir="rtl"]) .scene {
+  --side: -1;
+}
+
+.sway,
+.book,
+.cover {
+  transform-style: preserve-3d;
+}
+
+.sway {
+  width: 100%;
+  max-width: 25rem;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: translateY(-2px) rotateY(calc(var(--side) * -1.5deg));
+  }
+
+  to {
+    transform: translateY(3px) rotateY(calc(var(--side) * 2deg));
+  }
+}
+
+.book {
+  position: relative;
+  height: 15.5rem;
+  transform: translateX(calc(var(--side) * -25%)) rotateX(calc(14deg - var(--rx, 0) * 5deg)) rotateY(calc(var(--side) * -13deg + var(--ry, 0) * 11deg)) rotateZ(calc(var(--side) * 2deg));
+  transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.book[data-open] {
+  transform: translateX(0) rotateX(calc(16deg - var(--rx, 0) * 5deg)) rotateY(calc(var(--side) * -3deg + var(--ry, 0) * 9deg)) rotateZ(calc(var(--side) * -0.8deg));
+}
+
+.shadow {
+  position: absolute;
+  inset: 55% 8% 0;
+  border-radius: 50%;
+  background: rgb(4 35 28 / 40%);
+  filter: blur(22px);
+}
+
+.back,
+.page,
+.cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 50%;
+  width: 50%;
+}
+
+/* the back of the book, a little larger than the page */
+.back {
+  border-start-end-radius: 0.875rem;
+  border-end-end-radius: 0.875rem;
+  background: #06382b;
+  box-shadow: calc(var(--side) * 2px) 3px 0 #04231c, 0 20px 34px -14px rgb(4 35 28 / 55%);
+  transform: translateZ(-7px);
+}
+
+.page {
+  inset-block: 0.3125rem;
+  width: calc(50% - 0.375rem);
+  border-start-end-radius: 0.625rem;
+  border-end-end-radius: 0.625rem;
+  background:
+    linear-gradient(calc(var(--side) * 90deg), rgb(4 35 28 / 30%), rgb(4 35 28 / 5%) 9%, rgb(4 35 28 / 0%) 22%),
+    repeating-radial-gradient(circle at 120% 30%, transparent 0 8px, rgb(4 120 87 / 7%) 8px 9px),
+    repeating-radial-gradient(circle at -10% 90%, transparent 0 8px, rgb(212 175 55 / 10%) 8px 9px),
+    #fdfaf0;
+  /* the edges of the other pages */
+  box-shadow: calc(var(--side) * 1px) 1px 0 #e6dfca, calc(var(--side) * 2px) 2px 0 #fdfaf0, calc(var(--side) * 3px) 3px 0 #d8cfb4;
+}
+
+.cover {
+  transform-origin: left center;
+  transform: translateZ(2px);
+  transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+:global([dir="rtl"]) .cover {
+  transform-origin: right center;
+}
+
+.book[data-open] .cover {
+  transform: translateZ(0) rotateY(calc(var(--side) * -172deg));
+}
+
+.front,
+.inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.75rem;
+  backface-visibility: hidden;
+  text-align: center;
+}
+
+.front {
+  border-start-end-radius: 0.875rem;
+  border-end-end-radius: 0.875rem;
+  background:
+    linear-gradient(calc(var(--side) * 90deg), rgb(0 0 0 / 38%), rgb(255 255 255 / 9%) 5%, rgb(0 0 0 / 0%) 11%),
+    linear-gradient(140deg, #0c5a45, #06382b 60%, #04231c);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 30%);
+  color: #f0d98a;
+}
+
+.sign {
+  width: 4.75rem;
+  height: 4.75rem;
+  margin-bottom: 0.875rem;
+  color: #d4af37;
+}
+
+.title {
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.example {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.front .example {
+  color: #fff;
+}
+
+.inside {
+  border-start-start-radius: 0.875rem;
+  border-end-start-radius: 0.875rem;
+  border: 0.3125rem solid #06382b;
+  border-inline-end-width: 0;
+  background: linear-gradient(calc(var(--side) * -90deg), rgb(4 35 28 / 28%), rgb(4 35 28 / 4%) 10%, rgb(4 35 28 / 0%) 24%), #f3ecd6;
+  color: #04231c;
+  transform: rotateY(180deg);
+}
+
+.inside .example {
+  color: #3f4d60;
+}
+
+/* the way in three steps */
+.way {
+  position: relative;
+  display: flex;
+  width: 7rem;
+  justify-content: space-between;
+  margin-top: 1.125rem;
+}
+
+.way::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0.75rem auto;
+  border-top: 2px dashed #a89c74;
+}
+
+.way i {
+  position: relative;
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border: 2px solid #8a7d52;
+  border-radius: 50%;
+  background: #f3ecd6;
+  color: #fff;
+  transition: background 0.3s ease 0.5s, border-color 0.3s ease 0.5s;
+}
+
+.way i[data-done] {
+  border-color: #047857;
+  background: #047857;
+}
+
+/* three places for stamps on the page */
+.stamps {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spot {
+  position: absolute;
+  width: 5.875rem;
+  height: 5.125rem;
+}
+
+.spot:nth-child(1) {
+  top: 0.5rem;
+  inset-inline-start: 0.875rem;
+}
+
+.spot:nth-child(2) {
+  top: 5.125rem;
+  inset-inline-end: 0.375rem;
+}
+
+.spot:nth-child(3) {
+  bottom: 0.375rem;
+  inset-inline-start: 0.875rem;
+}
+
+.stamp {
+  --tilt: -9deg;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 1.5px dashed #a89c74;
+  border-radius: 1rem;
+  color: #566377;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(var(--tilt));
+}
+
+.spot:nth-child(2) .stamp {
+  --tilt: 7deg;
+}
+
+.spot:nth-child(3) .stamp {
+  --tilt: -4deg;
+}
+
+.icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.word {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* a finished step: ink on paper */
+.spot[data-done] .stamp {
+  border: 2.5px solid currentcolor;
+  box-shadow: inset 0 0 0 2px #fdfaf0, inset 0 0 0 3px currentcolor;
+  color: #065f46;
+  font-weight: 700;
+  animation: press 0.5s 0.15s cubic-bezier(0.5, 0, 0.8, 0.5) backwards;
+}
+
+.spot:nth-child(1)[data-done] .stamp {
+  border-radius: 50% / 46%;
+}
+
+.spot:nth-child(1)[data-done] .word {
+  max-width: 5.125rem;
+}
+
+.spot:nth-child(2)[data-done] .stamp {
+  border-radius: 0.5rem;
+  color: #7a5408;
+}
+
+.spot:nth-child(3)[data-done] .stamp {
+  border-radius: 1.75rem 0.5rem;
+  color: #0b4f6c;
+}
+
+/* long words in Afaan Oromo */
+:global([lang="om"]) .title {
+  font-size: 0.9375rem;
+}
+
+/* the first stamp waits until the book is open */
+.spot:nth-child(1)[data-done] .stamp {
+  animation-delay: 0.8s;
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--tilt) + 14deg)) scale(2.1);
+  }
+
+  70% {
+    opacity: 1;
+    transform: rotate(var(--tilt)) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .spot[data-done] .stamp {
+    animation: none;
+  }
+
+  .book,
+  .cover,
+  .way i {
+    transition: none;
+  }
+}
