@@ -1,0 +1,141 @@
+/* One line through every stop. --mark is the size of the round icons. */
+.route {
+  --mark: 4rem;
+  position: relative;
+  display: grid;
+}
+
+.down {
+  --mark: 3rem;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) 1fr;
+  gap: 1.25rem;
+  padding-bottom: 2.25rem;
+}
+
+.stop:last-child {
+  padding-bottom: 0;
+}
+
+.mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border: 2px solid var(--color-green);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-green);
+}
+
+.stop:last-child .mark {
+  background: var(--color-green);
+  color: #fff;
+}
+
+.words {
+  min-width: 0;
+  padding-top: 0.375rem;
+}
+
+/* The part of the line between this stop and the next */
+.stop:not(:last-child)::before,
+.stop:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--mark) 0;
+  inset-inline-start: calc(var(--mark) / 2 - 1.5px);
+  width: 3px;
+  background: radial-gradient(circle, var(--color-line-strong) 1.5px, transparent 1.6px) center top / 3px 12px repeat-y;
+}
+
+.stop:not(:last-child)::after {
+  background: var(--color-green);
+  transform-origin: top;
+}
+
+@media (min-width: 1024px) {
+  .across {
+    grid-template-columns: repeat(var(--stops), 1fr);
+  }
+
+  .across .stop {
+    display: block;
+    padding: 0;
+  }
+
+  .across .words {
+    padding: 1.25rem 2.25rem 0 0;
+  }
+
+  [dir='rtl'] .across .words {
+    padding: 1.25rem 0 0 2.25rem;
+  }
+
+  .across .stop:not(:last-child)::before,
+  .across .stop:not(:last-child)::after {
+    inset-block: calc(var(--mark) / 2 - 1.5px) auto;
+    inset-inline: var(--mark) 0;
+    width: auto;
+    height: 3px;
+    background: radial-gradient(circle, var(--color-line-strong) 1.5px, transparent 1.6px) left center / 12px 3px repeat-x;
+  }
+
+  .across .stop:not(:last-child)::after {
+    background: var(--color-green);
+    transform-origin: left;
+  }
+
+  [dir='rtl'] .across .stop:not(:last-child)::after {
+    transform-origin: right;
+  }
+}
+
+/* Drawn by scrolling, without any script. Browsers that cannot do it show the full line. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .route {
+      view-timeline: --route block;
+    }
+
+    .stop:not(:last-child)::after {
+      animation: draw-down linear both;
+      animation-timeline: view();
+      animation-range: entry 90% cover 50%;
+    }
+
+    @media (min-width: 1024px) {
+      .across .stop:not(:last-child)::after {
+        animation-name: draw-across;
+        animation-timeline: --route;
+        animation-range: cover calc(18% + var(--i, 0) * 9%) cover calc(27% + var(--i, 0) * 9%);
+      }
+
+      .stop:nth-child(2) {
+        --i: 1;
+      }
+
+      .stop:nth-child(3) {
+        --i: 2;
+      }
+    }
+  }
+}
+
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes draw-across {
+  from {
+    transform: scaleX(0);
+  }
+}

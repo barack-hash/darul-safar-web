@@ -1,8 +1,27 @@
+import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { isBookNowService, isValidPhone, MAX_NAME_LENGTH, SERVICE_NAMES_FOR_STAFF } from '@/lib/booking';
+import en from '@/context/translations/en';
+import {
+  flightLine,
+  flightProblems,
+  isBookNowService,
+  isValidPhone,
+  isVisa,
+  MAX_NAME_LENGTH,
+  SERVICE_NAMES_FOR_STAFF,
+  visaLine,
+  type BookNowService,
+  type FlightDetails,
+  type VisaDetails
+} from '@/lib/booking';
+import { addDays } from '@/lib/days';
+import { isVisaPlace } from '@/lib/places';
 
-// Passes a Book Now request on to the staff portal, next to the WhatsApp message.
+// Passes a request (Book Now, Air tickets, Visas) on to the staff portal, next to the WhatsApp message.
 // The shared secret is only read here, on the server. Never log a name or phone number.
+//
+// Answers: 201 = saved in the portal. 200 = nothing was saved (a robot). Anything else = not saved.
+// The page says "We received your request" only after 201.
 
 const PORTAL_URL = process.env.LEAD_INGRESS_URL || 'https://dar-al-safar.eiqora.com/api/leads/receive';
 const PORTAL_TIMEOUT_MS = 8000;
@@ -29,10 +48,63 @@ function isRateLimited(ip: string): boolean {
   return entry.count > MAX_REQUESTS_PER_WINDOW;
 }
 
+// The same request again within a few minutes is not saved twice. Kept in memory as a fingerprint, never as a name or number.
+const SAME_REQUEST_MS = 5 * 60_000;
+const recent = new Map<string, { until: number; saved: Promise<boolean> }>();
+
+function fingerprint(name: string, phone: string, line: string): string {
+  return createHash('sha256').update([name.toLowerCase(), phone.replace(/\D/g, ''), line].join('\n')).digest('base64');
+}
+
+function alreadySent(key: string): Promise<boolean> | undefined {
+  const now = Date.now();
+  for (const [old, value] of recent) {
+    if (value.until < now) recent.delete(old);
+  }
+  return recent.get(key)?.saved;
+}
+
 const reply = (ok: boolean, status: number) =>
   NextResponse.json({ ok }, { status, headers: { 'Cache-Control': 'no-store' } });
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The short line for staff, or null when a detail is wrong. Built here, so a visitor cannot write into it freely. */
+function staffLine(service: BookNowService, body: Record<string, unknown>): string | null {
+  if (service === 'Flight' && body.flight !== undefined) {
+    if (!isObject(body.flight)) return null;
+    // Visitors west of Greenwich can still be in "yesterday".
+    const yesterday = addDays(new Date().toISOString().slice(0, 10), -1);
+    if (flightProblems(body.flight, yesterday).length) return null;
+    return flightLine(body.flight as FlightDetails);
+  }
+  if (service === 'Visa' && body.visa !== undefined) {
+    if (!isObject(body.visa) || !isVisa(body.visa)) return null;
+    const visa = body.visa as VisaDetails;
+    return visaLine(visa, isVisaPlace(visa.place) ? en.visaPlaces[visa.place] : '');
+  }
+  return SERVICE_NAMES_FOR_STAFF[service];
+}
+
+async function saveInPortal(secret: string, request: { name: string; phone: string; service: string }): Promise<boolean> {
+  try {
+    const response = await fetch(PORTAL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-lead-ingress-secret': secret },
+      body: JSON.stringify(request),
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(PORTAL_TIMEOUT_MS)
+    });
+    if (!response.ok) console.error(`[book] the portal answered ${response.status}`);
+    return response.ok;
+  } catch (error) {
+    console.error(`[book] the portal could not be reached: ${error instanceof Error ? error.name : 'unknown'}`);
+    return false;
+  }
+}
 
 export async function POST(request: NextRequest) {
   // Only our own pages may send requests. Browsers always add this header to a POST.
@@ -46,8 +118,8 @@ export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return reply(false, 400);
-    body = parsed as Record<string, unknown>;
+    if (!isObject(parsed)) return reply(false, 400);
+    body = parsed;
   } catch {
     return reply(false, 400);
   }
@@ -60,6 +132,13 @@ export async function POST(request: NextRequest) {
   if (!name || name.length > MAX_NAME_LENGTH || !isValidPhone(phone) || !isBookNowService(body.service)) {
     return reply(false, 400);
   }
+  const service = staffLine(body.service, body);
+  if (!service) return reply(false, 400);
+
+  // A double tap, or the same form sent again: wait for the first one and give its answer.
+  const key = fingerprint(name, phone, service);
+  const before = alreadySent(key);
+  if (before) return (await before) ? reply(true, 201) : reply(false, 502);
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (isRateLimited(ip)) return reply(false, 429);
@@ -70,22 +149,10 @@ export async function POST(request: NextRequest) {
     return reply(false, 503);
   }
 
-  try {
-    const response = await fetch(PORTAL_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-lead-ingress-secret': secret },
-      body: JSON.stringify({ name, phone, service: SERVICE_NAMES_FOR_STAFF[body.service] }),
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(PORTAL_TIMEOUT_MS)
-    });
-    if (!response.ok) {
-      console.error(`[book] the portal answered ${response.status}`);
-      return reply(false, 502);
-    }
-    return reply(true, 201);
-  } catch (error) {
-    console.error(`[book] the portal could not be reached: ${error instanceof Error ? error.name : 'unknown'}`);
-    return reply(false, 502);
-  }
+  const saved = saveInPortal(secret, { name, phone, service });
+  recent.set(key, { until: Date.now() + SAME_REQUEST_MS, saved });
+  if (await saved) return reply(true, 201);
+  // It was not saved, so trying again must be possible.
+  recent.delete(key);
+  return reply(false, 502);
 }
