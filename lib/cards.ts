@@ -34,7 +34,7 @@ export function findCard(name: string): PersonCard | undefined {
   return Object.hasOwn(CARDS, name) ? CARDS[name] : undefined;
 }
 
-const escapeText = (value: string) => value.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+export const escapeText = (value: string) => value.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
 
 /** Contact file (vCard 3.0), which iPhones and Android phones both read. */
 export function toVCard(card: PersonCard, address: string): string {
