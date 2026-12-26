@@ -31,7 +31,12 @@ export const isVisaPlace = (value: string): value is VisaPlace => (VISA_PLACES a
 const OTHER = 'other:';
 const MAX_PLACE = 30;
 export const typedPlace = (name: string) => OTHER + cleanPlace(name);
-export const typedName = (place: string): string | null => (place.startsWith(OTHER) ? cleanPlace(place.slice(OTHER.length)) || null : null);
+/** The typed name, or null when it is not one that typedPlace() makes. The server refuses those. */
+export function typedName(place: string): string | null {
+  if (!place.startsWith(OTHER)) return null;
+  const name = place.slice(OTHER.length);
+  return name && cleanPlace(name) === name ? name : null;
+}
 
 /** Letters only (any alphabet), spaces, dots, dashes and apostrophes: no links, no numbers. */
 export function cleanPlace(name: string): string {
