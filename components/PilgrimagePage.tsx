@@ -1,7 +1,7 @@
 "use client";
 
 import { Phone } from 'lucide-react';
-import { LightCourt } from '@/components/_stand-ins';
+import LightCourt from '@/components/scene/LightCourt';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { telHref, whatsappUrl } from '@/lib/site';

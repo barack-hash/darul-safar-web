@@ -3,7 +3,9 @@
 import { ArrowLeftRight, ArrowRight, ListChecks, MapPin, MapPinCheck, Phone, Plane, PlaneTakeoff } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Crossing, Photo, type PictureName } from '@/components/_stand-ins';
+import Crossing from '@/components/scene/Crossing';
+import type { PictureName } from '@/components/scene/contracts';
+import Photo from '@/components/ui/Photo';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import RouteSteps from '@/components/RouteSteps';
 import { useLanguage } from '@/context/LanguageContext';

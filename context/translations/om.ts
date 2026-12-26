@@ -39,7 +39,7 @@ const om: Translations = {
       confirm: { title: 'Waajjiratti mirkaneessaa', text: 'Paaspoortii keessan qabattanii waajjira keenya Torhailoch dhufuun mirkaneessaa.' },
       travel: { title: 'Imalaa', text: 'Tikeetii fi sanadoota imalaa keessan fudhadhaa; gaaffii yoo qabaattan yeroo kamiyyuu nuuf barreessaa.' },
     },
-    office: { title: 'Waajjira keenya daawwadhaa', map: 'Google Maps irratti bani', drawing: 'Fakkii daandiiwwan naannoo waajjira keenyaa' },
+    office: { title: 'Waajjira keenya daawwadhaa', map: 'Google Maps irratti bani', drawing: 'Fakkii kaartaa mallattoo bakkaa qabu' },
     tools: { title: 'Meeshaalee fayyadan', track: 'Balalii hordofaa', convert: 'Maallaqa jijjiiraa' },
   },
 
@@ -278,7 +278,7 @@ const om: Translations = {
     },
     long: { title: 'Yeroo hammamiif', text: 'Gaaffiin keessan hanga nuti haqnutti sirna keenya keessa tura. Yeroo kamiyyuu akka haqnu nu gaafachuu dandeessu.' },
     remove: { title: 'Akka haqamu akkamitti gaafattu', text: 'WhatsApp irratti nuuf barreessaa ykn bilbilaa. Maqaa fi lakkoofsa bilbilaa fayyadamtan nutti himaa.', message: 'Salaam Darul Safar, maaloo odeeffannoo marsariitii keessan irraa erge naaf haqaa.', button: 'Odeeffannoon koo akka haqamu gaafadhu' },
-    phone: { title: 'Bilbila keessan irra kan turu', text: 'Afaan keessan, tarreen meeshaa keessanii fi karoorri imala keessanii biraawzara keessan keessa tura. Unki hin erginis akkasuma. Nuti hin arginu.' },
+    phone: { title: 'Bilbila keessan irra kan turu', text: 'Afaan keessan, tarreen meeshaa keessanii fi karoorri imala keessanii biraawzara keessan keessa tura. Unki hin erginis, fuulli xiqqaan yeroo interneetiin hin jirre mul’atus akkasuma. Nuti hin arginu.' },
     updated: 'Dhumarra kan jijjiirame: Muddee 26, 2026',
   },
 

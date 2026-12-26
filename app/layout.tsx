@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import Providers from './providers';
 import SiteShell from '@/components/layout/SiteShell';
+import { StatusHelpers } from '@/components/status/StatusHelpers';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.darulsafar.com'),
@@ -42,6 +43,7 @@ export default function RootLayout({
       <body>
         <Providers>
           <SiteShell>{children}</SiteShell>
+          <StatusHelpers />
         </Providers>
       </body>
     </html>

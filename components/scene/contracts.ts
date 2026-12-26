@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Names the pages use. Agent 6: these are the pictures to make in lib/pictures.ts. */
+/** The pictures the pages ask for by name; the files behind them are in lib/pictures.ts. */
 export type PictureName = 'ticketing-hero' | 'visas-hero' | 'tools-hero' | 'service-umrah' | 'service-flights' | 'service-visas' | 'office-map';
 
 /**

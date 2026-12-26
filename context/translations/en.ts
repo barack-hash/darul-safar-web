@@ -40,7 +40,7 @@ const en = {
       confirm: { title: 'Confirm at the office', text: 'Visit us in Torhailoch with your passport to confirm your booking.' },
       travel: { title: 'Travel', text: 'Receive your ticket and travel documents, and message us any time you have a question.' },
     },
-    office: { title: 'Visit our office', map: 'Open in Google Maps', drawing: 'Drawing of the streets around our office' },
+    office: { title: 'Visit our office', map: 'Open in Google Maps', drawing: 'Drawing of a map with a pin' },
     tools: { title: 'Useful tools', track: 'Track a flight', convert: 'Convert currency' },
   },
 
@@ -281,7 +281,7 @@ const en = {
     },
     long: { title: 'How long', text: 'Your request stays in our staff system until we delete it. You can ask us to delete it at any time.' },
     remove: { title: 'How to ask us to delete it', text: 'Write to us on WhatsApp or call us. Tell us the name and phone number you used.', message: 'Salam Darul Safar, please delete the details I sent from your website.', button: 'Ask us to delete my details' },
-    phone: { title: 'What stays on your own phone', text: 'Your language, your packing list and your travel plans stay in your browser. So does a form you have not sent yet. We do not see them.' },
+    phone: { title: 'What stays on your own phone', text: 'Your language, your packing list and your travel plans stay in your browser. So does a form you have not sent yet, and a small page that is shown when there is no internet. We do not see them.' },
     updated: 'Last changed: 26 December 2026',
   },
 

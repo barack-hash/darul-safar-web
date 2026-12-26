@@ -8,7 +8,7 @@ import ClockTool from '@/app/tools/_parts/ClockTool';
 import FlightTool from '@/app/tools/_parts/FlightTool';
 import MoneyTool from '@/app/tools/_parts/MoneyTool';
 import TripTool from '@/app/tools/_parts/TripTool';
-import { PageHero } from '@/components/_stand-ins';
+import PageHero from '@/components/ui/PageHero';
 import { useLanguage } from '@/context/LanguageContext';
 
 const TOOLS = {

@@ -3,7 +3,9 @@
 import { Search, ThumbsUp } from 'lucide-react';
 import Image from 'next/image';
 import { useMemo } from 'react';
-import { BoardingPass, PageHero, type PassPlace } from '@/components/_stand-ins';
+import BoardingPass from '@/components/scene/BoardingPass';
+import type { PassPlace } from '@/components/scene/contracts';
+import PageHero from '@/components/ui/PageHero';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { isAirport, typedName } from '@/lib/places';
@@ -86,7 +88,7 @@ export default function TicketingPage() {
             <li key={airline.name}>
               <a href={airline.url} target="_blank" rel="noopener noreferrer" aria-label={airline.name} className="flex h-20 items-center justify-center rounded-2xl border border-line px-6 transition-colors hover:border-green lg:h-24">
                 <span className="relative block h-9 w-full lg:h-11">
-                  <Image src={airline.logo} alt="" fill className="object-contain" sizes="(max-width: 640px) 40vw, 200px" />
+                  <Image src={airline.logo} alt="" fill className="object-contain" sizes="(max-width: 640px) 120px, 160px" />
                 </span>
               </a>
             </li>

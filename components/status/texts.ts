@@ -81,10 +81,3 @@ export const OFFLINE_TEXTS: Record<Lang, { call: string; whatsapp: string; noNet
     pack: 'أثناء الانتظار: ماذا تحضر معك للعمرة',
   },
 };
-
-export const FORM_TEXTS: Record<Lang, { title: string; text: string; offline: string }> = {
-  en: { title: 'Your request was not sent.', text: 'Try again, or send it on WhatsApp. What you typed is kept.', offline: 'You are not connected to the internet. Try again when the connection is back. What you typed is kept.' },
-  am: { title: 'ጥያቄዎ አልተላከም።', text: 'እንደገና ይሞክሩ፣ ወይም በዋትስአፕ ይላኩ። የጻፉት ተቀምጧል።', offline: 'ከኢንተርኔት ጋር አልተገናኙም። ግንኙነቱ ሲመለስ እንደገና ይሞክሩ። የጻፉት ተቀምጧል።' },
-  om: { title: 'Gaaffiin keessan hin ergamne.', text: 'Irra deebi’aa yaalaa, yookaan WhatsApp irratti ergaa. Wanti barreessitan olkaa’ameera.', offline: 'Interneetii wajjin wal hin qunnamne. Yeroo interneetiin deebi’u irra deebi’aa yaalaa. Wanti barreessitan olkaa’ameera.' },
-  ar: { title: 'لم يُرسل طلبك.', text: 'حاول مرة أخرى، أو أرسله على واتساب. ما كتبته محفوظ.', offline: 'أنت غير متصل بالإنترنت. حاول مرة أخرى عندما يعود الاتصال. ما كتبته محفوظ.' },
-};

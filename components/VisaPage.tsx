@@ -1,7 +1,8 @@
 "use client";
 
 import { BookUser, Camera, Check, FileText, Files, Landmark, MapPinned, MessagesSquare, Signpost, type LucideIcon } from 'lucide-react';
-import { PageHero, Passport } from '@/components/_stand-ins';
+import Passport from '@/components/scene/Passport';
+import PageHero from '@/components/ui/PageHero';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
