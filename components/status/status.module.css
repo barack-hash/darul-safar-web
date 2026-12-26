@@ -29,39 +29,61 @@
   margin-top: 1.5rem;
 }
 
-/* Loading. Nothing is seen for the first half second, so a page that is nearly ready does not flash. */
+/* "One moment": a small plane crosses while the next page is on its way. After 7 seconds the phone number comes too. */
 .wait {
-  animation: show 0.3s 0.5s both;
+  animation: show 0.25s both;
+}
+
+.sky {
+  display: block;
+  width: 9rem;
+  margin: 0 auto;
+  overflow: hidden;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 1px, transparent 1.6px) 0 50% / 9px 4px repeat-x;
+}
+
+.sky svg {
+  display: block;
+  animation: cross 1.9s ease-in-out infinite;
+}
+
+:global([dir='rtl']) .sky {
+  transform: scaleX(-1);
+  direction: ltr;
 }
 
 .slow {
-  animation: show 0.3s 7s both;
-}
-
-.plane {
-  offset-path: path('M4 76 C 70 -12 170 -12 236 76');
-  animation: fly 2.6s 0.5s ease-in-out infinite;
+  display: grid;
+  max-height: 0;
+  overflow: hidden;
+  animation: grow 0.4s 7s forwards;
 }
 
 @keyframes show {
   from {
     opacity: 0;
-    visibility: hidden;
+    transform: translateY(-0.5rem);
   }
 }
 
-@keyframes fly {
+@keyframes cross {
   from {
-    offset-distance: 0%;
+    transform: translateX(-1.5rem);
   }
   to {
-    offset-distance: 100%;
+    transform: translateX(9rem);
+  }
+}
+
+@keyframes grow {
+  to {
+    max-height: 9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plane {
-    offset-distance: 50%;
+  .sky svg {
+    transform: translateX(3.8rem);
     animation: none;
   }
 }

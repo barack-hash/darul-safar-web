@@ -34,14 +34,14 @@ p{margin:.5rem 0 0;color:var(--ink2)}
 #sea:before{content:'';position:absolute;inset:70% 0 0;background:repeating-linear-gradient(rgb(240 217 138/.42) 0 2px,transparent 2px 11px);-webkit-mask-image:radial-gradient(9rem 100% at 50% 0,#000,transparent);mask-image:radial-gradient(9rem 100% at 50% 0,#000,transparent);animation:sway 5s ease-in-out infinite alternate}
 #sea svg.logo{width:min(56vw,15rem);height:auto;margin-bottom:1rem}
 #sea i{position:absolute;width:9rem;height:2.6rem;margin:-1.3rem -4.5rem;border:2px solid #f0d98a;border-radius:50%;animation:ring 2.4s ease-out both;pointer-events:none}
-#tap{position:absolute;bottom:.6rem;border:0;border-radius:99px;min-height:44px;padding:0 1rem;background:rgb(3 17 18/.74);color:#fff;font:600 .95rem/1 inherit;font-family:inherit;cursor:pointer}
+#tap{position:absolute;bottom:.6rem;border:0;border-radius:99px;min-height:44px;padding:0 1rem;background:rgb(3 17 18/.74);color:#fff;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer}
 main{width:100%;max-width:36rem;margin:0 auto;padding:2rem 1.25rem 3rem}
 .row{display:grid;gap:.75rem;margin-top:1.25rem}
-.b{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.7rem 1.4rem;border-radius:26px;border:1.5px solid #c3cad2;background:#fff;color:var(--ink);font:600 1.05rem/1.3 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.b{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.7rem 1.4rem;border-radius:26px;border:1.5px solid #c3cad2;background:#fff;color:var(--ink);font:inherit;font-weight:600;font-size:1.05rem;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
 .b.go{background:var(--g);border-color:var(--g);color:#fff}
 .b svg{width:22px;height:22px;flex:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-#say{min-height:1.6em;font-weight:600;color:#065f46}
+#say{font-weight:600;color:#065f46}#say:empty{margin:0}
 h2{margin:2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line);font-size:1.1rem;line-height:1.5}
 ul{list-style:none;margin:.5rem 0 0;padding:0}
 label{display:flex;align-items:center;gap:.8rem;min-height:48px;cursor:pointer}
@@ -105,8 +105,8 @@ export function offlineHtml(logo: string): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#04231c"><title>${t.offline}</title>
 <style>@font-face{font-family:'DS Head';src:url(/fonts/ds-head-latin.woff2);font-weight:600 700;font-display:optional}@font-face{font-family:'DS Text';src:url(/fonts/ds-text-latin.woff2);font-weight:400 700;font-display:optional}${CSS.replace(/\n/g, '')}</style></head>
 <body><div id="sea">${logo.replace('<svg', '<svg class="logo" role="img" aria-label="Darul Safar"')}<button id="tap" type="button" ${line('tap')}</button></div>
-<main><h1 ${line('offline')}</h1><p ${line('offlineText')}</p><p id="say" role="status"></p>
-<div class="row"><button class="b go" id="again" type="button" ${line('again')}</button><a class="b" href="${telHref}"><span ${line('call')}</span> <bdi dir="ltr">${PHONE_DISPLAY}</bdi></a><a class="b" href="${whatsappUrl('Salam Darul Safar.')}" ${line('whatsapp')}</a></div><p ${line('noNet')}</p>
+<main><h1 ${line('offline')}</h1><p ${line('offlineText')}</p>
+<div class="row"><button class="b go" id="again" type="button" ${line('again')}</button><a class="b" href="${telHref}"><span ${line('call')}</span> <bdi dir="ltr">${PHONE_DISPLAY}</bdi></a><a class="b" href="${whatsappUrl('Salam Darul Safar.')}" ${line('whatsapp')}</a></div><p id="say" role="status"></p><p ${line('noNet')}</p>
 <h2 ${line('pack')}</h2><p id="count"></p><ul>${PACKING.map((one) => `<li><label><input type="checkbox" value="${one}"><span ${line(one)}</span></label></li>`).join('')}</ul></main>
 <script>var W=${js(words)},PACK=${js(PACKING_KEY)};${SCRIPT}</script></body></html>`;
 }
