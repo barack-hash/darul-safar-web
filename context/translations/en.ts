@@ -1,177 +1,306 @@
-import type { Translations } from './types';
+// All words of the website, except the header, menu and footer (components/layout/shell-texts.ts) and the error screens.
+// Drafts: the owner approves all public wording. Short everyday words; no prices, no promises nobody has confirmed.
 
-const en: Translations = {
-  nav: { home: "Home", pilgrimage: "Pilgrimage", ticketing: "Ticketing", visas: "Visas", tools: "Tools", solutions: "Solutions", services: "Services", staffSignIn: "Staff sign in" },
-  hero: { 
-    tag: "Darul Safar Travel & Trading", 
-    headline: "Umrah, flights and visas, from Addis Ababa.", 
-    subtitle: "Darul Safar Travel & Trading provides world-class travel solutions for pilgrimage, global ticketing, and specialized logistics.", 
-    bookUmrah: "Book Umrah", 
-    globalTicketing: "Global Ticketing",
-    cta: "Book Now"
+const en = {
+  nav: { home: 'Home', pilgrimage: 'Umrah', ticketing: 'Air tickets', visas: 'Visas', tools: 'Tools', staffSignIn: 'Staff sign in' },
+  hero: { cta: 'Book Now' },
+  footer: { copyright: '© 2026 Darul Safar Travel & Trading. All rights reserved.' },
+
+  contact: {
+    whatsapp: 'WhatsApp us',
+    call: 'Call us',
+    orCall: 'Or call',
   },
-  footer: {
-    brandDesc: "Connecting horizons and facilitating global trading for the modern Ethiopian traveler.",
-    hq: "Headquarters",
-    location: "Addis Ababa, Ethiopia",
-    quickLinks: "Quick Links",
-    legal: "Legal",
-    terms: "Terms & Conditions",
-    privacy: "Privacy Policy",
-    stayConnected: "Stay Connected",
-    newsletterDesc: "Join our newsletter for the latest travel updates and trading tools.",
-    emailPlaceholder: "Email Address",
-    copyright: "© 2026 Darul Safar Travel & Trading. All rights reserved."
+
+  /** First line of the WhatsApp message, in the visitor's language, so staff know which language to answer in. */
+  say: {
+    hello: 'Salam Darul Safar, I would like to ask about your services.',
+    book: 'Salam Darul Safar, I would like to make a booking.',
+    flight: 'Salam Darul Safar, please send me a price for this flight.',
+    visa: 'Salam Darul Safar, please help me with a visa.',
+    papers: 'Salam Darul Safar, do I need any other papers for this visa?',
+    umrah: 'Salam Darul Safar, I would like to ask about Umrah.',
+    economy: 'Salam Darul Safar, what is included in Economy Umrah?',
+    premium: 'Salam Darul Safar, what is included in Premium Umrah?',
   },
-  services: {
-    pilgrimage: "Religious Pilgrimage",
-    pilgrimageDesc: "Premium Umrah and Ziyarah tours to the holy cities with expert guidance.",
-    ticketing: "Global Air Ticketing",
-    ticketingDesc: "Seamless flight arrangements through our elite airline network. Best rates guaranteed.",
-    visas: "Visa & Document Services",
-    visasDesc: "Expert processing for work, tourist, medical, and education permits globally.",
-    tools: "Specialized Travel",
-    toolsDesc: "Advanced logistics for enterprise-scale travel and bespoke vacation planning."
+
+  home: {
+    title: 'Umrah, flights and visas, from Addis Ababa.',
+    sub: 'Talk to our office in Torhailoch on WhatsApp or by phone.',
+    scene: { fly: 'Fly', again: 'Fly again', skip: 'Skip', look: 'Drag to look around' },
+    needs: 'What do you need?',
+    umrah: { title: 'Umrah', text: 'Visa, flights and hotel arranged together.' },
+    flights: { title: 'Air tickets', text: 'International flights from Addis Ababa.' },
+    visas: { title: 'Visas', text: 'Help with visa applications and documents.' },
+    how: {
+      title: 'How booking works',
+      sub: 'Four simple steps, from your first message to departure.',
+      ask: { title: 'Message or call us', text: 'Tell us where you want to go, when, and how many travelers.' },
+      options: { title: 'Get your options', text: 'We reply with flight, visa and hotel options and the price.' },
+      confirm: { title: 'Confirm at the office', text: 'Visit us in Torhailoch with your passport to confirm your booking.' },
+      travel: { title: 'Travel', text: 'Receive your ticket and travel documents, and message us any time you have a question.' },
+    },
+    office: { title: 'Visit our office', map: 'Open in Google Maps', drawing: 'Drawing of the streets around our office' },
+    tools: { title: 'Useful tools', track: 'Track a flight', convert: 'Convert currency' },
   },
-  homePage: {
-    serviceEyebrow: "Travel services",
-    serviceStatement: "From pilgrimage and visa preparation to global ticketing and travel logistics, Darul Safar helps Ethiopian travelers move with clarity, dignity, and confidence.",
-    valueCards: {
-      guidance: {
-        title: "Premium guidance",
-        desc: "A calmer process for travelers who want clarity before commitment."
+
+  /** Shared by the request forms */
+  form: {
+    name: 'Your name',
+    phone: 'Phone number',
+    saves: 'We save your name, phone number and what you ask for, so that we can answer you.',
+    savesMore: 'How we use your details',
+    nameMissing: 'Write your name.',
+    phoneWrong: 'Check the phone number. It needs at least 8 digits.',
+    search: 'Search a name or code',
+    quick: 'Quick choice',
+    all: 'All',
+    close: 'Close',
+    noMatch: 'This name is not in our list. You can still use it.',
+    use: 'Use “{name}”',
+  },
+
+  /** After the button is pressed */
+  sent: {
+    opening: { title: 'WhatsApp is opening', text: 'Press send there. We are saving your request too.' },
+    saved: { title: 'We received your request', text: 'Our team will reply to you. Press send in WhatsApp too, so you can talk to us there.' },
+    failed: { title: 'Press send in WhatsApp so we get your request', text: 'It could not be saved here. If WhatsApp does not open, call us.' },
+    open: 'Open WhatsApp',
+    again: 'Try to save again',
+    change: 'Change my request',
+    another: 'Send another request',
+  },
+
+  flights: {
+    title: 'Where do you want to fly?',
+    sub: 'Tell us your trip. We send you the price on WhatsApp.',
+    form: 'Your trip',
+    from: 'From',
+    to: 'To',
+    choose: 'Choose a city',
+    fromTitle: 'Where do you start?',
+    toTitle: 'Where do you want to go?',
+    swap: 'Swap the two cities',
+    return: 'Return',
+    oneWay: 'One way',
+    leave: 'Leaving',
+    back: 'Coming back',
+    people: 'Travelers',
+    fewer: 'One less',
+    more: 'One more',
+    you: 'How do we reach you?',
+    send: 'Ask for a price',
+    errors: {
+      from: 'Choose the city you start from.',
+      to: 'Choose where you want to go.',
+      same: 'You start and arrive in the same city. Change one.',
+      depart: 'Choose the day you leave.',
+      departPast: 'This day has passed. Choose another day.',
+      back: 'Choose the day you come back.',
+      backEarly: 'You cannot come back before you leave.',
+      people: 'Write a number from 1 to 99.',
+    },
+    pass: { title: 'Your trip', example: 'Example, not a ticket', city: 'City', date: 'Day' },
+    next: {
+      title: 'What happens next',
+      send: { title: 'Press send in WhatsApp', text: 'Your trip is already written in the message.' },
+      look: { title: 'We look for flights', text: 'We check the airlines for your days.' },
+      choose: { title: 'You choose', text: 'We send you the flights we found and the price. You decide.' },
+    },
+    airlines: 'Airlines we book',
+    ask: { title: 'Would you rather talk?', text: 'Tell us the city, the day and how many people. We help you compare.' },
+  },
+
+  visas: {
+    title: 'We help you prepare your visa papers.',
+    sub: 'Choose a country and see which papers you need.',
+    step: 'Step {n} of 3',
+    where: 'Where are you going?',
+    otherCountry: 'Another country',
+    what: 'What kind of visa?',
+    when: 'When do you travel?',
+    reach: 'How do we reach you?',
+    change: 'Change',
+    types: { Umrah: 'Umrah', Work: 'Work', Medical: 'Medical', Education: 'Study', Tourist: 'Tourist' },
+    times: { '30-days': 'In the next 30 days', '3-months': 'Within 3 months', later: 'Later or next year' },
+    send: 'Ask for visa help',
+    decides: 'The embassy or consulate decides who gets a visa, not Darul Safar.',
+    passport: { title: 'Your visa steps', example: 'Example, not a real passport', where: 'Country', what: 'Visa', reach: 'Ready' },
+    papers: {
+      title: 'Papers you need',
+      general: 'Papers for most visas',
+      hint: 'Tick what you already have.',
+      changes: 'Rules can change. Ask us before you apply.',
+      ask: 'Ask about this list',
+      passport: 'Passport',
+      photos: 'Photos',
+      money: 'Proof of money',
+      other: 'Other papers',
+      passportText: 'Valid for at least 6 more months.',
+      sets: {
+        saudiUmrah: { photos: '2 new photos with a white background.', money: 'Usually not needed for Umrah.', other: 'Vaccination card (meningitis, yellow fever).' },
+        saudiWork: { photos: '2 new photos with a white background.', money: 'Not needed.', other: 'Medical report and work contract.' },
+        dubaiTourist: { photos: '1 passport-size photo.', money: 'Bank statement for the last 3 months.', other: 'Flight plan and hotel booking.' },
+        schengen: { photos: 'Schengen size, 35 x 45 mm.', money: 'Bank statement for the last 6 months.', other: 'Travel insurance and travel plan.' },
+        general: { photos: 'New passport-size photos.', money: 'Bank statements for the last 3 to 6 months.', other: 'Flight plan, hotel booking and similar papers.' },
       },
-      coordination: {
-        title: "Global coordination",
-        desc: "Flights, routes, documents, and timing handled with a polished workflow."
-      },
-      pilgrimage: {
-        title: "Pilgrimage care",
-        desc: "Support designed around trust, preparation, and meaningful travel."
-      }
     },
-    cardLabel: "Curated service",
-    cardNote: "Smooth, guided, premium."
+    how: {
+      title: 'From papers to visa, step by step',
+      tell: { title: 'Tell us your trip', text: 'The country, the kind of visa and when you travel.' },
+      collect: { title: 'Collect your papers', text: 'Passport, photos and the other papers on the list.' },
+      check: { title: 'We look at them with you', text: 'Ask us on WhatsApp or bring them to the office.' },
+      next: { title: 'Know your next step', text: 'We tell you clearly what to do next.' },
+    },
+    ask: { title: 'Not sure which visa you need?', text: 'Tell us where you want to go and why. We explain the next step.' },
   },
-  toolsPage: {
-    title: "Live Currency Converter",
-    subtitle: "Real-time exchange rates for the global Ethiopian traveler.",
-    amount: "Amount",
-    from: "From",
-    to: "To",
-    lastUpdated: "Last Updated",
-    commonPairs: "Quick Reference (to ETB)",
-    loading: "Fetching live rates...",
-    error: "Unable to load live rates.",
-    clock: {
-      title: "World Clock",
-      localTime: "Local Time",
-      addisAbaba: "Addis Ababa",
-      riyadh: "Riyadh",
-      dubai: "Dubai"
+
+  umrah: {
+    title: 'Plan your Umrah with us.',
+    sub: 'Visa, flights, hotel and transport, arranged together.',
+    packages: {
+      title: 'Economy or Premium',
+      sub: 'Ask us what is included and what it costs.',
+      economy: 'Economy Umrah',
+      economyText: 'A simple trip that keeps the cost low.',
+      premium: 'Premium Umrah',
+      premiumText: 'A trip with more comfort.',
+      visa: 'Visa',
+      visaText: 'Help with the Umrah visa',
+      flights: 'Flights',
+      flightsText: 'Flights there and back',
+      hotel: 'Hotel',
+      hotelText: 'Hotel options near the Haram',
+      transport: 'Transport',
+      transportEconomy: 'Transport in Saudi Arabia',
+      transportPremium: 'Ask about a private car',
+      extra: 'Also ask',
+      extraEconomy: 'Zamzam water to take home',
+      extraPremium: 'A scholar to guide you',
+      askEconomy: 'Ask about Economy',
+      askPremium: 'Ask about Premium',
+      note: 'Hotels and flights change with the season. Ask us what is included before you book.',
     },
-    planner: {
-      title: "Travel Planner",
-      itinerary: "Itinerary Timeline",
-      addDay: "Add Day",
-      day: "Day",
-      activity: "Activity",
-      location: "Location",
-      budget: "Smart Budget",
-      flights: "Flights",
-      accommodation: "Accommodation",
-      food: "Food",
-      visas: "Visas",
-      totalBudget: "Total Budget",
-      estInEtb: "Est. in ETB",
-      currency: "Currency",
-      clearAll: "Clear All",
-      activityDetails: "Activity Details",
-      locationNotes: "Location Notes"
-    }
+    guide: {
+      title: 'The four steps of Umrah',
+      sub: 'A short guide to read before you travel.',
+      ihram: { title: 'Ihram', text: 'Before you pass the Miqat, you wash, put on the Ihram clothes, make your intention and say the Talbiyah.' },
+      tawaf: { title: 'Tawaf', text: 'You walk around the Kaaba counter-clockwise, together with believers from all over the world.', count: '7 times' },
+      sai: { title: 'Sa’i', text: 'You walk between the hills of Safa and Marwah, and remember the faith and patience of Hajar.', count: '7 times' },
+      halq: { title: 'Halq or Taqsir', text: 'You shave or shorten your hair. With this your Umrah is complete.' },
+    },
+    packing: {
+      title: 'What to pack',
+      sub: 'Tick what is in your bag. The list stays on this phone.',
+      count: '{count} of 8 packed',
+      done: 'Everything is packed',
+      clear: 'Clear the list',
+      worship: 'For Ihram',
+      papers: 'Travel papers',
+      comfort: 'Comfort and health',
+      ihram: 'Ihram clothes (2 sets)',
+      soap: 'Soap and toiletries without perfume',
+      passport: 'Passport (valid for 6 more months)',
+      visa: 'Umrah visa and Nusuk app',
+      vaccine: 'Vaccination certificates',
+      sandals: 'Comfortable walking sandals',
+      mat: 'Light prayer mat',
+      medicine: 'Your own medicine',
+    },
+    ask: { title: 'Ready to plan your Umrah?', text: 'Tell us when you want to go, how many people you are, and Economy or Premium.' },
   },
-  pilgrimagePage: {
-    title: "The Sacred Journey",
-    subtitle: "Embark on a spiritually enriching experience with our meticulously planned Umrah packages.",
-    packagesTitle: "Our Packages",
-    economyUmrah: {
-      title: "Economy Umrah",
-      desc: "A comfortable and affordable journey to the holy cities.",
-      inclusions: ["Visa Processing", "Round-trip Flights", "3-Star Hotel (1km from Haram)", "Ground Transportation", "5L Zamzam Water"]
+
+  tools: {
+    title: 'Useful tools for your trip.',
+    sub: 'Choose one.',
+    choose: 'Choose a tool',
+    clear: 'Clear',
+    sure: 'Clear all? Press again.',
+    kept: 'Saved on this phone only.',
+    money: {
+      short: 'Money',
+      title: 'Convert currency',
+      amount: 'Amount',
+      from: 'From',
+      to: 'To',
+      swap: 'Swap the currencies',
+      updated: 'Updated daily',
+      last: 'Last update: {day}',
+      guide: 'A bank may give a different rate.',
+      common: 'To Ethiopian birr',
+      names: { USD: 'US dollar', ETB: 'Ethiopian birr', SAR: 'Saudi riyal', AED: 'UAE dirham', EUR: 'Euro' },
+      loading: 'Getting the rates…',
+      error: 'The rates did not load.',
+      again: 'Try again',
     },
-    premiumUmrah: {
-      title: "Premium Umrah",
-      desc: "An exceptional, fully-guided Umrah experience with premium amenities.",
-      inclusions: ["Umrah Visa Processing", "Direct Flights", "5-Star Hotel (Facing Haram)", "Private Ground Transportation", "Dedicated Scholar Guidance"]
+    clock: { short: 'Time', title: 'Time in other cities', addis: 'Addis Ababa', riyadh: 'Riyadh', dubai: 'Dubai', same: 'Same time as Addis Ababa', ahead: '{n} hour ahead of Addis Ababa' },
+    trip: { short: 'Trip', title: 'Plan your days', day: 'Day', what: 'What do you do?', where: 'Where?', add: 'Add a day' },
+    budget: { short: 'Budget', title: 'Count the cost', currency: 'Currency', flights: 'Flights', hotel: 'Hotel', food: 'Food', visas: 'Visas', total: 'Total', birr: 'About, in birr' },
+    flight: {
+      short: 'Flight',
+      title: 'Track a flight',
+      sub: 'See departure, arrival, terminal and gate.',
+      number: 'Flight number',
+      search: 'Search',
+      loading: 'Searching…',
+      missing: 'Write the flight number, for example ET 500.',
+      notFound: 'We did not find this flight. Check the number.',
+      tooMany: 'Too many searches. Wait one minute and try again.',
+      problem: 'The flight search does not work right now. Try again later or call us.',
+      terminal: 'Terminal',
+      gate: 'Gate',
+      departs: 'Departs',
+      arrives: 'Arrives',
+      unknown: 'Not known yet',
+      check: 'Times are airport times and can change. Check with the airline before you leave home.',
+      status: { scheduled: 'Planned', active: 'In the air', landed: 'Landed', cancelled: 'Cancelled', delayed: 'Late', diverted: 'Going to another airport', incident: 'Ask the airline' },
     },
-    discussWhatsApp: "Discuss on WhatsApp",
-    heroCtaText: "Guided pilgrimage planning with visa, flight, hotel, and preparation support.",
-    heroServicePill: "Umrah • Ziyarah",
-    packagesEyebrow: "Sacred travel, carefully arranged",
-    progressTitle: "Progress",
-    progressText: "{count} of 8 items packed",
-    finalEyebrow: "Begin with clarity",
-    finalTitle: "Ready to plan your sacred journey?",
-    finalSubtitle:
-      "Share your travel window, group size, and preferred package. Darul Safar will help you understand the next step with calm, clear guidance.",
-    guideTitle: "Pilgrim's Guide",
-    guideSubtitle: "The simplified steps of Umrah.",
-    steps: {
-      ihram: { title: "1. Ihram", desc: "The sacred state of purity and intention. Pilgrims bathe, wear the Ihram garments, and recite the Talbiyah before crossing the Miqat." },
-      tawaf: { title: "2. Tawaf", desc: "Circling the Kaaba seven times counter-clockwise, expressing devotion and unity with believers worldwide." },
-      sai: { title: "3. Sa'i", desc: "Walking seven times between the hills of Safa and Marwah, honoring the faith and perseverance of Hajar." },
-      halq: { title: "4. Halq / Taqsir", desc: "Shaving or trimming the hair, symbolizing humility, spiritual rebirth, and the completion of the Umrah rituals." }
-    }
   },
-  // Shared interface text: Book Now form, flight tracker, tools hero.
-  ui: {
-    "concierge": "Darul Safar concierge",
-    "heroBar": "Talk to our office in Torhailoch on WhatsApp or by phone.",
-    "learnMore": "Learn More",
-    "quickAccess": "Quick access",
-    "book": {
-      "title": "Book Now",
-      "intro": "Share your details and we will open WhatsApp with your request ready to send.",
-      "name": "Name",
-      "namePlaceholder": "Enter your full name",
-      "phone": "Phone Number",
-      "phonePlaceholder": "Enter your phone number",
-      "service": "Service",
-      "services": {
-        "Visa": "Visa",
-        "Flight": "Flight ticket",
-        "Pilgrimage": "Umrah"
-      },
-      "send": "Send on WhatsApp",
-      "saved": "We save your name and phone number so that we can answer you.",
-      "orCall": "Or call",
-      "missing": "Please complete your name and phone number.",
-      "invalidPhone": "Please enter a valid phone number.",
-      "success": "Thank you, {name}! WhatsApp has opened with your request. Press send there and our team will reply to you.",
-      "callFallback": "WhatsApp did not open? Call",
-      "close": "Close"
+
+  book: {
+    title: 'Book Now',
+    intro: 'Write your name and number. WhatsApp opens with your message ready to send.',
+    service: 'What do you need?',
+    services: { Visa: 'Visa', Flight: 'Air ticket', Pilgrimage: 'Umrah' },
+    send: 'Send on WhatsApp',
+  },
+
+  privacy: {
+    title: 'Your details and how we use them',
+    intro: 'This page is short on purpose. It says what we save when you use this website.',
+    what: {
+      title: 'What we save',
+      text: 'When you send a form: your name, your phone number and what you ask for, such as the city, the days, the kind of visa and the number of travelers.',
+      never: 'We never ask for passport numbers, documents or bank details on this website.',
     },
-    "flight": {
-      "title": "Live Flight Tracker",
-      "placeholder": "Flight Number (e.g., ET 500)",
-      "search": "Search flight status",
-      "loading": "Loading",
-      "dashboard": "Visual Flight Dashboard",
-      "notFound": "Flight not found or data unavailable.",
-      "tooMany": "Too many searches. Please wait a minute and try again.",
-      "terminal": "Terminal",
-      "gate": "Gate"
+    why: { title: 'Why', text: 'So that we can answer you and help with your trip.' },
+    who: {
+      title: 'Who sees it',
+      text: 'The staff of Darul Safar. Your request is stored in our staff system. The companies that run this website and that system for us store it on our behalf.',
+      whatsapp: 'When you write to us on WhatsApp, WhatsApp also handles your message under its own rules.',
     },
-    "tools": {
-      "pill": "Smart travel tools",
-      "title": "Travel & Trading Tools",
-      "subtitle": "Your digital concierge. Access real-time currency exchange rates, live flight tracking, and smart budget planning designed for the global traveler.",
-      "cta": "Convert currencies, compare city times, plan budgets, and track flights from one calm dashboard.",
-      "tripPlanner": "Trip planner",
-      "noActivity": "No activity planned...",
-      "flightSubtitle": "Real-time departure, arrival, and gate information."
-    }
-  }
+    long: { title: 'How long', text: 'Your request stays in our staff system until we delete it. You can ask us to delete it at any time.' },
+    remove: { title: 'How to ask us to delete it', text: 'Write to us on WhatsApp or call us. Tell us the name and phone number you used.', message: 'Salam Darul Safar, please delete the details I sent from your website.', button: 'Ask us to delete my details' },
+    phone: { title: 'What stays on your own phone', text: 'Your language, your packing list and your travel plans stay in your browser. So does a form you have not sent yet. We do not see them.' },
+    updated: 'Last changed: 26 December 2026',
+  },
+
+  cities: {
+    ADD: 'Addis Ababa', DIR: 'Dire Dawa', IAD: 'Washington Dulles', JFK: 'New York', LAX: 'Los Angeles', ORD: 'Chicago', YYZ: 'Toronto', DXB: 'Dubai', AUH: 'Abu Dhabi',
+    JED: 'Jeddah', RUH: 'Riyadh', MED: 'Medina', MCT: 'Muscat', BAH: 'Bahrain', CAI: 'Cairo', CPT: 'Cape Town', JNB: 'Johannesburg', IST: 'Istanbul', DOH: 'Doha',
+    BOM: 'Mumbai', DEL: 'Delhi', DAC: 'Dhaka', KHI: 'Karachi', LHR: 'London', FRA: 'Frankfurt', CDG: 'Paris', AMS: 'Amsterdam', FCO: 'Rome', MAD: 'Madrid', NBO: 'Nairobi',
+    SIN: 'Singapore', KUL: 'Kuala Lumpur', BKK: 'Bangkok', NRT: 'Tokyo', SYD: 'Sydney',
+  },
+  countries: {
+    ET: 'Ethiopia', US: 'United States', CA: 'Canada', AE: 'United Arab Emirates', SA: 'Saudi Arabia', OM: 'Oman', BH: 'Bahrain', EG: 'Egypt', ZA: 'South Africa', TR: 'Turkey',
+    QA: 'Qatar', IN: 'India', BD: 'Bangladesh', PK: 'Pakistan', GB: 'United Kingdom', DE: 'Germany', FR: 'France', NL: 'Netherlands', IT: 'Italy', ES: 'Spain', KE: 'Kenya',
+    SG: 'Singapore', MY: 'Malaysia', TH: 'Thailand', JP: 'Japan', AU: 'Australia',
+  },
+  visaPlaces: {
+    SA: 'Saudi Arabia', AE: 'Dubai, UAE', TR: 'Turkey', EU: 'Schengen (Europe)', TH: 'Thailand', US: 'United States', GB: 'United Kingdom', CN: 'China', IN: 'India', ZA: 'South Africa',
+    KE: 'Kenya', QA: 'Qatar', CA: 'Canada', AU: 'Australia', JP: 'Japan', KR: 'South Korea', MY: 'Malaysia', SG: 'Singapore', EG: 'Egypt', MA: 'Morocco', BR: 'Brazil', AR: 'Argentina',
+    CH: 'Switzerland', NZ: 'New Zealand',
+  },
 };
 
 export default en;

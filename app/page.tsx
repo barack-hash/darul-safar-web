@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import HomePage from '@/components/home/HomePage';
 
 export const metadata: Metadata = {
-  title: 'Darul Safar | Premium Travel & Pilgrimage for Ethiopian Travelers',
-  description:
-    'Darul Safar helps Ethiopian travelers with premium pilgrimage planning, global ticketing, visa services, and modern travel tools with a refined digital experience.',
+  title: { absolute: 'Darul Safar | Umrah, air tickets and visas from Addis Ababa' },
+  description: 'Umrah, air tickets and visa help from our travel office in Torhailoch, Addis Ababa. Write to us on WhatsApp or call.',
   // Link preview card (WhatsApp, Facebook, X, etc.)
   openGraph: {
     title: 'Darul Safar Travel & Trading',

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import TicketingPage from '@/components/TicketingPage';
 
 export const metadata: Metadata = {
-  title: 'Global Ticketing',
-  description: 'International flight ticketing and logistics through Darul Safar’s airline partner network.'
+  title: 'Air tickets',
+  description: 'International air tickets from Addis Ababa. Tell us your trip and we send you the price on WhatsApp.',
 };
 
 export default function TicketingRoutePage() {
