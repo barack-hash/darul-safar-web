@@ -14,6 +14,8 @@ export default function CrashScreen({ error }: { error: Error & { digest?: strin
 
   useEffect(() => {
     console.error(error);
+    // The page may have been scrolled down, and the words would stand behind the top bar.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     setOffline(!navigator.onLine);
     const back = () => window.location.reload();
     window.addEventListener('online', back);

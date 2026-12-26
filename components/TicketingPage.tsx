@@ -55,7 +55,7 @@ export default function TicketingPage() {
       </PageHero>
 
       {/* The pass lies over the picture and fills in while somebody writes. On a wide screen it stays beside the form. */}
-      <section className="wrap relative z-10 grid gap-6 pb-16 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
+      <section className="wrap relative z-10 grid grid-cols-[minmax(0,1fr)] gap-6 pb-16 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
         <div className="contents lg:order-2 lg:-mt-24 lg:block">
           <div className="lg:sticky lg:top-24">
             {/* It looks like something to fill in, so a press on it goes to the first open question. With the keyboard the form itself comes next. */}

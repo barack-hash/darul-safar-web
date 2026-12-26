@@ -92,7 +92,8 @@
   transition: opacity 0.4s ease;
 }
 
-:global([dir="rtl"]) .tap {
+/* The direction of the button itself: the tap page always runs left to right, also on an Arabic site. */
+.tap:dir(rtl) {
   transform: translateX(50%);
 }
 

@@ -116,7 +116,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <a href="#main" className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
         {SHELL_TEXTS[lang].skip}
       </a>
-      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} quiet={pictureSeen || formSeen} onPress={mainPress} />
+      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
       {menuOpen ? <MobileMenu current={current} onClose={closeMenu} word={mainWord} onPress={pressInMenu} /> : null}
       <main id="main" className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
         {children}

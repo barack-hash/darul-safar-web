@@ -114,7 +114,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
       >
         <span className="block text-[15px] font-medium text-ink-2">{text[which]}</span>
         <span className="flex items-baseline gap-2.5">
-          <span className={`min-w-0 truncate text-lg leading-snug ${city ? 'font-bold' : 'text-muted'}`}>{city ?? text.choose}</span>
+          <span className={`line-clamp-2 min-w-0 text-lg leading-snug [overflow-wrap:anywhere] ${city ? 'font-bold' : 'text-muted'}`}>{city ?? text.choose}</span>
           {isAirport(draft[which]) ? <span className="code text-green-deep">{draft[which]}</span> : null}
         </span>
       </button>
@@ -123,7 +123,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
 
   return (
     <>
-    <form ref={form} onSubmit={submit} noValidate className="grid gap-6">
+    <form ref={form} onSubmit={submit} noValidate className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <div data-question>
         <div className="relative rounded-2xl border-[1.5px] border-field">
           {/* The route: a dot, a dotted line, a ring */}

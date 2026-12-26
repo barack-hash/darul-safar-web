@@ -168,16 +168,16 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
           <ul className="grid grid-cols-2 gap-2.5">
             {QUICK_VISA_PLACES.map((code) => (
               <li key={code}>
-                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-2 px-2.5 py-2 text-[15px] min-[380px]:text-base sm:gap-3 sm:px-3`}>
+                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-1.5 px-2 py-2 text-[15px] min-[380px]:gap-2 min-[380px]:px-2.5 min-[380px]:text-base sm:gap-3 sm:px-3`}>
                   <span aria-hidden className="code grid h-9 w-9 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-[13px] text-green sm:h-11 sm:w-11 sm:text-[15px]">
                     {code}
                   </span>
-                  <span className="min-w-0">{t.visaPlaces[code]}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{t.visaPlaces[code]}</span>
                 </button>
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-2 px-2.5 py-2 text-[15px] min-[380px]:text-base sm:gap-3 sm:px-3`}>
+              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-1.5 px-2 py-2 text-[15px] min-[380px]:gap-2 min-[380px]:px-2.5 min-[380px]:text-base sm:gap-3 sm:px-3`}>
                 <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green sm:h-11 sm:w-11">
                   <Search className="h-5 w-5" />
                 </span>

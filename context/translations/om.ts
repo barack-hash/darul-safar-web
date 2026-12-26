@@ -298,7 +298,7 @@ const om: Translations = {
     SG: 'Singaapoor', MY: 'Maaleezhiyaa', TH: 'Taayilaand', JP: 'Jaappaan', AU: 'Awustiraaliyaa',
   },
   visaPlaces: {
-    SA: 'Sa’udii Arabiyaa', AE: 'Dubaay, UAE', TR: 'Tarkii', EU: 'Schengen (Awurooppaa)', TH: 'Taayilaand', US: 'Ameerikaa', GB: 'Ingilizii', CN: 'Chaayinaa', IN: 'Hindii', ZA: 'Afrikaa Kibbaa',
+    SA: 'Sa’udii Arabiyaa', AE: 'Dubaay, UAE', TR: 'Tarkii', EU: 'Awurooppaa (Schengen)', TH: 'Taayilaand', US: 'Ameerikaa', GB: 'Ingilizii', CN: 'Chaayinaa', IN: 'Hindii', ZA: 'Afrikaa Kibbaa',
     KE: 'Keeniyaa', QA: 'Qaataar', CA: 'Kaanaadaa', AU: 'Awustiraaliyaa', JP: 'Jaappaan', KR: 'Kooriyaa Kibbaa', MY: 'Maaleezhiyaa', SG: 'Singaapoor', EG: 'Gibxii', MA: 'Morookoo', BR: 'Biraazil', AR: 'Arjentiinaa',
     CH: 'Siwiizerlaand', NZ: 'Niiwuzilaand',
   },

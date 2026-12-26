@@ -97,7 +97,7 @@ export default function HomePage() {
       {/* The office: a drawn map, with the address and the way there on it */}
       <section className="border-t border-line lg:relative">
         <div className="relative">
-          <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[30rem]" />
+          <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[37rem]" />
           <p className="absolute end-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[13px] text-ink-2 lg:bottom-4 lg:end-6 lg:top-auto">{text.office.scale}</p>
         </div>
         <div className="wrap lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center">
