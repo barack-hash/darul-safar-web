@@ -126,6 +126,7 @@ const ar: Translations = {
     papers: {
       title: 'الأوراق المطلوبة',
       general: 'أوراق معظم التأشيرات',
+      count: { one: '{country}: ورقة واحدة', two: '{country}: ورقتان', few: '{country}: {n} أوراق', many: '{country}: {n} ورقة' },
       hint: 'ضع علامة على ما لديك.',
       changes: 'قد تتغير القواعد. اسألنا قبل أن تقدّم الطلب.',
       ask: 'اسأل عن هذه القائمة',

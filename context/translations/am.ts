@@ -126,6 +126,7 @@ const am: Translations = {
     papers: {
       title: 'የሚያስፈልጉ ሰነዶች',
       general: 'ለብዙ ቪዛዎች የሚያስፈልጉ ሰነዶች',
+      count: { one: 'ለ{country} {n} ሰነድ', two: 'ለ{country} {n} ሰነዶች', few: 'ለ{country} {n} ሰነዶች', many: 'ለ{country} {n} ሰነዶች' },
       hint: 'ያለዎትን ምልክት ያድርጉ።',
       changes: 'ደንቦች ሊቀየሩ ይችላሉ። ከማመልከትዎ በፊት ይጠይቁን።',
       ask: 'ስለዚህ ዝርዝር ይጠይቁ',

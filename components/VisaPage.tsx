@@ -1,13 +1,13 @@
 "use client";
 
-import { BookUser, Camera, Check, FileText, Files, Landmark, MapPinned, MessagesSquare, Signpost, type LucideIcon } from 'lucide-react';
+import { BookUser, Camera, Check, FileText, Files, Landmark, MapPinned, Minus, MessagesSquare, Signpost, type LucideIcon } from 'lucide-react';
 import Passport from '@/components/scene/Passport';
 import PageHero from '@/components/ui/PageHero';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
 import { isVisaPlace, typedName } from '@/lib/places';
-import { whatsappUrl } from '@/lib/site';
+import { requestAsk, whatsappUrl } from '@/lib/site';
 import { useDraft, useSending } from './forms/requests';
 import VisaForm, { EMPTY_VISA, visaPlaceForStaff, visaStage, type VisaDraft } from './forms/VisaForm';
 import RouteSteps from './RouteSteps';
@@ -23,6 +23,9 @@ function papersFor({ place, type }: Pick<VisaDraft, 'place' | 'type'>): SetName 
   if (place === 'EU') return 'schengen';
   return 'general';
 }
+
+/** Papers that this visa does not ask for. They stay in the list, with a line instead of a box, and are not counted. */
+const NOT_NEEDED: Partial<Record<SetName, string[]>> = { saudiUmrah: ['money'], saudiWork: ['money'] };
 
 const PAPERS: [name: 'passport' | 'photos' | 'money' | 'other', icon: LucideIcon][] = [
   ['passport', BookUser],
@@ -41,31 +44,33 @@ export default function VisaPage() {
 
   const setName = papersFor(draft);
   const exact = setName !== 'general';
+  const needed = (name: string) => !NOT_NEEDED[setName]?.includes(name);
   const words = (all: typeof en.visas, name: (typeof PAPERS)[number][0]) => (name === 'passport' ? all.papers.passportText : all.papers.sets[setName][name]);
 
   const question = [
     t.say.papers,
     draft.place ? `Country: ${visaPlaceForStaff(draft.place)}` : '',
     draft.type ? `Visa: ${draft.type}` : '',
-    ...PAPERS.map(([name]) => `${draft.have.includes(name) ? '✓' : '-'} ${en.visas.papers[name]}: ${words(en.visas, name)}`),
+    ...PAPERS.map(([name]) => `${needed(name) && draft.have.includes(name) ? '✓' : '-'} ${en.visas.papers[name]}: ${words(en.visas, name)}`),
   ]
     .filter(Boolean)
     .join('\n');
 
   return (
     <>
-      <PageHero picture="visas-hero" alt="" title={text.title} subtitle={text.sub} className="pb-36 lg:pb-28">
+      <PageHero picture="visas-hero" alt="" title={text.title} subtitle={text.sub} low className="pb-28 md:pb-36 lg:pb-28">
         <></>
       </PageHero>
 
-      <section className="wrap relative z-10 grid gap-8 pb-14 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
+      <section className="wrap relative z-10 grid gap-5 pb-14 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
         <div className="contents lg:order-2 lg:-mt-24 lg:block">
-          <div className="-mt-32 lg:mt-0">
+          {/* A press on the passport goes to the first open question. With the keyboard the form itself comes next. */}
+          <div onClick={requestAsk} className="-mt-28 cursor-pointer md:-mt-32 lg:mt-0">
             <Passport stage={stage} country={country ?? null} kind={draft.type && text.types[draft.type]} sent={sending.state === 'saved'} labels={text.passport} />
           </div>
 
-          <div id="visa-papers" className="order-2 scroll-mt-24 border-t border-line pt-10 lg:mt-10 lg:border-0 lg:px-1 lg:pt-0">
-            <h2 className="h-section">{text.papers.title}</h2>
+          <div id="visa-papers" className="order-2 border-t border-line pt-8 lg:mt-10 lg:border-0 lg:px-1 lg:pt-0">
+            <h2 id="visa-papers-title" tabIndex={-1} className="h-section outline-none">{text.papers.title}</h2>
             <p aria-live="polite" className="mt-1.5 font-semibold text-green-deep">
               {exact && country ? [country, draft.type && text.types[draft.type]].filter(Boolean).join(' · ') : text.papers.general}
             </p>
@@ -73,6 +78,24 @@ export default function VisaPage() {
             <ul className="mt-4">
               {PAPERS.map(([name, Icon]) => {
                 const have = draft.have.includes(name);
+                const about = (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{text.papers[name]}</span>
+                      <span className="block text-ink-2">{words(text, name)}</span>
+                    </span>
+                    <Icon className={`mt-0.5 h-6 w-6 shrink-0 ${needed(name) ? 'text-green' : 'text-muted'}`} strokeWidth={1.75} aria-hidden />
+                  </>
+                );
+                if (!needed(name))
+                  return (
+                    <li key={name} className="flex items-start gap-3.5 border-b border-line py-3.5">
+                      <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center text-muted">
+                        <Minus className="h-5 w-5" strokeWidth={2.5} />
+                      </span>
+                      {about}
+                    </li>
+                  );
                 return (
                   <li key={name} className="border-b border-line">
                     <label className="flex cursor-pointer items-start gap-3.5 py-3.5">
@@ -88,11 +111,7 @@ export default function VisaPage() {
                       >
                         {have ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{text.papers[name]}</span>
-                        <span className="block text-ink-2">{words(text, name)}</span>
-                      </span>
-                      <Icon className="mt-0.5 h-6 w-6 shrink-0 text-green" strokeWidth={1.75} aria-hidden />
+                      {about}
                     </label>
                   </li>
                 );
@@ -106,8 +125,8 @@ export default function VisaPage() {
           </div>
         </div>
 
-        <div id="visa-inquiry" data-request-form className="order-1 scroll-mt-24 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
-          <VisaForm draft={draft} change={change} clear={clear} sending={sending} />
+        <div id="visa-inquiry" data-request-form className="order-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
+          <VisaForm papers={PAPERS.filter(([name]) => needed(name)).length} draft={draft} change={change} clear={clear} sending={sending} />
         </div>
       </section>
 

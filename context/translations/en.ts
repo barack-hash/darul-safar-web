@@ -129,6 +129,8 @@ const en = {
     papers: {
       title: 'Papers you need',
       general: 'Papers for most visas',
+      /** Beside the chosen country; a press goes to the list. Arabic has its own forms for 1, 2, 3 to 10 and more. */
+      count: { one: '{n} paper for {country}', two: '{n} papers for {country}', few: '{n} papers for {country}', many: '{n} papers for {country}' },
       hint: 'Tick what you already have.',
       changes: 'Rules can change. Ask us before you apply.',
       ask: 'Ask about this list',

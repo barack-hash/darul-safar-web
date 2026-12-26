@@ -64,3 +64,10 @@
     letter-spacing: -0.033em;
   }
 }
+
+/* Phones, on a page that starts with a form. It includes the 4rem of the top bar. */
+@media (max-width: 767px) {
+  .low {
+    height: clamp(6.5rem, 18vh, 11rem);
+  }
+}

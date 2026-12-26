@@ -126,6 +126,7 @@ const om: Translations = {
     papers: {
       title: 'Waraqaa isin barbaachisu',
       general: 'Waraqaa viizaa baay’eef barbaachisu',
+      count: { one: '{country}: waraqaa {n}', two: '{country}: waraqaa {n}', few: '{country}: waraqaa {n}', many: '{country}: waraqaa {n}' },
       hint: 'Kan qabdan mallatteessaa.',
       changes: 'Seerri jijjiiramuu danda’a. Osoo hin iyyatin dura nu gaafadhaa.',
       ask: 'Waa’ee tarree kanaa gaafadhaa',

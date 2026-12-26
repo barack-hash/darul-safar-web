@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, Check, GraduationCap, HeartPulse, Luggage, MoonStar, Phone, Search, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowDown, BriefcaseBusiness, Check, FileText, GraduationCap, HeartPulse, Luggage, MoonStar, Phone, Search, UserRound, type LucideIcon } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
@@ -30,7 +30,7 @@ export function visaStage(draft: VisaDraft): 0 | 1 | 2 | 3 {
 const choice = (on: boolean) =>
   `rounded-2xl border-[1.5px] text-start font-semibold leading-snug transition-colors ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong bg-white hover:border-green'}`;
 
-function Step({ n, title, open, done, action, children }: { n: number; title: string; open: boolean; done: boolean; action?: ReactNode; children?: ReactNode }) {
+function Step({ n, title, open, done, action, note, children }: { n: number; title: string; open: boolean; done: boolean; action?: ReactNode; note?: ReactNode; children?: ReactNode }) {
   const { t } = useLanguage();
   return (
     <section data-question aria-labelledby={`visa-step-${n}`} className="-scroll-mt-4 border-t border-line py-6 first:scroll-mt-0 first:border-0 first:pt-0 last:pb-0">
@@ -44,15 +44,16 @@ function Step({ n, title, open, done, action, children }: { n: number; title: st
         </h3>
         {action}
       </div>
-      {open ? <div className="mt-5">{children}</div> : null}
+      {note}
+      {open ? <div className="mt-4 md:mt-5">{children}</div> : null}
     </section>
   );
 }
 
-type Props = { draft: VisaDraft; change: (part: Partial<VisaDraft>) => void; clear: () => void; sending: ReturnType<typeof useSending> };
+type Props = { /** how many papers the list below asks for */ papers: number; draft: VisaDraft; change: (part: Partial<VisaDraft>) => void; clear: () => void; sending: ReturnType<typeof useSending> };
 
 /** One step at a time: the country, then the visa and the time, then who is asking. */
-export default function VisaForm({ draft, change, clear, sending }: Props) {
+export default function VisaForm({ papers, draft, change, clear, sending }: Props) {
   const { t } = useLanguage();
   const text = t.visas;
   const form = useRef<HTMLFormElement>(null);
@@ -84,6 +85,14 @@ export default function VisaForm({ draft, change, clear, sending }: Props) {
     if (!isValidPhone(draft.phone.trim())) return ask(find('visa-phone'));
     ask(form.current?.querySelector<HTMLElement>('[type=submit]') ?? null);
   });
+
+  const amount = papers === 1 ? 'one' : papers === 2 ? 'two' : papers <= 10 ? 'few' : 'many';
+  // English says "the United States".
+  const countText = text.papers.count[amount].replace('{n}', String(papers)).replace('{country}', (placeName ?? '').replace(/^United /, 'the United '));
+  const showPapers = () => {
+    document.getElementById('visa-papers-title')?.focus({ preventScroll: true });
+    show(document.getElementById('visa-papers'));
+  };
 
   const pickPlace = (place: string) => {
     // Umrah visas are only for Saudi Arabia. The ticks belong to the list of the old country.
@@ -146,12 +155,21 @@ export default function VisaForm({ draft, change, clear, sending }: Props) {
               </button>
             )
           }
+          note={
+            choosing || !placeName ? null : (
+              <button type="button" onClick={showPapers} className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-green-soft px-4 py-2 text-start font-semibold leading-snug text-green-deep transition-colors hover:bg-[#d3ebdf]">
+                <FileText className="h-6 w-6 shrink-0 text-green" strokeWidth={1.75} aria-hidden />
+                <span className="min-w-0 flex-1">{countText}</span>
+                <ArrowDown className="h-5 w-5 shrink-0 text-green" aria-hidden />
+              </button>
+            )
+          }
         >
-          <ul className="grid gap-2.5 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-2.5">
             {QUICK_VISA_PLACES.map((code) => (
               <li key={code}>
-                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-3 px-3 py-2`}>
-                  <span aria-hidden className="code grid h-11 w-11 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-[15px] text-green">
+                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-2 px-2.5 py-2 text-[15px] min-[380px]:text-base sm:gap-3 sm:px-3`}>
+                  <span aria-hidden className="code grid h-9 w-9 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-[13px] text-green sm:h-11 sm:w-11 sm:text-[15px]">
                     {code}
                   </span>
                   <span className="min-w-0">{t.visaPlaces[code]}</span>
@@ -159,8 +177,8 @@ export default function VisaForm({ draft, change, clear, sending }: Props) {
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-3 px-3 py-2`}>
-                <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-soft text-green">
+              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-2 px-2.5 py-2 text-[15px] min-[380px]:text-base sm:gap-3 sm:px-3`}>
+                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green sm:h-11 sm:w-11">
                   <Search className="h-5 w-5" />
                 </span>
                 {text.otherCountry}

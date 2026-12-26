@@ -9,6 +9,7 @@ import PageHero from '@/components/ui/PageHero';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { isAirport, typedName } from '@/lib/places';
+import { requestAsk } from '@/lib/site';
 import FlightForm, { EMPTY_FLIGHT } from './forms/FlightForm';
 import { useDraft } from './forms/requests';
 import RouteSteps from './RouteSteps';
@@ -49,15 +50,16 @@ export default function TicketingPage() {
 
   return (
     <>
-      <PageHero picture="ticketing-hero" alt="" title={text.title} subtitle={text.sub} className="pb-40 lg:pb-28">
+      <PageHero picture="ticketing-hero" alt="" title={text.title} subtitle={text.sub} low className="pb-28 md:pb-40 lg:pb-28">
         <></>
       </PageHero>
 
       {/* The pass lies over the picture and fills in while somebody writes. On a wide screen it stays beside the form. */}
-      <section className="wrap relative z-10 grid gap-8 pb-16 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
+      <section className="wrap relative z-10 grid gap-6 pb-16 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
         <div className="contents lg:order-2 lg:-mt-24 lg:block">
           <div className="lg:sticky lg:top-24">
-            <div className="-mt-36 lg:mt-0">
+            {/* It looks like something to fill in, so a press on it goes to the first open question. With the keyboard the form itself comes next. */}
+            <div onClick={requestAsk} className="-mt-28 cursor-pointer md:-mt-36 lg:mt-0">
               <BoardingPass
                 from={place(draft.from)}
                 to={place(draft.to)}
@@ -73,7 +75,7 @@ export default function TicketingPage() {
             <div className="mt-12 hidden px-1 lg:block">{next}</div>
           </div>
         </div>
-        <div id="flight-inquiry" data-request-form className="scroll-mt-24 lg:order-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
+        <div id="flight-inquiry" data-request-form className="lg:order-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
           <h2 className="sr-only">{text.form}</h2>
           <FlightForm draft={draft} change={change} forget={forget} clear={clear} />
         </div>
