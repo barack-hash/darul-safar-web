@@ -23,7 +23,7 @@ export function createStage(canvas, options, setup) {
   let since = o.open ? 0 : 3, next = null, raf = 0, last = 0, running = false, visible = !document.hidden, onscreen = true, held = false, dead = false, scene = null, ready = false;
 
   function resize() {
-    if (dead) return;
+    if (dead || !canvas.isConnected) return;
     const cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight);
     let d = Math.min(devicePixelRatio || 1, [1, 1.4, 2][s.q]); d = Math.min(d, Math.sqrt((o.maxPixels * [0.4, 0.65, 1][s.q]) / (cw * ch))) * shrink;
     const w = Math.round(cw * d), h = Math.round(ch * d);

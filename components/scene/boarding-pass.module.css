@@ -2,6 +2,8 @@
 .scene {
   --side: 1;
   position: relative;
+  max-width: 32rem;
+  margin-inline: auto;
   padding-top: 2.25rem;
   perspective: 68rem;
   touch-action: pan-y pinch-zoom;
@@ -65,8 +67,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.625rem;
-  padding: 0.75rem 1.125rem;
+  gap: 0.25rem 0.5rem;
+  padding: 0.75rem 1rem;
   border-radius: 1.25rem 1.25rem 0 0;
   border-bottom: 2px solid #d4af37;
   background: linear-gradient(100deg, #04231c, #0a4a39);
@@ -81,7 +83,7 @@
 
 .example {
   margin-inline-start: auto;
-  padding: 0.0625rem 0.625rem;
+  padding: 0.0625rem 0.5rem;
   border: 1px solid rgb(240 217 138 / 65%);
   border-radius: 99px;
   color: #f0d98a;
@@ -177,6 +179,8 @@
 /* The route. The plane sits on a circle, so turning the circle moves it along the line */
 .arc {
   width: 100%;
+  max-width: 12rem;
+  margin-inline: auto;
   height: auto;
   overflow: visible;
   transform: translateZ(18px);
@@ -296,8 +300,8 @@
 .foot {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
   margin: 0;
   padding: 0.875rem 1.125rem 1.125rem;
   border-top: 2px dashed #c9c0a6;
@@ -308,7 +312,19 @@
   min-width: 0;
 }
 
-.cell[data-wide] {
+.cell[data-size="half"] {
+  grid-column: span 3;
+}
+
+.cell[data-size="most"] {
+  grid-column: span 4;
+}
+
+.cell[data-size="less"] {
+  grid-column: span 2;
+}
+
+.cell[data-size="all"] {
   grid-column: 1 / -1;
 }
 

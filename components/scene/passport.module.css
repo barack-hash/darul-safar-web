@@ -284,14 +284,20 @@
   max-width: 5.125rem;
 }
 
+/* it grows towards the middle of the page, never over the edge of the screen */
 .spot:nth-child(2)[data-done] .stamp {
   border-radius: 0.5rem;
+  transform-origin: right center;
   color: #7a5408;
 }
 
 .spot:nth-child(3)[data-done] .stamp {
   border-radius: 1.75rem 0.5rem;
   color: #0b4f6c;
+}
+
+:global([dir="rtl"]) .spot:nth-child(2)[data-done] .stamp {
+  transform-origin: left center;
 }
 
 /* long words in Afaan Oromo */
@@ -307,7 +313,7 @@
 @keyframes press {
   from {
     opacity: 0;
-    transform: rotate(calc(var(--tilt) + 14deg)) scale(2.1);
+    transform: rotate(calc(var(--tilt) + 12deg)) scale(1.7);
   }
 
   70% {

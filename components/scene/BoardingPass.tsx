@@ -45,10 +45,10 @@ export default function BoardingPass({ from, to, depart, back, people, name, lab
       {where && !where.code ? null : <span className={css.city} data-empty={!where || undefined}>{where?.city ?? labels.city}</span>}
     </div>
   );
-  const cell = (Icon: LucideIcon, word: string, value: string, empty: string, more?: { wide?: boolean; seats?: number }) => (
-    <div className={css.cell} data-wide={more?.wide || undefined}>
+  const cell = (Icon: LucideIcon, word: string, value: string, empty: string, size: 'half' | 'most' | 'less' | 'all', seats = 0) => (
+    <div className={css.cell} data-size={size}>
       <dt className={css.word}><Icon aria-hidden className={`${css.icon} rtl:-scale-x-100`} />{word}</dt>
-      <dd className={css.value} data-empty={!value || undefined}><span key={value ? 'full' : 'empty'} dir="auto" className={css.fill}>{value || empty}</span>{more?.seats ? <span aria-hidden className={css.seats}>{Array.from({ length: Math.min(9, more.seats) }, (_, i) => <i key={i} />)}</span> : null}</dd>
+      <dd className={css.value} data-empty={!value || undefined}><span key={value ? 'full' : 'empty'} dir="auto" className={css.fill}>{value || empty}</span>{seats && seats < 6 ? <span aria-hidden className={css.seats}>{Array.from({ length: seats }, (_, i) => <i key={i} />)}</span> : null}</dd>
     </div>
   );
   const short = (where: PassPlace) => where?.code || where?.city || '–––';
@@ -86,10 +86,11 @@ export default function BoardingPass({ from, to, depart, back, people, name, lab
             </div>
 
             <dl className={css.foot}>
-              {cell(PlaneTakeoff, labels.leave, showDay(depart, lang), labels.date)}
-              {back === null ? null : cell(PlaneLanding, labels.back, showDay(back, lang), labels.date)}
-              {cell(UsersRound, labels.people, people ? String(people) : '', '–', { seats: people })}
-              {cell(UserRound, labels.name, name, '–', { wide: back === null || name.length > 18 })}
+              {/* always two rows, so the form under the pass does not jump while somebody types */}
+              {cell(PlaneTakeoff, labels.leave, showDay(depart, lang), labels.date, 'half')}
+              {back === null ? cell(UsersRound, labels.people, people ? String(people) : '', '–', 'half', people) : cell(PlaneLanding, labels.back, showDay(back, lang), labels.date, 'half')}
+              {cell(UserRound, labels.name, name, '–', back === null ? 'all' : 'most')}
+              {back === null ? null : cell(UsersRound, labels.people, people ? String(people) : '', '–', 'less', people)}
             </dl>
             <div aria-hidden className={css.light} />
           </div>
