@@ -422,6 +422,14 @@
     padding: 0.125rem 0.375rem;
   }
 
+  /* a very long typed country: two lines, the whole name stands in the form */
+  .word {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   .spot:nth-child(2) .stamp {
     --tilt: 4deg;
   }
