@@ -1,0 +1,112 @@
+/* The same way of counting as crossing.module.css: --r is the radius of the moon, --hy the line where sea and sky meet */
+.box {
+  --r: min(13.4cqw, (70cqh - 1.5rem) / 4);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: var(--mini-h, clamp(15rem, 42svh, 24rem));
+  container-type: size;
+  background: #03110f;
+  color: #fff;
+  touch-action: pan-y pinch-zoom;
+}
+
+.still,
+.moon,
+.logo,
+.box::before {
+  --r: min(13.4cqw, (70cqh - 1.5rem) / 4);
+  --hy: 70cqh;
+  --my: calc(var(--hy) - 1.9 * var(--r));
+}
+
+/* sky and sea without the moon, for what lies beside the picture on wide screens */
+.box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #05181a, #0a2625 calc(var(--hy) - 2 * var(--r)), #1c4a43 var(--hy), #0b2422 var(--hy), #03110f calc(var(--hy) + 3 * var(--r)));
+}
+
+.still {
+  position: absolute;
+  left: calc(50cqw - 9 * var(--r));
+  top: calc(var(--my) - 4 * var(--r));
+  width: calc(18 * var(--r));
+  height: calc(8.5 * var(--r));
+  max-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+:global([dir="rtl"]) .still {
+  transform: scaleX(-1);
+}
+
+.moon {
+  position: absolute;
+  left: calc(50cqw - var(--r));
+  top: calc(var(--my) - var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  visibility: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.logo {
+  position: absolute;
+  left: calc(50cqw - 3.28773 * var(--r));
+  top: calc(var(--my) - 2.04779 * var(--r));
+  width: calc(6.51292 * var(--r));
+  height: calc(3.24723 * var(--r));
+  max-width: none;
+  transform-origin: 50.48017% 63.0625%;
+  pointer-events: none;
+}
+
+.tap {
+  position: absolute;
+  bottom: 0.5rem;
+  inset-inline-start: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 99px;
+  background: rgb(3 17 18 / 74%);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+:global([dir="rtl"]) .tap {
+  transform: translateX(50%);
+}
+
+.tap svg {
+  color: #f0d98a;
+}
+
+.tap[data-on] {
+  cursor: pointer;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap {
+    display: none;
+  }
+}

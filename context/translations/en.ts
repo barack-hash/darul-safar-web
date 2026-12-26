@@ -27,7 +27,7 @@ const en = {
   home: {
     title: 'Umrah, flights and visas, from Addis Ababa.',
     sub: 'Talk to our office in Torhailoch on WhatsApp or by phone.',
-    scene: { fly: 'Fly', again: 'Fly again', skip: 'Skip', look: 'Drag to look around' },
+    scene: { fly: 'Fly', again: 'Fly again', skip: 'Skip', look: 'Drag to look around', from: 'Addis Ababa', to: 'Jeddah' },
     needs: 'What do you need?',
     umrah: { title: 'Umrah', text: 'Visa, flights and hotel arranged together.' },
     flights: { title: 'Air tickets', text: 'International flights from Addis Ababa.' },

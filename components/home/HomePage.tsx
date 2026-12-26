@@ -46,10 +46,10 @@ export default function HomePage() {
 
   return (
     <>
-      <Crossing labels={text.scene} className="flex min-h-[min(100svh,56rem)] flex-col justify-end">
-        <div className="wrap relative pb-8 pt-28 lg:pb-16">
+      <Crossing labels={text.scene}>
+        <div className="wrap relative pb-6 pt-2 lg:pb-10">
           <h1 className="h-hero max-w-[19ch] text-balance">{text.title}</h1>
-          <p className="mt-3 max-w-md text-white/90 lg:text-lg">{text.sub}</p>
+          <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a href={whatsappUrl(t.say.hello)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
               <WhatsAppIcon className="h-6 w-6 shrink-0" />

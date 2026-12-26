@@ -26,7 +26,7 @@ const am: Translations = {
   home: {
     title: 'ዑምራ፣ የአየር ትኬት እና ቪዛ፣ ከአዲስ አበባ።',
     sub: 'በዋትስአፕ ወይም በስልክ ከጦር ኃይሎች ቢሮአችን ጋር ይነጋገሩ።',
-    scene: { fly: 'ይብረሩ', again: 'እንደገና', skip: 'ይለፉ', look: 'ለማየት ይጎትቱ' },
+    scene: { fly: 'ይብረሩ', again: 'እንደገና', skip: 'ይለፉ', look: 'ለማየት ይጎትቱ', from: 'አዲስ አበባ', to: 'ጂዳ' },
     needs: 'ምን ይፈልጋሉ?',
     umrah: { title: 'ዑምራ', text: 'ቪዛ፣ በረራ እና ሆቴል በአንድ ላይ።' },
     flights: { title: 'የአየር ትኬት', text: 'ዓለም አቀፍ በረራዎች ከአዲስ አበባ።' },

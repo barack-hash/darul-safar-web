@@ -1,0 +1,365 @@
+/* The hero. Phones: picture above, words below. Wide screens: words on the start side, picture on the other.
+   --r is the radius of the moon, --mx and --my its middle, --hy the line where sea and sky meet. The live scene measures .moon and follows it. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-height: min(100svh, 47.5rem);
+  background: #03110f;
+  color: #fff;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* and one behind the site header, for the moment the moon passes under it */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 7rem;
+  background: linear-gradient(to bottom, rgb(3 17 18 / 62%), rgb(3 17 18 / 44%) 45%, rgb(3 17 18 / 0%));
+  pointer-events: none;
+}
+
+.stage {
+  --wide: 0;
+  position: relative;
+  z-index: -1;
+  flex: 1 0 15.5rem;
+  container-type: size;
+}
+
+.frame,
+.logo,
+.city {
+  --r: min(13.8cqw, (100cqh - 7.25rem) / 4.05);
+  --hy: calc(100cqh - 3rem);
+  --my: calc(var(--hy) - 2 * var(--r));
+  --mx: 50cqw;
+  --from: 3;
+  --to: 3;
+}
+
+/* The colors of the night, for the moment before the picture is there */
+.frame {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #0a1b1d, #16332f var(--hy), #0a1d1b var(--hy), #03110f calc(var(--hy) + 9 * var(--r)));
+}
+
+.moon {
+  position: absolute;
+  left: calc(var(--mx) - var(--r));
+  top: calc(var(--my) - var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  visibility: hidden;
+}
+
+/* The picture reaches 6.5 radii to both sides, 4.5 up and 9 down. Its own lower edge melts into the color of .hero */
+.still {
+  position: absolute;
+  left: calc(var(--mx) - 6.5 * var(--r));
+  top: calc(var(--my) - 4.5 * var(--r));
+  width: calc(13 * var(--r));
+  height: calc(13.5 * var(--r));
+  max-width: none;
+}
+
+/* The logo file is 706 x 352 with the globe (radius 108.4) at 356.39, 221.98 */
+.logo {
+  position: absolute;
+  left: calc(var(--mx) - 3.28773 * var(--r));
+  top: calc(var(--my) - 2.04779 * var(--r));
+  width: calc(6.51292 * var(--r));
+  height: calc(3.24723 * var(--r));
+  max-width: none;
+  transform-origin: 50.48017% 63.0625%;
+  transition: opacity 0.16s linear;
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100cqw;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+/* City names: small signs that hang under the shore. The dark plate keeps them readable at every moment */
+.city {
+  position: absolute;
+  top: calc(var(--hy) + 0.625rem);
+  padding: 0.125rem 0.625rem;
+  border-radius: 99px;
+  background: rgb(3 17 18 / 74%);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: opacity 0.35s ease, color 0.35s ease;
+}
+
+.city::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1.5px;
+  height: 0.625rem;
+  background: linear-gradient(to top, rgb(240 217 138 / 90%), rgb(240 217 138 / 0%));
+}
+
+.from {
+  inset-inline-start: max(0.75rem, calc(50% - var(--from) * var(--r) - 3rem));
+}
+
+.to {
+  inset-inline-end: max(0.75rem, calc(50% - var(--to) * var(--r) - 2rem));
+}
+
+.hero[data-live] .city {
+  left: 0;
+  right: auto;
+  top: 0.625rem;
+}
+
+.city[data-hot="1"] {
+  color: #f0d98a;
+}
+
+/* A soft shade lies over the sea behind the words. It ends under the city names, so it never dims them */
+.shade {
+  position: absolute;
+  top: calc(100cqh - 3rem);
+  left: 0;
+  right: 0;
+  height: 60rem;
+  background: linear-gradient(to bottom, rgb(3 17 16 / 0%), rgb(3 17 16 / 64%) 3.5rem, rgb(3 17 16 / 78%) 12rem, rgb(3 17 16 / 88%) 24rem);
+  pointer-events: none;
+}
+
+.words {
+  position: relative;
+  width: 100%;
+}
+
+/* The calm dark strip with the round button */
+.bar {
+  position: relative;
+  background: rgb(2 13 13 / 88%);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 4.5rem;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.row[data-on] {
+  opacity: 1;
+}
+
+.fly {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding-inline-end: 0.5rem;
+  border-radius: 99px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.fly:not(:disabled) {
+  cursor: pointer;
+}
+
+.round {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border: 1.5px solid #d4af37;
+  border-radius: 50%;
+  background: rgb(212 175 55 / 14%);
+  color: #f0d98a;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.fly:hover .round {
+  background: #d4af37;
+  color: #231a02;
+}
+
+.line,
+.look {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.line[data-on],
+.look[data-on] {
+  opacity: 1;
+}
+
+.line {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 22%);
+}
+
+.line::before,
+.line::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.line::before {
+  width: calc(var(--done, 0) * 100%);
+  height: 2px;
+  border-radius: 2px;
+  background: #d4af37;
+}
+
+.line::after {
+  inset-block-start: -4px;
+  inset-inline-start: calc(var(--done, 0) * (100% - 10px));
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f0d98a;
+}
+
+.look {
+  max-width: 11rem;
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.look[hidden] {
+  display: none;
+}
+
+@media (min-width: 760px) and (min-aspect-ratio: 23/20) {
+  .hero {
+    min-height: clamp(45rem, 100svh, 53.75rem);
+  }
+
+  .stage {
+    --wide: 1;
+    position: absolute;
+    inset: 0;
+  }
+
+  .frame,
+  .logo,
+  .city {
+    --r: min(6.3cqw, (100cqh - 31.5rem) / 3.95);
+    --hy: calc(100cqh - 27rem);
+    --my: calc(var(--hy) - 1.9 * var(--r));
+    --mx: 73cqw;
+    --from: 5.2;
+    --to: 3.1;
+  }
+
+  :global([dir="rtl"]) .frame,
+  :global([dir="rtl"]) .logo {
+    --mx: 27cqw;
+  }
+
+  /* 21.5 radii to the start side, 8 to the other, 6 up and 9 down */
+  .still {
+    left: calc(var(--mx) - 21.5 * var(--r));
+    top: calc(var(--my) - 6 * var(--r));
+    width: calc(29.5 * var(--r));
+    height: calc(15 * var(--r));
+    mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  }
+
+  .from {
+    inset-inline-start: calc(73% - var(--from) * var(--r) - 3rem);
+  }
+
+  .to {
+    inset-inline-end: calc(27% - var(--to) * var(--r) - 2rem);
+  }
+
+  .shade {
+    top: auto;
+    bottom: 0;
+    height: 27rem;
+    background: linear-gradient(to right, rgb(3 17 16 / 78%), rgb(3 17 16 / 66%) 40%, rgb(3 17 16 / 0%) 66%);
+    mask-image: linear-gradient(to bottom, transparent, #000 3.5rem);
+  }
+
+  :global([dir="rtl"]) .shade {
+    transform: scaleX(-1);
+  }
+}
+
+/* Telephones held sideways */
+@media (min-width: 760px) and (min-aspect-ratio: 23/20) and (max-height: 500px) {
+  .hero {
+    min-height: max(100svh, 26rem);
+  }
+
+  .shade {
+    height: 100%;
+  }
+
+  .frame,
+  .logo {
+    --r: min(4cqw, (58cqh - 4.75rem) / 3.95);
+    --hy: 58cqh;
+    --mx: 83cqw;
+  }
+
+  :global([dir="rtl"]) .frame,
+  :global([dir="rtl"]) .logo {
+    --mx: 17cqw;
+  }
+
+  /* no room for signs beside the words */
+  .city {
+    display: none;
+  }
+}
+
+/* The picture is one composition, turned around for pages that read from right to left */
+:global([dir="rtl"]) .still {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 760px) and (min-aspect-ratio: 23/20) {
+  :global([dir="rtl"]) .still {
+    left: calc(var(--mx) - 8 * var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    height: 1.5rem;
+  }
+
+  .row > * {
+    display: none;
+  }
+}
