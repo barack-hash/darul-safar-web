@@ -34,7 +34,7 @@ export default function MoneyTool() {
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0">
       {/* First on a phone, so the number stays in sight above the keyboard while somebody types. It keeps its place while the rates load. */}
-      <div className="min-h-24 lg:col-start-2 lg:min-h-0">
+      <div className="min-h-24 sm:min-h-29 lg:col-start-2">
         {failed ? (
           <div role="alert">
             <p className="text-lg font-semibold leading-snug">{text.error}</p>
@@ -93,10 +93,11 @@ export default function MoneyTool() {
         </div>
       </div>
 
-      {ready && !failed ? (
-        <div className="lg:col-start-2">
-          <p className="text-ink-2 lg:mt-3">
-            {text.updated}. {day ? `${text.last.replace('{day}', showDay(day, lang))}. ` : ''}
+      {/* While the rates load it is there but not seen, with any day in it, so nothing below moves when they arrive. */}
+      {failed ? null : (
+        <div className={`lg:col-start-2 ${ready ? '' : 'invisible'}`}>
+          <p className="text-ink-2">
+            {text.updated}. {day || !ready ? `${text.last.replace('{day}', showDay(day || '2027-02-02', lang))}. ` : ''}
             {text.guide}
           </p>
           <h3 className="mt-8 font-semibold">{text.common}</h3>
@@ -116,7 +117,7 @@ export default function MoneyTool() {
             })}
           </ul>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
