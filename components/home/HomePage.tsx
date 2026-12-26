@@ -9,7 +9,7 @@ import Photo from '@/components/ui/Photo';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import RouteSteps from '@/components/RouteSteps';
 import { useLanguage } from '@/context/LanguageContext';
-import { MAP_PATH, OFFICE_ADDRESS, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
+import { MAP_PATH, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 
 /** A way into one of the three services: a picture, and the words under or beside it (never on it). */
 function Door({ href, picture, title, text, big = false }: { href: string; picture: PictureName; title: string; text: string; big?: boolean }) {
@@ -95,12 +95,15 @@ export default function HomePage() {
 
       {/* The office: a drawn map, with the address and the way there on it */}
       <section className="border-t border-line lg:relative">
-        <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 sm:h-80 lg:h-[30rem]" />
-        <div className="wrap lg:absolute lg:inset-0 lg:flex lg:items-center">
-          <div className="relative -mt-16 rounded-3xl bg-white p-6 shadow-card ring-1 ring-line sm:p-8 lg:mt-0 lg:w-[26rem]">
+        <div className="relative">
+          <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[30rem]" />
+          <p className="absolute end-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[13px] text-ink-2 lg:bottom-4 lg:end-6 lg:top-auto">{text.office.scale}</p>
+        </div>
+        <div className="wrap lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center">
+          <div className="pointer-events-auto relative -mt-16 rounded-3xl bg-white p-6 shadow-card ring-1 ring-line sm:p-8 lg:mt-0 lg:w-[26rem]">
             <h2 className="h-section">{text.office.title}</h2>
-            <p dir="ltr" className="mt-3 text-lg leading-snug text-ink-2 rtl:text-right">
-              {OFFICE_ADDRESS}
+            <p className="mt-3 text-lg leading-snug text-ink-2">
+              {t.contact.address}
             </p>
             <div className="mt-6 grid gap-3">
               <a href={MAP_PATH} target="_blank" rel="noopener noreferrer" className="btn btn-green">

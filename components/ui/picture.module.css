@@ -11,6 +11,12 @@
 
 @media (min-width: 768px) {
   .fill {
+    object-position: var(--tablet);
+  }
+}
+
+@media (min-width: 1024px) {
+  .fill {
     object-position: var(--wide);
   }
 }

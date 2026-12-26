@@ -7,6 +7,7 @@ const en = {
   footer: { copyright: '© 2026 Darul Safar Travel & Trading. All rights reserved.' },
 
   contact: {
+    address: 'Torhailoch, in front of Amoudi Plaza, Addis Ababa',
     whatsapp: 'WhatsApp us',
     call: 'Call us',
     orCall: 'Or call',
@@ -40,8 +41,8 @@ const en = {
       confirm: { title: 'Confirm at the office', text: 'Visit us in Torhailoch with your passport to confirm your booking.' },
       travel: { title: 'Travel', text: 'Receive your ticket and travel documents, and message us any time you have a question.' },
     },
-    office: { title: 'Visit our office', map: 'Open in Google Maps', drawing: 'Drawing of a map with a pin' },
-    tools: { title: 'Useful tools', track: 'Track a flight', convert: 'Convert currency' },
+    office: { title: 'Visit our office', map: 'Open in Google Maps', drawing: 'Drawing of a map with a pin', scale: 'Drawing, not to scale' },
+    tools: { title: 'Useful tools', track: 'Track a flight', convert: 'See the exchange rate' },
   },
 
   /** Shared by the request forms */
@@ -221,7 +222,7 @@ const en = {
     kept: 'Saved on this phone only.',
     money: {
       short: 'Money',
-      title: 'Convert currency',
+      title: 'See the exchange rate',
       amount: 'Amount',
       from: 'From',
       to: 'To',
@@ -253,6 +254,8 @@ const en = {
       gate: 'Gate',
       departs: 'Departs',
       arrives: 'Arrives',
+      expected: 'Now expected',
+      planned: 'Planned',
       unknown: 'Not known yet',
       check: 'Times are airport times and can change. Check with the airline before you leave home.',
       status: { scheduled: 'Planned', active: 'In the air', landed: 'Landed', cancelled: 'Cancelled', delayed: 'Late', diverted: 'Going to another airport', incident: 'Ask the airline' },

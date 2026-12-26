@@ -1,8 +1,10 @@
 "use client";
 
-import { Loader2, Phone, Plane, Search } from 'lucide-react';
+import { CircleAlert, Loader2, Phone, Plane, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { FieldError } from '@/components/forms/fields';
 import { useLanguage } from '@/context/LanguageContext';
+import { showDay } from '@/lib/days';
 import { isAirport } from '@/lib/places';
 import { telHref } from '@/lib/site';
 
@@ -15,14 +17,21 @@ type Problem = 'missing' | 'notFound' | 'tooMany' | 'problem';
  * move them to the clock of this phone: at an airport, only airport time is useful.
  */
 const hours = (time: string | null) => /T(\d\d:\d\d)/.exec(time ?? '')?.[1] ?? null;
+const minute = (time: string) => time.slice(0, 16);
+const day = (time: string) => time.slice(0, 10);
+
+/** Does the new time differ from the planned one, later or earlier? */
+const moved = ({ scheduled, estimated }: Leg) => !!hours(scheduled) && !!hours(estimated) && minute(scheduled!) !== minute(estimated!);
 
 export default function FlightTool() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const text = t.tools.flight;
   const input = useRef<HTMLInputElement>(null);
   const [number, setNumber] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  /** The number itself is the problem: the message stands at the box, as in the forms. */
+  const wrong = problem === 'missing' || problem === 'notFound';
   const [found, setFound] = useState<{ number: string; flight: Flight } | null>(null);
 
   const search = async (event: React.FormEvent) => {
@@ -51,20 +60,41 @@ export default function FlightTool() {
     }
   };
 
-  const status = (found?.flight.flight_status ?? '').toLowerCase();
+  const sent = (found?.flight.flight_status ?? '').toLowerCase();
+  const start = found?.flight.departure;
+  // The service keeps saying "scheduled" for a flight that will leave later.
+  const status = sent === 'scheduled' && start && moved(start) && minute(start.estimated!) > minute(start.scheduled!) ? 'delayed' : sent;
+  const cancelled = sent === 'cancelled';
+  const anyMoved = !!found && !cancelled && (moved(found.flight.departure) || moved(found.flight.arrival));
   const statusText = status in text.status ? text.status[status as keyof typeof text.status] : text.unknown;
   const calm = status === 'scheduled' || status === 'active' || status === 'landed';
 
-  const leg = (title: string, { iata, scheduled, estimated, terminal, gate }: Leg) => {
+  /** `over`: the plane has left, or has landed. Then the newest time stands there without "now expected". */
+  const leg = (title: string, one: Leg, over: boolean) => {
+    const { iata, scheduled, estimated, terminal, gate } = one;
     const code = (iata ?? '').toUpperCase();
+    const other = !cancelled && moved(one);
+    const time = other ? estimated : (scheduled ?? estimated);
     return (
       <div className="row-span-5 grid min-w-0 grid-rows-subgrid">
         <h3 className="text-ink-2">{title}</h3>
         <p className="code mt-1 text-4xl leading-none lg:text-5xl">{code || '–'}</p>
         <p className="mt-1.5">{isAirport(code) ? t.cities[code] : '\u00a0'}</p>
-        <p dir="ltr" className="mt-3 text-2xl font-bold rtl:text-right">
-          {hours(scheduled ?? estimated) ?? '–'}
-        </p>
+        <div className="mt-3">
+          {anyMoved ? <p className="text-[15px] font-semibold leading-snug text-gold-ink">{other && !over ? text.expected : '\u00a0'}</p> : null}
+          <p dir="ltr" className="text-3xl font-bold leading-tight lg:text-4xl rtl:text-right">
+            {hours(time) ?? '–'}
+          </p>
+          {other && day(estimated!) !== day(scheduled!) ? <p className="leading-snug">{showDay(day(estimated!), lang)}</p> : null}
+          {other ? (
+            <p className="mt-1 text-[15px] leading-snug text-ink-2">
+              {text.planned}{' '}
+              <span dir="ltr" className="whitespace-nowrap">
+                {hours(scheduled)}
+              </span>
+            </p>
+          ) : null}
+        </div>
         <dl className="mt-3 grid content-start gap-1.5 text-ink-2">
           {[
             [text.terminal, terminal],
@@ -100,20 +130,28 @@ export default function FlightTool() {
             placeholder="ET 500"
             value={number}
             onChange={(event) => setNumber(event.target.value)}
-            aria-invalid={problem === 'missing'}
-            aria-describedby="flight-answer"
-            className="field code !text-2xl uppercase placeholder:font-normal placeholder:text-muted rtl:text-right"
+            aria-invalid={wrong}
+            aria-describedby={wrong ? 'flight-number-error' : undefined}
+            className="field code !text-2xl uppercase placeholder:font-text placeholder:font-normal placeholder:text-muted rtl:text-right"
           />
         </div>
         <button type="submit" className="btn btn-green" disabled={busy}>
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Search className="h-5 w-5" aria-hidden />}
           {text.search}
         </button>
+        <div role="alert" className="-mt-1.5 empty:hidden sm:col-span-2">
+          {wrong ? <FieldError id="flight-number-error">{text[problem]}</FieldError> : null}
+        </div>
       </form>
 
       <div id="flight-answer" role="status" className="mt-6">
         {busy ? <p className="text-ink-2">{text.loading}</p> : null}
-        {problem ? <p className="text-lg font-semibold">{text[problem]}</p> : null}
+        {problem && !wrong ? (
+          <p className="flex items-start gap-2 text-lg font-semibold leading-snug">
+            <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-red" aria-hidden />
+            {text[problem]}
+          </p>
+        ) : null}
         {problem === 'problem' ? (
           <a href={telHref} className="btn btn-line mt-4">
             <Phone className="h-5 w-5 text-green" aria-hidden />
@@ -129,11 +167,11 @@ export default function FlightTool() {
               <p className={`rounded-full px-4 py-1.5 font-semibold ${calm ? 'bg-green-soft text-green-deep' : 'bg-gold-soft text-gold-ink'}`}>{statusText}</p>
             </div>
             <div className="mt-6 grid grid-cols-[1fr_auto_1fr] gap-x-4 sm:gap-x-8">
-              {leg(text.departs, found.flight.departure)}
+              {leg(text.departs, found.flight.departure, sent === 'active' || sent === 'landed')}
               <div aria-hidden className="row-span-5 pt-9 text-green">
                 <Plane className="h-7 w-7 rotate-45 rtl:-rotate-135" />
               </div>
-              {leg(text.arrives, found.flight.arrival)}
+              {leg(text.arrives, found.flight.arrival, sent === 'landed')}
             </div>
             <p className="mt-6 border-t border-line pt-4 text-ink-2">{text.check}</p>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Phone } from 'lucide-react';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
@@ -32,6 +33,7 @@ export function StatusScreen({ title, text, children }: { title: string; text: s
             {t.contact.whatsapp}
           </a>
           <a href={telHref} className="btn btn-line">
+            <Phone className="h-5 w-5 shrink-0 text-green" aria-hidden />
             {t.contact.call}
           </a>
         </div>

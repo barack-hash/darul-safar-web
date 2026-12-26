@@ -7,6 +7,7 @@ const am: Translations = {
   footer: { copyright: '© 2026 ዳሩል ሰፈር የጉዞ እና ንግድ። መብቱ በህግ የተጠበቀ ነው።' },
 
   contact: {
+    address: 'ጦር ኃይሎች፣ ከአሙዲ ፕላዛ ፊት ለፊት፣ አዲስ አበባ',
     whatsapp: 'በዋትስአፕ ይጻፉ',
     call: 'ይደውሉልን',
     orCall: 'ወይም ይደውሉ',
@@ -39,8 +40,8 @@ const am: Translations = {
       confirm: { title: 'በቢሮአችን ያረጋግጡ', text: 'ፓስፖርትዎን ይዘው ጦር ኃይሎች ቢሮአችን በመምጣት ያረጋግጡ።' },
       travel: { title: 'ይጓዙ', text: 'ትኬትዎን እና የጉዞ ሰነዶችዎን ይቀበሉ፤ ጥያቄ ካለዎት በማንኛውም ጊዜ ይጻፉልን።' },
     },
-    office: { title: 'ቢሮአችንን ይጎብኙ', map: 'በጉግል ካርታ ይክፈቱ', drawing: 'የቦታ ምልክት ያለበት የካርታ ሥዕል' },
-    tools: { title: 'ጠቃሚ መሳሪያዎች', track: 'በረራ ይከታተሉ', convert: 'ምንዛሬ ይቀይሩ' },
+    office: { title: 'ቢሮአችንን ይጎብኙ', map: 'በጉግል ካርታ ይክፈቱ', drawing: 'የቦታ ምልክት ያለበት የካርታ ሥዕል', scale: 'ሥዕል ነው፣ ትክክለኛ መጠን አይደለም' },
+    tools: { title: 'ጠቃሚ መሳሪያዎች', track: 'በረራ ይከታተሉ', convert: 'የምንዛሬ ተመን ይመልከቱ' },
   },
 
   form: {
@@ -217,7 +218,7 @@ const am: Translations = {
     kept: 'በዚህ ስልክ ላይ ብቻ ይቀመጣል።',
     money: {
       short: 'ገንዘብ',
-      title: 'ምንዛሬ ይቀይሩ',
+      title: 'የምንዛሬ ተመን ይመልከቱ',
       amount: 'መጠን',
       from: 'ከ',
       to: 'ወደ',
@@ -249,6 +250,8 @@ const am: Translations = {
       gate: 'በር',
       departs: 'መነሻ',
       arrives: 'መድረሻ',
+      expected: 'አሁን የሚጠበቀው',
+      planned: 'የታቀደው',
       unknown: 'ገና አልታወቀም',
       check: 'ሰዓቶቹ የአየር ማረፊያው ሰዓት ናቸው፤ ሊቀየሩም ይችላሉ። ከቤት ከመውጣትዎ በፊት አየር መንገዱን ይጠይቁ።',
       status: { scheduled: 'የታቀደ', active: 'በአየር ላይ', landed: 'አርፏል', cancelled: 'ተሰርዟል', delayed: 'ዘግይቷል', diverted: 'ወደ ሌላ አየር ማረፊያ', incident: 'አየር መንገዱን ይጠይቁ' },

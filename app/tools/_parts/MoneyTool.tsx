@@ -32,8 +32,34 @@ export default function MoneyTool() {
   const answer = convert(Number(amount) || 0, from, to);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      <div className="grid content-start gap-5">
+    <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0">
+      {/* First on a phone, so the number stays in sight above the keyboard while somebody types. It keeps its place while the rates load. */}
+      <div className="min-h-24 lg:col-start-2 lg:min-h-0">
+        {failed ? (
+          <div role="alert">
+            <p className="text-lg font-semibold leading-snug">{text.error}</p>
+            <button type="button" onClick={() => void load()} className="btn btn-line mt-3">
+              <RotateCcw className="h-5 w-5 text-green" aria-hidden />
+              {text.again}
+            </button>
+          </div>
+        ) : !ready ? (
+          <p role="status" className="text-ink-2">
+            {text.loading}
+          </p>
+        ) : (
+          <p role="status">
+            <span dir="ltr" className="block text-ink-2 rtl:text-right">
+              {money(Number(amount) || 0)} {from} =
+            </span>
+            <span dir="ltr" className="mt-1 block break-words text-[clamp(2.25rem,11vw,4rem)] font-bold leading-tight tracking-tight text-green-deep rtl:text-right">
+              {answer === null ? '–' : money(answer)} <span className="text-[0.5em]">{to}</span>
+            </span>
+          </p>
+        )}
+      </div>
+
+      <div className="grid content-start gap-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <div>
           <label htmlFor="money-amount" className="label">
             {text.amount}
@@ -67,48 +93,30 @@ export default function MoneyTool() {
         </div>
       </div>
 
-      <div>
-        {failed ? (
-          <div role="alert">
-            <p className="text-lg font-semibold">{text.error}</p>
-            <button type="button" onClick={() => void load()} className="btn btn-line mt-4">
-              <RotateCcw className="h-5 w-5 text-green" aria-hidden />
-              {text.again}
-            </button>
-          </div>
-        ) : !ready ? (
-          <p role="status" className="text-ink-2">
-            {text.loading}
+      {ready && !failed ? (
+        <div className="lg:col-start-2">
+          <p className="text-ink-2 lg:mt-3">
+            {text.updated}. {day ? `${text.last.replace('{day}', showDay(day, lang))}. ` : ''}
+            {text.guide}
           </p>
-        ) : (
-          <>
-            <p role="status">
-              <span dir="ltr" className="block text-ink-2 rtl:text-right">
-                {money(Number(amount) || 0)} {from} =
-              </span>
-              <span dir="ltr" className="mt-1 block break-words font-bold tracking-tight text-[clamp(2.25rem,11vw,4rem)] leading-tight text-green-deep rtl:text-right">
-                {answer === null ? '–' : money(answer)} <span className="text-[0.5em]">{to}</span>
-              </span>
-            </p>
-            <p className="mt-3 text-ink-2">
-              {text.updated}. {day ? `${text.last.replace('{day}', showDay(day, lang))}. ` : ''}
-              {text.guide}
-            </p>
-            <h3 className="mt-8 font-semibold">{text.common}</h3>
-            <ul className="mt-2 border-t border-line">
-              {(['USD', 'SAR', 'AED'] as const).map((code) => {
-                const birr = convert(1, code, 'ETB');
-                return (
-                  <li key={code} dir="ltr" className="flex items-baseline justify-between gap-4 border-b border-line py-3">
-                    <span className="text-ink-2">1 {code}</span>
-                    <span className="font-semibold">{birr === null ? '–' : `${money(birr)} ETB`}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-      </div>
+          <h3 className="mt-8 font-semibold">{text.common}</h3>
+          <ul className="mt-2 border-t border-line">
+            {(['USD', 'SAR', 'AED'] as const).map((code) => {
+              const birr = convert(1, code, 'ETB');
+              return (
+                <li key={code} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+                  <span dir="ltr" className="text-ink-2">
+                    1 {code}
+                  </span>
+                  <span dir="ltr" className="font-semibold">
+                    {birr === null ? '–' : `${money(birr)} ETB`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -17,10 +17,10 @@ type FillProps = {
 
 /** Fills the box around it, always to all four edges. The browser takes the phone or the wide file, never both. */
 export function PictureFill({ name, alt, sizes, priority = false, quality = 75, mirror = false }: FillProps) {
-  const { phone, wide, focus, tint } = sourcesOf(name, quality);
+  const { phone, wide, focus, tint, wideFrom } = sourcesOf(name, quality);
   return (
     <picture>
-      <source media="(min-width: 768px)" srcSet={wide.srcSet} sizes={sizes} />
+      <source media={`(min-width: ${wideFrom}px)`} srcSet={wide.srcSet} sizes={sizes} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={phone.src}
@@ -31,7 +31,7 @@ export function PictureFill({ name, alt, sizes, priority = false, quality = 75, 
         fetchPriority={priority ? 'high' : undefined}
         decoding="async"
         className={`${css.fill} ${mirror ? 'rtl:-scale-x-100' : ''}`}
-        style={{ '--phone': focus[0], '--wide': focus[1], backgroundColor: tint } as CSSProperties}
+        style={{ '--phone': focus[0], '--tablet': focus[wideFrom > 768 ? 0 : 1], '--wide': focus[1], backgroundColor: tint } as CSSProperties}
       />
     </picture>
   );
