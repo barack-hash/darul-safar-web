@@ -7,8 +7,8 @@ import { createStage } from './stage';
 import { logoPoints, LOGO, SOFT } from './logo';
 
 const FAR = 1000; // sky things sit on a plane this far away; X, Y below are places on it divided by FAR
-/** the two compositions. drop = horizon below the moon's middle, from and to = the two cities at its sides, focal = lens; all in moon radii */
-export const SHAPE = { tall: { drop: 2, from: 3, to: 3, focal: 15, low: [1.3, 7], arc: 0.42, rise: 2.5 }, wide: { drop: 1.9, from: 5.2, to: 3.1, focal: 12, low: [1.4, 4.6], arc: 0.47, rise: 1.9 } };
+/** the compositions. drop = horizon below the moon's middle, from and to = the two cities at its sides, focal = lens; all in moon radii */
+export const SHAPE = { tall: { drop: 2, from: 3, to: 3, focal: 15, low: [1.3, 7], arc: 0.42, rise: 2.5 }, wide: { drop: 1.9, from: 5.2, to: 3.1, focal: 12, low: [1.4, 4.6], arc: 0.47, rise: 1.9 }, mini: { drop: 1.9, from: 90, to: 4.4, focal: 13, low: [1.2, 3.6], arc: 0, rise: 1 } };
 const DISC = 1.028, TOWN = 0.34; // size of the moon, height of the city's plateau
 
 const AIR = `
@@ -55,12 +55,13 @@ if(near&&uInk>0.){vec2 v=vec2(q.x*uMir*${LOGO.r}+${LOGO.x},${LOGO.y}-q.y*${LOGO.
  c=mix(c,mix(vec3(.984,.914,.682),vec3(.863,.706,.255),clamp(((v.x-333.)/112.+v.y/128.)*.5,0.,1.)),m.b*open*uPlaneOn);}}
 o=vec4(dither(c),1.);}`;
 
-const SEA = (half) => GLSL + RAY + AIR + seaRead(half) + `uniform sampler2D uSea,uNoise,uSoft;uniform float uTime,uForm,uR,uMir,uUnit;uniform vec2 uLow;uniform vec4 uRip[4];
+const SEA = (half) => GLSL + RAY + AIR + seaRead(half) + `uniform sampler2D uSea,uNoise,uSoft;uniform float uTime,uForm,uR,uMir,uUnit;uniform float uRing;uniform vec2 uLow;uniform vec4 uRip[4];
 void main(){vec3 d=ray();d.y=min(d.y,-1e-4);float t=uEye.y/-d.y;vec2 p=uEye.xz+d.xz*t;
 vec4 a=sea(uSea,mat2(.94,.34,-.34,.94)*p/61.),b=sea(uSea,mat2(.8,.6,-.6,.8)*p/17.3+.3),c1=sea(uSea,mat2(.6,-.8,.8,.6)*p/4.7+.7);
 vec2 sl=a.xy*mat2(.94,.34,-.34,.94)*.60+b.xy*mat2(.8,.6,-.6,.8)*.95+c1.xy*mat2(.6,-.8,.8,.6)*1.15;
 float va=dot(max(a.zw-a.xy*a.xy,0.),vec2(.18))+dot(max(b.zw-b.xy*b.xy,0.),vec2(.45))+dot(max(c1.zw-c1.xy*c1.xy,0.),vec2(.66));
-float crest=0.;for(int i=0;i<4;i++){if(uRip[i].w<=0.)continue;vec2 v=p-uRip[i].xy;float R=length(v),g=uRip[i].w,W=uRip[i].z*.10+.02,ph=(R-uRip[i].z)/W;float ring=cos(ph*2.6)*exp(-ph*ph*.22)*g;sl+=v/max(R,.01)*ring*.30;crest+=max(ring,0.);}
+float crest=0.;for(int i=0;i<4;i++){if(uRip[i].w<=0.)continue;// seen from so low a round ring would be a flat line: measured as the eye sees it, and opened up until it reads as a ring
+vec2 e=uRip[i].xy-uEye.xz,j=p-uEye.xz;float z=-e.y,h=uEye.y;vec2 v=z*vec2(j.x/-j.y-e.x/z,(h/-j.y-h/z)/max(h/z,.27));float R=length(v),g=uRip[i].w,W=uRip[i].z*.10+.02,ph=(R-uRip[i].z)/W;float ring=cos(ph*2.6)*exp(-ph*ph*.22)*g;sl+=v/max(R,.01)*ring*.30;crest+=max(ring,0.);}
 float sg=sqrt(va+.0012);vec3 n=normalize(vec3(-sl.x,1.,-sl.y)),v=-d;float ct=max(dot(v,n),.012);
 float F=.02+.98*pow(1.-ct,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));
 vec3 r=reflect(d,n);r.y=abs(r.y)+sg*.10;r=normalize(r);
@@ -68,7 +69,7 @@ vec3 c=air(r)*F*.92+vec3(.0012,.0125,.0115)*(1.-F);
 // the moon's road: which part of the sea is tilted just right to show us the moon
 vec3 h=normalize(uMoon+v);vec2 sh=-h.xz/h.y-sl;float s2=va*.8+.00055+uR*uR*.08;float D=exp(-.5*dot(sh,sh)/s2)/(6.2832*s2);
 float patchy=.55+.9*texture(uNoise,p/420.+.2).r*texture(uNoise,p/137.).g*2.2;float Fm=.02+.98*pow(1.-max(dot(h,v),0.),5.);c+=vec3(1.,.95,.80)*patchy*D*Fm*uGlow*uR*uR*21./(-d.y*6.+.34);
-c+=crest*vec3(.20,.42,.34)*(.4+.6*uGlow);
+c+=crest*vec3(.30,.56,.46)*uRing;
 // wings of light in the water
 vec2 q=(r.xy/max(-r.z,.12)-uMoon.xy/-uMoon.z)/uR;if(abs(q.x)<3.5&&q.y<2.2&&q.y>-1.4){float f=texture(uSoft,vec2(q.x*uMir+3.5,2.2-q.y)/vec2(7.,3.6)).r;c+=F*uForm*f*vec3(.20,.34,.28);}
 float hz=exp(d.y*95.);c=mix(c,air(normalize(vec3(d.x,.002,d.z)))*.93,hz*.88);
@@ -124,11 +125,11 @@ async function markMaker(gl, url) {
   } };
 }
 
-/** options.bare: leave the logo out (for the still pictures; the page lays the logo file over them). options.mini: only sea, moon and logo, no journey */
+/** options.bare: leave the logo out (the page lays the logo file over the picture). options.mini: the small scene of the error pages: only sea, moon and coast, and now and then an aircraft flies past */
 export const createScene = (canvas, options) => createStage(canvas, { logo: '/scene/logo.svg', ...options }, setup);
 
 async function setup(gl, s) {
-  const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), r = rng(11), amba = ambas(gl), [mark, soft] = await Promise.all([markMaker(gl, o.logo), picture(SOFT)]);
+  const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), r = rng(11), amba = o.mini ? noise : ambas(gl), [mark, soft] = await Promise.all([o.bare ? { fit() {} } : markMaker(gl, o.logo), picture(SOFT)]);
   const softTex = texture(gl, { data: soft }), sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = planeMesh(gl), lamp = lights(gl, 16);
   // stars: many tiny, few bright, thicker along a slanting band
   const NS = 5200, st = new Float32Array(NS * 4), sc = new Float32Array(NS * 4);
@@ -166,11 +167,11 @@ if(uPass>.5){if(b.w<.5||right<.5){gl_Position=vec4(9.);return;}p.y=-p.y-.010-.01
 gl_Position=uVP*vec4(p*${FAR}.,-${FAR}.,1.);gl_PointSize=uPx*sz;vC=vec4(mix(vec3(1.,.60,.22),vec3(1.,.86,.62),b.x*b.x)*br,b.y);}`,
   `in vec4 vC;uniform float uPass,uTime;void main(){vec2 q=gl_PointCoord*2.-1.;if(uPass>.5){float y=gl_PointCoord.y;q.x+=sin(y*34.+uTime*1.7+vC.a*20.)*.05*y;float k=exp(-q.x*q.x*180.)*exp(-y*2.6)*smoothstep(0.,.06,y)*smoothstep(1.,.7,y);k*=.55+.45*sin(y*70.-uTime*2.6+vC.a*30.);o=vec4(vC.rgb*k,0.);return;}
 float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r)*1.5,0.);}`, ['a', 'b']);
-  const line = route(gl, `uniform float uXA,uXJ,uArc,uY0;vec3 curve(float t){return vec3(mix(uXA,uXJ,t),mix(uY0,.004,t)+uArc*(.5-.5*cos(6.28318*t)),-1.)*${FAR}.;}`);
+  const line = route(gl, `uniform float uXA,uXJ,uArc,uY0,uY1;vec3 curve(float t){return vec3(mix(uXA,uXJ,t),mix(uY0,uY1,t)+uArc*(.5-.5*cos(6.28318*t)),-1.)*${FAR}.;}`);
   const veil = program(gl, FULL, 'void main(){o=vec4(0.);}');
 
   let cam, G, eyeSea = [0, 0, 0], view = {};
-  const layout = () => { const { x, y, r: rad, wide } = s.frame, k = wide ? SHAPE.wide : SHAPE.tall; G = { ...k, wide, unit: rad * s.dpr, x: x * s.dpr, y: y * s.dpr, R: 1 / k.focal }; mark.fit(G.unit); };
+  const layout = () => { const { x, y, r: rad, wide } = s.frame, k = o.mini ? SHAPE.mini : wide ? SHAPE.wide : SHAPE.tall; G = { ...k, wide, unit: rad * s.dpr, x: x * s.dpr, y: y * s.dpr, R: 1 / k.focal }; mark.fit(G.unit); };
   const curve = (t, l, rr, y0, H) => [mix(l, rr, t), mix(y0, 0.004, t) + H * (0.5 - 0.5 * Math.cos(6.28318 * t))];
 
   return {
@@ -200,14 +201,14 @@ float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r)*1.5,0.);}`, ['a', '
       const U = { ...cam.u, uMoon: moon, uMir: s.rtl ? -1 : 1, uDawn: dawn, uCity: city, uXA: l, uXJ: rr, uGlow: glow, uGR: R, uForm: form, uR: R, uSoft: softTex, uNoise: noise, uTime: T, uPlaneOn: fly ? 1 - ease(0, 0.05, k) : 1, uPx: px, uLift: lift, uRidge: tall };
       wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
       gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: mark.tex, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0 }); full();
-      const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age) * Math.min(1, age * 6)], i * 4); });
-      gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uLow: G.low, uUnit: G.unit }); full(); gl.disable(gl.SCISSOR_TEST);
+      const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age * 0.85) * Math.min(1, age * 6)], i * 4); });
+      gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: o.mini ? 1.5 : 0.8, uLow: G.low, uUnit: G.unit }); full(); gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       starP.set(U); stars.draw(gl.POINTS, [1500, 3000, NS][s.q]);
-      if (!o.mini) {
+      {
         townP.set({ ...U, uHome: fly ? 1 - 0.6 * ease(0.12, 0.2, k) * (1 - ease(0.36, 0.5, k)) : 1, uWide: wide ? 1 : near - 1, uPass: 1, uF: cam.f }); town.draw(gl.POINTS); townP.set({ uPass: 0 }); town.draw(gl.POINTS);
         const drawn = opening ? (s.open < 0.36 ? 1 : ease(0.5, 1, s.open)) : u, dim = opening ? (s.open < 0.36 ? 1 - ease(0, 0.3, s.open) : 1) : fly && k < 0.19 ? 1 - ease(0, 0.09, k) : 1;
-        if (dim > 0.01) line.draw(cam, { uXA: l, uXJ: rr, uArc: fly && k < 0.19 ? G.arc * R : H, uY0: y0, uA: 0, uB: Math.max(0.001, fly && k < 0.19 ? 1 : drawn), uW: (wide ? 9 : 7) * s.dpr, uHot: fly ? ease(0.3, 0.46, k) : 1 - back, uBase: dim * 0.6 * (fly && k > 0.19 ? 0.4 + 0.6 * ease(0.26, 0.42, k) : 1), uTime: T, uCol: [1, 0.66, 0.22] });
+        if (dim > 0.01 && !o.mini) line.draw(cam, { uXA: l, uXJ: rr, uArc: fly && k < 0.19 ? G.arc * R : H, uY0: y0, uY1: 0.004, uA: 0, uB: Math.max(0.001, fly && k < 0.19 ? 1 : drawn), uW: (wide ? 9 : 7) * s.dpr, uHot: fly ? ease(0.3, 0.46, k) : 1 - back, uBase: dim * 0.6 * (fly && k > 0.19 ? 0.4 + 0.6 * ease(0.26, 0.42, k) : 1), uTime: T, uCol: [1, 0.66, 0.22] });
       }
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); if (!o.bare) { dustP.set({ ...U, uSpan: wide ? [0.62, 0.5] : [0.3, 0.46], uAir: 0.9 - 0.75 * ease(0.4, 1, dawn), uWind: fly ? k : 0, uHomeAt: [l, y0], uStream: fly ? 1 : 0, uGone: fly ? ease(0.13, 0.19, k) : 0 }); dust.draw(gl.POINTS, [1200, 1800, n][s.q]); }
       if (fly && k > 0.175) {
@@ -217,6 +218,15 @@ float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r)*1.5,0.);}`, ['a', '
         const fwd = V.norm([1, dy, mix(-0.5, 0.32, ease(0.2, 0.9, k))]), pos = [p0[0] * FAR, (p0[1] + 0.004) * FAR, -FAR], S = s.dpr * (wide ? 1.25 : 1), seen = shown * (1 - gone);
         const bits = plane.draw(cam, { pos, fwd, up: [0, 1, 0.42], size, bank: mix(0.16, -0.12, ease(0.2, 0.8, k)), uKey: V.norm([0.05, 0.62, -0.32]), uKeyC: [1.35, 1.3, 1.12], uFill: [0.74, 0.82, 0.79], uWarm: V.scale([0.9, 0.4, 0.16], 0.08 + dawn * 0.22), uSkyC: [0.26, 0.42, 0.36], uCabin: 1, uHaze: 1 - seen, uHazeC: [0.10 + 0.55 * dawn, 0.09 + 0.27 * dawn, 0.07 + 0.13 * dawn] });
         const bl = Math.max(0, Math.sin(T * 5.2)) ** 24, calm = 0.35 + 0.65 * ease(0.26, 0.4, k); lamp.draw(cam, [[...bits.left, 16 * S, 0.9, 0.1, 0.06, 0], [...bits.right, 16 * S, 0.1, 0.8, 0.35, 0], [...bits.tail, 30 * S, bl, bl, bl, 1], [...bits.nose, 42 * S, 0.66 * calm, 0.68 * calm, 0.58 * calm, 0.6]].map((q) => { q[4] *= seen; q[5] *= seen; q[6] *= seen; return q; }));
+      }
+      if (o.mini) {
+        // one aircraft at a time, low over the water, with five quiet seconds between two flights
+        const half = s.cw / 2 / s.frame.r + 2.5, trip = (half * 2) / 1.35, t = T % (trip + 5), x = (t * 1.35 - half) * R, y = 0.46 * R + Math.sin(T * 0.5) * 0.012 * R;
+        if (t < trip) {
+          line.draw(cam, { uXA: x - 7 * R, uXJ: x - 0.3 * R, uArc: 0, uY0: y, uY1: y, uW: 5 * s.dpr, uHot: 0.8, uBase: 0, uTime: T, uCol: [1, 0.66, 0.22] });
+          const bits = plane.draw(cam, { pos: [x * FAR, y * FAR, -FAR], fwd: V.norm([1, 0.05, 0.1]), up: [0, 1, 0.42], size: FAR * R * 0.95, bank: 0, uKey: V.norm([0.05, 0.62, -0.32]), uKeyC: [1.35, 1.3, 1.12], uFill: [0.74, 0.82, 0.79], uWarm: [0.1, 0.05, 0.02], uSkyC: [0.26, 0.42, 0.36], uCabin: 1, uHaze: 0, uHazeC: [0, 0, 0] }), bl = Math.max(0, Math.sin(T * 5.2)) ** 24;
+          lamp.draw(cam, [[...bits.tail, 20 * s.dpr, bl, bl, bl, 1], [...bits.nose, 24 * s.dpr, 0.66, 0.68, 0.58, 0.6]]);
+        }
       }
       if (f < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, f); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); veil.set({}); full(); }
       const on = (x, y) => { const q = cam.project([x * FAR, y * FAR, -FAR]); return [q[0] / s.dpr, (s.h - q[1]) / s.dpr]; }, m = on(0, moonY);

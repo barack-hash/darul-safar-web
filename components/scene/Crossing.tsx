@@ -115,7 +115,7 @@ export default function Crossing({ labels, className = '', children }: CrossingP
         <div className={`wrap ${css.row}`} data-on={step !== 'still' || undefined}>
           <button type="button" className={css.fly} disabled={step === 'still'} onClick={() => (flying ? scene.current?.skip() : scene.current?.play())}>
             <span className={css.round}>
-              <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="currentColor" className={flying ? '' : 'rtl:-scale-x-100'}>
+              <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="currentColor" className="rtl:-scale-x-100">
                 {flying ? <path d="M6 5.5v13a.6.6 0 0 0 .95.5L15 13.2v5.1c0 .4.3.7.7.7h1.6c.4 0 .7-.3.7-.7V5.7c0-.4-.3-.7-.7-.7h-1.6c-.4 0-.7.3-.7.7v5.1L6.95 5A.6.6 0 0 0 6 5.5Z" /> : <path d="M2.6 19.2h18.8v1.9H2.6zM21.9 9.3a1.6 1.6 0 0 0-2-1.1l-5.1 1.4L8.2 3.4l-1.9.5 4 6.9-4.8 1.3-1.9-1.5-1.4.4 1.8 3.1.7 1.2 16.1-4.3a1.6 1.6 0 0 0 1.1-1.7Z" />}
               </svg>
             </span>
