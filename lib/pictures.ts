@@ -26,7 +26,7 @@ const list = {
   'visas-hero': {
     phone: new URL('../pictures/visas-hero-phone.jpg', import.meta.url),
     wide: new URL('../pictures/visas-hero-wide.jpg', import.meta.url),
-    focus: ['50% 0%', '100% 45%'],
+    focus: ['50% 0%', '100% 100%'],
     tint: '#04231c',
   },
   'tools-hero': {

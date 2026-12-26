@@ -15,23 +15,51 @@
   }
 }
 
-/* The dark cover between a top picture and the words on it. It always starts in full brand green, so the picture has no visible edge. */
-.shade {
+/* The dark cover between a top picture and the words on it: strong only where words stand (white on it reaches at least 4.5:1).
+   Phones: it hangs on the words, so it is right for every language and length. Wider screens: it comes from the side of the words.
+   There it starts in full brand green, so the picture has no visible edge. */
+.words {
   --n: 4 35 28;
+  position: relative;
+}
+
+.words::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgb(var(--n) / 0.1), rgb(var(--n) / 0.18) 22%, rgb(var(--n) / 0.8) 46%, rgb(var(--n) / 0.94) 70%, rgb(var(--n)));
+  z-index: -1;
+  inset: -2.75rem 0 -20rem;
+  background: linear-gradient(to bottom, transparent, rgb(var(--n) / 0.32) 1.25rem, rgb(var(--n) / 0.71) 2.8rem, rgb(var(--n) / 0.78) 6rem, rgb(var(--n) / 0.93) 9.5rem, rgb(var(--n)) 15rem);
+}
+
+.shade {
+  display: none;
 }
 
 @media (min-width: 768px) {
+  .words::before {
+    display: none;
+  }
+
   .shade {
+    --n: 4 35 28;
     --to: right;
+    --before: 0px; /* how far from the edge of the screen the picture starts */
+    --end: calc(max(0px, 50vw - 38.75rem) + 45rem - var(--before)); /* where the longest headline ends */
+    display: block;
+    position: absolute;
+    inset: 0;
     background:
-      linear-gradient(to top, rgb(var(--n) / 0.9), rgb(var(--n) / 0.45) 30%, transparent 62%),
-      linear-gradient(to var(--to), rgb(var(--n)), rgb(var(--n) / 0.86) 26%, rgb(var(--n) / 0.5) 52%, transparent 80%);
+      linear-gradient(to top, rgb(var(--n) / 0.45), transparent 26%),
+      linear-gradient(to var(--to), rgb(var(--n)), rgb(var(--n) / 0.8) calc(var(--end) * 0.55), rgb(var(--n) / 0.64) var(--end), transparent calc(var(--end) + 12rem));
   }
 
   :global([dir='rtl']) .shade {
     --to: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shade {
+    --before: 28vw;
   }
 }

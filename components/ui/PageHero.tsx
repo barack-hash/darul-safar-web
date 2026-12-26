@@ -34,21 +34,25 @@ export default function PageHero({ picture, alt, title, subtitle, whatsappMessag
         <PictureFill name={picture} alt={alt} sizes="(min-width: 1024px) 72vw, 100vw" quality={60} priority mirror />
         <div className={css.shade} />
       </div>
-      <div className="wrap pb-10 pt-44 md:pt-36 lg:pb-16">
-        <h1 className="h-hero max-w-3xl">{title}</h1>
-        {subtitle ? <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{subtitle}</p> : null}
-        {children ?? (
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
-              <WhatsAppIcon className="h-6 w-6 shrink-0" />
-              {t.contact.whatsapp}
-            </a>
-            <a href={telHref} className="btn btn-glass">
-              <Phone className="h-5 w-5 shrink-0" aria-hidden />
-              {t.contact.call}
-            </a>
-          </div>
-        )}
+      {/* The space above the words is where the picture is seen. */}
+      <div aria-hidden className="h-44 shrink-0 md:h-36" />
+      <div className={css.words}>
+        <div className="wrap pb-10 lg:pb-16">
+          <h1 className="h-hero max-w-3xl">{title}</h1>
+          {subtitle ? <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{subtitle}</p> : null}
+          {children ?? (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
+                <WhatsAppIcon className="h-6 w-6 shrink-0" />
+                {t.contact.whatsapp}
+              </a>
+              <a href={telHref} className="btn btn-glass">
+                <Phone className="h-5 w-5 shrink-0" aria-hidden />
+                {t.contact.call}
+              </a>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
