@@ -1,0 +1,37 @@
+/* Stands on all four edges of its box. `max-width: none`: Tailwind limits pictures to 100%, which rounds down on some screens. */
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--phone);
+}
+
+@media (min-width: 768px) {
+  .fill {
+    object-position: var(--wide);
+  }
+}
+
+/* The dark cover between a top picture and the words on it. It always starts in full brand green, so the picture has no visible edge. */
+.shade {
+  --n: 4 35 28;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(var(--n) / 0.1), rgb(var(--n) / 0.18) 22%, rgb(var(--n) / 0.8) 46%, rgb(var(--n) / 0.94) 70%, rgb(var(--n)));
+}
+
+@media (min-width: 768px) {
+  .shade {
+    --to: right;
+    background:
+      linear-gradient(to top, rgb(var(--n) / 0.9), rgb(var(--n) / 0.45) 30%, transparent 62%),
+      linear-gradient(to var(--to), rgb(var(--n)), rgb(var(--n) / 0.86) 26%, rgb(var(--n) / 0.5) 52%, transparent 80%);
+  }
+
+  :global([dir='rtl']) .shade {
+    --to: left;
+  }
+}

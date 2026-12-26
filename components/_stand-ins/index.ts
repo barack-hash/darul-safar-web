@@ -8,5 +8,7 @@
 //   export { default as Photo } from '@/components/ui/Photo';
 //
 // and delete stand-ins.tsx. The props are described in contracts.ts; keep that file for its types or move them.
-export { BoardingPass, Crossing, LightCourt, PageHero, Passport, Photo } from './stand-ins';
+export { BoardingPass, Crossing, LightCourt, Passport } from './stand-ins';
+export { default as PageHero } from '@/components/ui/PageHero';
+export { default as Photo } from '@/components/ui/Photo';
 export type * from './contracts';
