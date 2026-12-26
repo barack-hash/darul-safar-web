@@ -19,6 +19,13 @@ export const MAX_PEOPLE = 99;
 /** The staff portal refuses a longer line. */
 export const MAX_LINE_LENGTH = 120;
 
+// Written as codes, because these signs cannot be seen. Not in here: U+200C and U+200D, which some alphabets need inside a word.
+const LINE_BREAKS = / *[\t\n\v\f\r\u0085\u2028\u2029][\t\n\v\f\r\u0085\u2028\u2029 ]*/g;
+const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+/** What somebody typed or pasted, on one line and without hidden control signs or signs that turn text around. */
+export const cleanText = (value: string): string => value.replace(LINE_BREAKS, ' ').replace(HIDDEN, '').trim();
+
 /** Accept local and international formats: digits with optional +, spaces, dashes or brackets. */
 export function isValidPhone(phone: string): boolean {
   return phone.length <= 40 && /^\+?[0-9]{8,15}$/.test(phone.replace(/[\s\-()]/g, ''));

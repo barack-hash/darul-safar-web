@@ -4,7 +4,7 @@ import { ArrowDown, BriefcaseBusiness, Check, FileText, GraduationCap, HeartPuls
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
-import { isValidPhone, isVisa, VISA_TIMES, VISA_TIMES_FOR_STAFF, VISA_TYPES, type VisaTime, type VisaType } from '@/lib/booking';
+import { cleanText, isValidPhone, isVisa, VISA_TIMES, VISA_TIMES_FOR_STAFF, VISA_TYPES, type VisaTime, type VisaType } from '@/lib/booking';
 import { isVisaPlace, QUICK_VISA_PLACES, typedName, VISA_PLACES } from '@/lib/places';
 import { focusFirstProblem, NameField, PhoneField, RobotField, SendButton } from './fields';
 import { ask, show, useAsk } from './jump';
@@ -24,7 +24,7 @@ export const visaPlaceForStaff = (place: string) => (isVisaPlace(place) ? en.vis
 export function visaStage(draft: VisaDraft): 0 | 1 | 2 | 3 {
   if (!draft.place) return 0;
   if (!draft.type || !draft.when) return 1;
-  return draft.name.trim() && isValidPhone(draft.phone.trim()) ? 3 : 2;
+  return cleanText(draft.name) && isValidPhone(cleanText(draft.phone)) ? 3 : 2;
 }
 
 const choice = (on: boolean) =>
@@ -81,8 +81,8 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
     if (!draft.place || changing) return ask(form.current?.querySelector('button') ?? null);
     if (!draft.type) return ask(find('visa-types')?.querySelector('button') ?? null);
     if (!draft.when) return ask(find('visa-times')?.querySelector('button') ?? null);
-    if (!draft.name.trim()) return ask(find('visa-name'));
-    if (!isValidPhone(draft.phone.trim())) return ask(find('visa-phone'));
+    if (!cleanText(draft.name)) return ask(find('visa-name'));
+    if (!isValidPhone(cleanText(draft.phone))) return ask(find('visa-phone'));
     ask(form.current?.querySelector<HTMLElement>('[type=submit]') ?? null);
   });
 
@@ -108,8 +108,8 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const name = draft.name.trim();
-    const phone = draft.phone.trim();
+    const name = cleanText(draft.name);
+    const phone = cleanText(draft.phone);
     const visa = { place: draft.place, type: draft.type as VisaType, when: draft.when as VisaTime };
     if (!isVisa(visa)) return;
     if (!name || !isValidPhone(phone)) {
@@ -220,8 +220,8 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
         {/* Never a tick here: only the message after sending says that it is done. */}
         <Step n={3} title={text.reach} open={!choosing && stage >= 2} done={false}>
           <div className="grid gap-5 sm:grid-cols-2">
-            <NameField id="visa-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={tried && !draft.name.trim() ? t.form.nameMissing : undefined} />
-            <PhoneField id="visa-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={tried && !isValidPhone(draft.phone.trim()) ? t.form.phoneWrong : undefined} />
+            <NameField id="visa-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={tried && !cleanText(draft.name) ? t.form.nameMissing : undefined} />
+            <PhoneField id="visa-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={tried && !isValidPhone(cleanText(draft.phone)) ? t.form.phoneWrong : undefined} />
           </div>
           <RobotField value={website} onChange={setWebsite} />
           <div className="mt-6">

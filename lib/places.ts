@@ -40,6 +40,6 @@ export function typedName(place: string): string | null {
 
 /** Letters only (any alphabet), spaces, dots, dashes and apostrophes: no links, no numbers. */
 export function cleanPlace(name: string): string {
-  const letters = name.normalize('NFC').replace(/[^\p{L}\p{M}\s.'’-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const letters = name.normalize('NFC').replace(/[^\p{L}\p{M}\u200c\u200d\s.'’-]/gu, ' ').replace(/\s+/g, ' ').trim();
   return Array.from(letters).slice(0, MAX_PLACE).join('').trim();
 }

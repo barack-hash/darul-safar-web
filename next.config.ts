@@ -6,6 +6,7 @@ const OFFICE_MAP_URL =
   'https://www.google.com/maps/search/?api=1&query=9.0130844,38.7173773';
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     // The only sizes and qualities that are made. lib/pictures.ts uses the same numbers.

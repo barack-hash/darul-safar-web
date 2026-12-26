@@ -4,7 +4,7 @@ import { ArrowLeftRight, ArrowRight, ArrowUpDown, CalendarCheck, CalendarDays, P
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
-import { flightProblems, isValidPhone, type FlightDetails, type FlightProblem } from '@/lib/booking';
+import { cleanText, flightProblems, isValidPhone, type FlightDetails, type FlightProblem } from '@/lib/booking';
 import { addDays, staffDay, today } from '@/lib/days';
 import { AIRPORT_CODES, AIRPORTS, isAirport, QUICK_AIRPORTS, typedName } from '@/lib/places';
 import { DayField, FieldError, focusFirstProblem, NameField, PeopleField, PhoneField, RobotField, SendButton } from './fields';
@@ -47,21 +47,21 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
     const name = tried ? names.find((one) => problems.includes(one)) : undefined;
     return name && text.errors[name];
   };
-  const nameError = tried && !draft.name.trim() ? t.form.nameMissing : undefined;
-  const phoneError = tried && !isValidPhone(draft.phone.trim()) ? t.form.phoneWrong : undefined;
+  const nameError = tried && !cleanText(draft.name) ? t.form.nameMissing : undefined;
+  const phoneError = tried && !isValidPhone(cleanText(draft.phone)) ? t.form.phoneWrong : undefined;
 
   // The first question without an answer; after the last one, the button. After sending: what happened.
   useAsk(() => {
     if (state !== 'idle') return show(document.getElementById('flight-inquiry'));
     const open = flightProblems(details(draft), today())[0];
-    const field = open ? { from: 'from', to: 'to', same: 'to', depart: 'depart', departPast: 'depart', back: 'back', backEarly: 'back', people: 'people' }[open] : !draft.name.trim() ? 'name' : !isValidPhone(draft.phone.trim()) ? 'phone' : '';
+    const field = open ? { from: 'from', to: 'to', same: 'to', depart: 'depart', departPast: 'depart', back: 'back', backEarly: 'back', people: 'people' }[open] : !cleanText(draft.name) ? 'name' : !isValidPhone(cleanText(draft.phone)) ? 'phone' : '';
     ask(field ? document.getElementById(`flight-${field}`) : (form.current?.querySelector<HTMLElement>('[type=submit]') ?? null));
   });
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const name = draft.name.trim();
-    const phone = draft.phone.trim();
+    const name = cleanText(draft.name);
+    const phone = cleanText(draft.phone);
     const flight = details(draft);
     if (flightProblems(flight, today()).length || !name || !isValidPhone(phone)) {
       setTried(true);

@@ -4,7 +4,7 @@ import { FileText, MoonStar, Phone, Plane, UserRound, type LucideIcon } from 'lu
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { BOOK_NOW_SERVICES, isValidPhone, SERVICE_NAMES_FOR_STAFF, type BookNowService } from '@/lib/booking';
+import { BOOK_NOW_SERVICES, cleanText, isValidPhone, SERVICE_NAMES_FOR_STAFF, type BookNowService } from '@/lib/booking';
 import { PHONE_DISPLAY, telHref } from '@/lib/site';
 import { focusFirstProblem, NameField, PhoneField, RobotField, SendButton } from './forms/fields';
 import { useDraft, useSending } from './forms/requests';
@@ -60,8 +60,8 @@ function OpenForm({ onClose, initialService }: Omit<BookNowModalProps, 'isOpen'>
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const name = draft.name.trim();
-    const phone = draft.phone.trim();
+    const name = cleanText(draft.name);
+    const phone = cleanText(draft.phone);
     if (!name || !isValidPhone(phone)) {
       setTried(true);
       focusFirstProblem(form.current);
@@ -106,8 +106,8 @@ function OpenForm({ onClose, initialService }: Omit<BookNowModalProps, 'isOpen'>
                 })}
               </div>
             </fieldset>
-            <NameField id="book-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={tried && !draft.name.trim() ? t.form.nameMissing : undefined} />
-            <PhoneField id="book-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={tried && !isValidPhone(draft.phone.trim()) ? t.form.phoneWrong : undefined} />
+            <NameField id="book-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={tried && !cleanText(draft.name) ? t.form.nameMissing : undefined} />
+            <PhoneField id="book-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={tried && !isValidPhone(cleanText(draft.phone)) ? t.form.phoneWrong : undefined} />
             <RobotField value={website} onChange={setWebsite} />
             <SendButton busy={false}>{text.send}</SendButton>
             <a href={telHref} className="-mt-2 inline-flex min-h-11 items-center justify-center gap-2 font-semibold text-green-deep">
