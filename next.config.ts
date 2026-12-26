@@ -1,9 +1,9 @@
 import type { NextConfig } from 'next';
 
 // Where www.darulsafar.com/map sends visitors.
-// Replace with the exact Google Maps pin of the office when ready.
+// The office pin, taken by the owner on 2026-12-26.
 const OFFICE_MAP_URL =
-  'https://www.google.com/maps/search/?api=1&query=9.0136318,38.7175245';
+  'https://www.google.com/maps/search/?api=1&query=9.0130844,38.7173773';
 
 const nextConfig: NextConfig = {
   images: {
