@@ -58,7 +58,7 @@ function Tools({ open }: { open: ToolName | null }) {
               <button
                 type="button"
                 aria-pressed={on}
-                aria-label={open ? text.title : undefined}
+                aria-label={open ? `${text.short}: ${text.title}` : undefined}
                 onClick={() => choose(name)}
                 className={
                   open

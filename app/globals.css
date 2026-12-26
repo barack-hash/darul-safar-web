@@ -52,6 +52,14 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5.5rem;
+    /* The bar at the thumb never covers what the keyboard goes to. */
+    scroll-padding-bottom: 6.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-bottom: 1.5rem;
+    }
   }
 
   body {

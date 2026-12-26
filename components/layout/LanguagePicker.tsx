@@ -10,6 +10,7 @@ export function LanguagePicker({ light }: { light: boolean }) {
   const { lang, setLang } = useLanguage();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const short = LANG_NAMES.find(([code]) => code === lang)?.[2];
 
   useEffect(() => {
@@ -18,7 +19,9 @@ export function LanguagePicker({ light }: { light: boolean }) {
       if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
     };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', escape);
@@ -31,6 +34,7 @@ export function LanguagePicker({ light }: { light: boolean }) {
   return (
     <div ref={box} className="relative">
       <button
+        ref={button}
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
@@ -51,6 +55,7 @@ export function LanguagePicker({ light }: { light: boolean }) {
                 onClick={() => {
                   setLang(code);
                   setOpen(false);
+                  button.current?.focus({ preventScroll: true });
                 }}
                 className={`flex min-h-12 w-full items-center justify-between rounded-xl px-3.5 text-start text-base font-semibold ${lang === code ? 'bg-green-soft text-green-deep' : 'hover:bg-sunk'}`}
               >

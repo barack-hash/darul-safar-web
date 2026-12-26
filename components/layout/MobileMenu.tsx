@@ -10,10 +10,10 @@ import { PAGES, type PageKey } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
-type MobileMenuProps = { current: PageKey | null; onClose: () => void; word: string; onPress: () => void };
+type MobileMenuProps = { current: PageKey | null; onClose: () => void; /** Closed with the keyboard: the cursor goes back to the menu button. */ onEscape: () => void; word: string; onPress: () => void };
 
 /** Fills the screen under the header: large rows with a picture, a word and what it is for. */
-export function MobileMenu({ current, onClose, word, onPress }: MobileMenuProps) {
+export function MobileMenu({ current, onClose, onEscape, word, onPress }: MobileMenuProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
   const sheet = useRef<HTMLDivElement>(null);
@@ -22,7 +22,7 @@ export function MobileMenu({ current, onClose, word, onPress }: MobileMenuProps)
     const before = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onEscape();
     };
     // Turned to landscape or a larger window: the full header is back.
     const wide = window.matchMedia('(min-width: 1024px)');
@@ -34,7 +34,7 @@ export function MobileMenu({ current, onClose, word, onPress }: MobileMenuProps)
       wide.removeEventListener('change', onClose);
       document.removeEventListener('keydown', escape);
     };
-  }, [onClose]);
+  }, [onClose, onEscape]);
 
   return (
     <div ref={sheet} id="site-menu" className="sheet-in fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col overflow-y-auto overscroll-contain bg-white px-5 pb-6 pt-2 text-ink lg:hidden">

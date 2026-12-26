@@ -39,6 +39,10 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const opener = useRef<Element | null>(null);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const escapeMenu = useCallback(() => {
+    setMenuOpen(false);
+    document.querySelector<HTMLElement>('[data-menu-button]')?.focus({ preventScroll: true });
+  }, []);
 
   // The form is not part of the first load. When it cannot be fetched (weak connection), WhatsApp opens instead.
   const book = useCallback((wanted: BookNowServiceName) => {
@@ -57,7 +61,12 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   const closeBook = useCallback(() => {
     setService(null);
-    if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
+    // When the window is gone. The button that opened it can be gone too, with the menu it was in: then to the menu button.
+    window.setTimeout(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const back = opener.current instanceof HTMLElement && opener.current !== document.body && opener.current.isConnected ? opener.current : document.querySelector<HTMLElement>('[data-menu-button]');
+      back?.focus({ preventScroll: true });
+    }, 60);
   }, []);
 
   useEffect(() => {
@@ -96,7 +105,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   // The pages in the menu start with a dark picture; the header lies over it until the visitor scrolls.
   const over = current !== null && !scrolled && !menuOpen;
-  const pictureSeen = useOnScreen('#main > section:first-child', pathname, current !== null) && current !== null;
+  const pictureSeen = useOnScreen('#main > section:first-of-type', pathname, current !== null) && current !== null;
 
   // Air tickets and Visas have their own form. There the main button goes to that form, and is quiet or away while the form can be seen.
   const own = current === 'ticketing' ? t.flights.send : current === 'visas' ? t.visas.send : null;
@@ -117,12 +126,15 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         {SHELL_TEXTS[lang].skip}
       </a>
       <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
-      {menuOpen ? <MobileMenu current={current} onClose={closeMenu} word={mainWord} onPress={pressInMenu} /> : null}
-      <main id="main" className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
+      {menuOpen ? <MobileMenu current={current} onClose={closeMenu} onEscape={escapeMenu} word={mainWord} onPress={pressInMenu} /> : null}
+      {/* While the menu covers the page, the keyboard stays in the menu and the bar above it. */}
+      <main id="main" inert={menuOpen} className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
         {children}
       </main>
-      <Footer />
-      <ThumbBar word={mainWord} away={formSeen} onPress={mainPress} />
+      <div inert={menuOpen}>
+        <Footer />
+      </div>
+      <ThumbBar word={mainWord} away={formSeen || menuOpen} onPress={mainPress} />
       {BookForm ? <BookForm isOpen={service !== null} onClose={closeBook} initialService={service ?? lastService} /> : null}
     </div>
   );

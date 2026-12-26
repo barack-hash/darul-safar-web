@@ -14,6 +14,7 @@ export function Sheet({ title, tall = false, onClose, children }: { title: strin
   useEffect(() => {
     const dialog = box.current;
     if (!dialog) return;
+    const before = document.activeElement;
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else dialog.setAttribute('open', '');
@@ -24,6 +25,11 @@ export function Sheet({ title, tall = false, onClose, children }: { title: strin
     document.documentElement.style.overflow = 'hidden';
     return () => {
       document.documentElement.style.overflow = overflow;
+      // Back to the button that opened it, unless the page has already put the cursor somewhere.
+      window.requestAnimationFrame(() => {
+        const now = document.activeElement;
+        if ((!now || now === document.body) && before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+      });
     };
   }, []);
 
