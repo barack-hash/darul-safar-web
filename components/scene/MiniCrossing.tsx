@@ -80,3 +80,16 @@ export default function MiniCrossing({ labels, className = '' }: MiniCrossingPro
     </div>
   );
 }
+
+/** The same picture without the live sea, for a calm page such as a business card. */
+export function MiniStill({ className = '' }: { className?: string }) {
+  return (
+    <div className={`on-dark ${css.box} ${className}`}>
+      <picture>
+        <source type="image/avif" srcSet="/scene/mini.avif" />
+        <img src="/scene/mini.webp" alt="" className={css.still} />
+      </picture>
+      <img src="/scene/logo.svg" alt="" width={706} height={352} className={css.logo} />
+    </div>
+  );
+}

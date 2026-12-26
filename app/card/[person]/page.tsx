@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Mail, MapPin, Phone, UserPlus } from 'lucide-react';
+import { CardPage, CardRow } from '@/components/card/CardPage';
+import { MiniStill } from '@/components/scene/MiniCrossing';
 import { COMPANY_NAME, cardNames, findCard } from '@/lib/cards';
 import { MAP_PATH, OFFICE_ADDRESS } from '@/lib/site';
 
@@ -24,70 +25,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const rowClass =
-  'flex min-h-14 items-center gap-4 px-5 py-3 text-slate-950 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700';
-
-export default async function CardPage({ params }: Props) {
+export default async function PersonPage({ params }: Props) {
   const { person } = await params;
   const card = findCard(person);
   if (!card) notFound();
 
   return (
-    <div dir="ltr" lang="en" className="mx-auto w-full max-w-md px-4 pb-16 pt-6">
-      <article className="overflow-hidden rounded-3xl bg-white shadow-[0_18px_55px_rgba(15,23,42,0.10)]">
-        <header className="bg-emerald-900 px-6 pb-7 pt-8 text-center text-white">
-          <Image src="/logo-mark-white.png" alt="" width={243} height={120} priority className="mx-auto h-16 w-auto" />
-          <h1 className="mt-5 font-headline text-3xl font-extrabold tracking-tight">
-            {card.firstName} {card.lastName}
-          </h1>
-          <p className="mt-1 text-base text-emerald-100">{card.jobTitle}</p>
-          <p className="mt-3 text-sm font-semibold">{COMPANY_NAME}</p>
-        </header>
-
-        <div className="p-5">
-          <a
-            href={`/card/${person}/contact.vcf`}
-            className="flex min-h-14 items-center justify-center gap-2.5 rounded-2xl bg-emerald-700 px-6 text-lg font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-          >
-            <UserPlus className="h-5 w-5 shrink-0" aria-hidden />
-            Save contact
-          </a>
-        </div>
-
-        <ul className="divide-y divide-slate-100 border-t border-slate-100">
-          {card.phones.map((phone) => (
-            <li key={phone.e164}>
-              <a href={`tel:${phone.e164}`} className={rowClass}>
-                <Phone className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden />
-                <span>
-                  <span className="block font-semibold">{phone.display}</span>
-                  <span className="block text-sm text-slate-600">{phone.label}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-          {card.emails.map((email) => (
-            <li key={email.address}>
-              <a href={`mailto:${email.address}`} className={rowClass}>
-                <Mail className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block break-words font-semibold">{email.address}</span>
-                  <span className="block text-sm text-slate-600">{email.label}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href={MAP_PATH} className={rowClass}>
-              <MapPin className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden />
-              <span>
-                <span className="block font-semibold">Find our office</span>
-                <span className="block text-sm text-slate-600">{OFFICE_ADDRESS}</span>
-              </span>
-            </a>
-          </li>
-        </ul>
-      </article>
-    </div>
+    <CardPage
+      scene={<MiniStill className="[--mini-h:12.5rem]" />}
+      title={`${card.firstName} ${card.lastName}`}
+      text={card.jobTitle}
+      action={
+        <a href={`/card/${person}/contact.vcf`} className="btn btn-gold w-full !min-h-14 text-lg">
+          <UserPlus className="h-6 w-6 shrink-0" aria-hidden />
+          Save contact
+        </a>
+      }
+    >
+      {card.phones.map((phone) => (
+        <CardRow key={phone.e164} href={`tel:${phone.e164}`} icon={Phone} title={phone.display} note={phone.label} />
+      ))}
+      {card.emails.map((email) => (
+        <CardRow key={email.address} href={`mailto:${email.address}`} icon={Mail} title={email.address} note={email.label} />
+      ))}
+      <CardRow href={MAP_PATH} icon={MapPin} title="Find our office" note={OFFICE_ADDRESS} />
+    </CardPage>
   );
 }
