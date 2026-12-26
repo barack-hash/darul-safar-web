@@ -4,10 +4,12 @@ import { ArrowLeftRight, ArrowRight, ArrowUpDown, CalendarCheck, CalendarDays, P
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
-import { flightProblems, isValidPhone, type FlightDetails, type FlightProblem } from '@/lib/booking';
+import { cleanText, flightProblems, isValidPhone, type FlightDetails, type FlightProblem } from '@/lib/booking';
 import { addDays, staffDay, today } from '@/lib/days';
 import { AIRPORT_CODES, AIRPORTS, isAirport, QUICK_AIRPORTS, typedName } from '@/lib/places';
-import { DayField, FieldError, focusFirstProblem, NameField, PeopleField, PhoneField, RobotField, SendButton } from './fields';
+import { FieldError } from './FieldError';
+import { DayField, focusFirstProblem, NameField, PeopleField, PhoneField, RobotField, SendButton } from './fields';
+import { ask, show, useAsk } from './jump';
 import { PlaceSheet } from './PlaceSheet';
 import { useSending } from './requests';
 import { SentPanel } from './SentPanel';
@@ -46,13 +48,21 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
     const name = tried ? names.find((one) => problems.includes(one)) : undefined;
     return name && text.errors[name];
   };
-  const nameError = tried && !draft.name.trim() ? t.form.nameMissing : undefined;
-  const phoneError = tried && !isValidPhone(draft.phone.trim()) ? t.form.phoneWrong : undefined;
+  const nameError = tried && !cleanText(draft.name) ? t.form.nameMissing : undefined;
+  const phoneError = tried && !isValidPhone(cleanText(draft.phone)) ? t.form.phoneWrong : undefined;
+
+  // The first question without an answer; after the last one, the button. After sending: what happened.
+  useAsk(() => {
+    if (state !== 'idle') return show(document.getElementById('flight-inquiry'));
+    const open = flightProblems(details(draft), today())[0];
+    const field = open ? { from: 'from', to: 'to', same: 'to', depart: 'depart', departPast: 'depart', back: 'back', backEarly: 'back', people: 'people' }[open] : !cleanText(draft.name) ? 'name' : !isValidPhone(cleanText(draft.phone)) ? 'phone' : '';
+    ask(field ? document.getElementById(`flight-${field}`) : (form.current?.querySelector<HTMLElement>('[type=submit]') ?? null));
+  });
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const name = draft.name.trim();
-    const phone = draft.phone.trim();
+    const name = cleanText(draft.name);
+    const phone = cleanText(draft.phone);
     const flight = details(draft);
     if (flightProblems(flight, today()).length || !name || !isValidPhone(phone)) {
       setTried(true);
@@ -114,7 +124,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
   return (
     <>
     <form ref={form} onSubmit={submit} noValidate className="grid gap-6">
-      <div>
+      <div data-question>
         <div className="relative rounded-2xl border-[1.5px] border-field">
           {/* The route: a dot, a dotted line, a ring */}
           <span aria-hidden className="absolute start-[1.1875rem] top-9 h-3 w-3 -translate-y-1/2 rounded-full bg-green" />
@@ -168,7 +178,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
         })}
       </fieldset>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div data-question className="grid gap-5 sm:grid-cols-2">
         <DayField
           id="flight-depart"
           label={text.leave}
@@ -185,7 +195,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
         <PeopleField id="flight-people" label={text.people} icon={UsersRound} value={draft.people} onChange={(people) => change({ people })} error={wrong('people')} />
       </div>
 
-      <div className="border-t border-line pt-6">
+      <div data-question className="-scroll-mt-4 border-t border-line pt-6">
         <h3 className="h-card">{text.you}</h3>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <NameField id="flight-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={nameError} />

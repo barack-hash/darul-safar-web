@@ -70,7 +70,7 @@ export const OFFLINE_TEXTS: Record<Lang, { call: string; whatsapp: string; noNet
     noNet: 'Interneetii malee bilbiluun ni danda’ama.',
     back: 'Interneetiin deebi’eera. Fuulli banamaa jira…',
     still: 'Ammas interneetiin hin jiru. Yaaluu itti fufna.',
-    pack: 'Hamma sanatti: Umraaf maal akka qabattan',
+    pack: 'Hamma sanatti: Umrah dhaaf maal akka qabattan',
   },
   ar: {
     call: 'اتصل بنا',

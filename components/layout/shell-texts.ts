@@ -7,6 +7,8 @@ type ShellTexts = {
   call: string;
   callShort: string;
   whatsapp: string;
+  /** Under the icon in the bar at the thumb */
+  whatsappShort: string;
   map: string;
   privacy: string;
   skip: string;
@@ -24,11 +26,12 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'Call us',
     callShort: 'Call',
     whatsapp: 'Message us on WhatsApp',
+    whatsappShort: 'WhatsApp',
     map: 'Open the map',
     privacy: 'Privacy',
     skip: 'Go to the main text',
     tagline: 'Flights, visas and Umrah from Addis Ababa.',
-    about: { ticketing: 'Ask for a flight price', visas: 'Prepare your papers', pilgrimage: 'Plan your journey', tools: 'Track a flight, change money, check the time' },
+    about: { ticketing: 'Ask for a flight price', visas: 'Prepare your papers', pilgrimage: 'Plan your journey', tools: 'Track a flight, see the exchange rate, check the time' },
   },
   am: {
     openMenu: 'ማውጫ ክፈት',
@@ -37,11 +40,12 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'ይደውሉልን',
     callShort: 'ይደውሉ',
     whatsapp: 'በዋትስአፕ ይጻፉልን',
+    whatsappShort: 'ዋትስአፕ',
     map: 'ካርታውን ይክፈቱ',
     privacy: 'የግል መረጃ',
     skip: 'ወደ ዋናው ጽሑፍ ሂድ',
     tagline: 'በረራ፣ ቪዛ እና ዑምራ ከአዲስ አበባ።',
-    about: { ticketing: 'የበረራ ዋጋ ይጠይቁ', visas: 'ወረቀትዎን ያዘጋጁ', pilgrimage: 'ጉዞዎን ያቅዱ', tools: 'በረራ ይከታተሉ፣ ገንዘብ ይመንዝሩ፣ ሰዓት ይመልከቱ' },
+    about: { ticketing: 'የበረራ ዋጋ ይጠይቁ', visas: 'ወረቀትዎን ያዘጋጁ', pilgrimage: 'ጉዞዎን ያቅዱ', tools: 'በረራ ይከታተሉ፣ የምንዛሬ ተመንና ሰዓት ይመልከቱ' },
   },
   om: {
     openMenu: 'Baafata bani',
@@ -50,11 +54,12 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'Nuuf bilbilaa',
     callShort: 'Bilbilaa',
     whatsapp: 'WhatsApp irratti nuuf barreessaa',
+    whatsappShort: 'WhatsApp',
     map: 'Kaartaa bani',
     privacy: 'Odeeffannoo dhuunfaa',
     skip: 'Gara barreeffama ijootti darbi',
-    tagline: 'Balalii, viizaa fi Umraa Finfinnee irraa.',
-    about: { ticketing: 'Gatii balalii gaafadhaa', visas: 'Waraqaa keessan qopheessaa', pilgrimage: 'Imala keessan karoorfadhaa', tools: 'Balalii hordofaa, maallaqa jijjiiraa, sa’aatii ilaalaa' },
+    tagline: 'Balalii, viizaa fi Umrah Finfinnee irraa.',
+    about: { ticketing: 'Gatii balalii gaafadhaa', visas: 'Waraqaa keessan qopheessaa', pilgrimage: 'Imala keessan karoorfadhaa', tools: 'Balalii hordofaa, gatii sharafaa fi sa’aatii ilaalaa' },
   },
   ar: {
     openMenu: 'افتح القائمة',
@@ -63,11 +68,12 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     call: 'اتصل بنا',
     callShort: 'اتصل',
     whatsapp: 'راسلنا على واتساب',
+    whatsappShort: 'واتساب',
     map: 'افتح الخريطة',
     privacy: 'الخصوصية',
     skip: 'انتقل إلى النص الرئيسي',
     tagline: 'رحلات جوية وتأشيرات وعمرة من أديس أبابا.',
-    about: { ticketing: 'اسأل عن سعر الرحلة', visas: 'جهّز أوراقك', pilgrimage: 'خطط لرحلتك', tools: 'تتبع رحلة، حوّل العملة، اعرف الوقت' },
+    about: { ticketing: 'اسأل عن سعر الرحلة', visas: 'جهّز أوراقك', pilgrimage: 'خطط لرحلتك', tools: 'تتبع رحلة، اعرف سعر الصرف والوقت' },
   },
 };
 

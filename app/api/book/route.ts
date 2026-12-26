@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import en from '@/context/translations/en';
 import {
+  cleanText,
   flightLine,
   flightProblems,
   isBookNowService,
@@ -67,9 +68,13 @@ function alreadySent(key: string): Promise<boolean> | undefined {
 const reply = (ok: boolean, status: number) =>
   NextResponse.json({ ok }, { status, headers: { 'Cache-Control': 'no-store' } });
 
-const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Takes control signs out of every text of the request, also inside `flight` and `visa`, before anything is checked. */
+const cleanAll = (value: unknown): unknown =>
+  typeof value === 'string' ? cleanText(value) : isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, inside]) => [key, cleanAll(inside)])) : value;
 
 /** The short line for staff, or null when a detail is wrong. Built here, so a visitor cannot write into it freely. */
 function staffLine(service: BookNowService, body: Record<string, unknown>): string | null {
@@ -119,7 +124,7 @@ export async function POST(request: NextRequest) {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!isObject(parsed)) return reply(false, 400);
-    body = parsed;
+    body = cleanAll(parsed) as Record<string, unknown>;
   } catch {
     return reply(false, 400);
   }

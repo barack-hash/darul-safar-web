@@ -7,6 +7,7 @@ const om: Translations = {
   footer: { copyright: '© 2026 Darul Safar Travel & Trading. Mirgi hunduu eeggamaadha.' },
 
   contact: {
+    address: 'Torhailoch, fuuldura Amoudi Plaza, Finfinnee',
     whatsapp: 'WhatsApp nuuf barreessaa',
     call: 'Nuuf bilbilaa',
     orCall: 'Yookaan bilbilaa',
@@ -39,8 +40,8 @@ const om: Translations = {
       confirm: { title: 'Waajjiratti mirkaneessaa', text: 'Paaspoortii keessan qabattanii waajjira keenya Torhailoch dhufuun mirkaneessaa.' },
       travel: { title: 'Imalaa', text: 'Tikeetii fi sanadoota imalaa keessan fudhadhaa; gaaffii yoo qabaattan yeroo kamiyyuu nuuf barreessaa.' },
     },
-    office: { title: 'Waajjira keenya daawwadhaa', map: 'Google Maps irratti bani', drawing: 'Fakkii kaartaa mallattoo bakkaa qabu' },
-    tools: { title: 'Meeshaalee fayyadan', track: 'Balalii hordofaa', convert: 'Maallaqa jijjiiraa' },
+    office: { title: 'Waajjira keenya daawwadhaa', map: 'Google Maps irratti bani', drawing: 'Fakkii kaartaa mallattoo bakkaa qabu', scale: 'Fakkii dha, safara dhugaa miti' },
+    tools: { title: 'Meeshaalee fayyadan', track: 'Balalii hordofaa', convert: 'Gatii sharafaa ilaalaa' },
   },
 
   form: {
@@ -122,10 +123,11 @@ const om: Translations = {
     times: { '30-days': 'Guyyoota 30 itti aanan', '3-months': 'Ji’oota 3 keessatti', later: 'Booda ykn bara dhufu' },
     send: 'Gargaarsa viizaa gaafadhaa',
     decides: 'Viizaa kan kennu embaasii ykn qoonsilaa dha, Darul Safar miti.',
-    passport: { title: 'Tarkaanfiiwwan viizaa keessanii', example: 'Fakkeenya, paaspoortii dhugaa miti', where: 'Biyya', what: 'Viizaa', reach: 'Qophaa’e' },
+    passport: { title: 'Tarkaanfiiwwan viizaa keessanii', example: 'Fakkeenya, paaspoortii dhugaa miti', where: 'Biyya', what: 'Gosa viizaa', reach: 'Lakkoofsa keessan', sent: 'Ergameera' },
     papers: {
       title: 'Waraqaa isin barbaachisu',
       general: 'Waraqaa viizaa baay’eef barbaachisu',
+      count: { one: '{country}: waraqaa {n}', two: '{country}: waraqaa {n}', few: '{country}: waraqaa {n}', many: '{country}: waraqaa {n}' },
       hint: 'Kan qabdan mallatteessaa.',
       changes: 'Seerri jijjiiramuu danda’a. Osoo hin iyyatin dura nu gaafadhaa.',
       ask: 'Waa’ee tarree kanaa gaafadhaa',
@@ -135,7 +137,7 @@ const om: Translations = {
       other: 'Waraqaa biroo',
       passportText: 'Yoo xiqqaate ji’oota 6 dabalataaf kan tajaajilu.',
       sets: {
-        saudiUmrah: { photos: 'Suuraa haaraa 2 duuba adii qabu.', money: 'Umraaf yeroo baay’ee hin barbaachisu.', other: 'Kaardii talaallii (meningitis, yellow fever).' },
+        saudiUmrah: { photos: 'Suuraa haaraa 2 duuba adii qabu.', money: 'Umrah dhaaf yeroo baay’ee hin barbaachisu.', other: 'Kaardii talaallii (meningitis, yellow fever).' },
         saudiWork: { photos: 'Suuraa haaraa 2 duuba adii qabu.', money: 'Hin barbaachisu.', other: 'Gabaasa yaalaa fi waliigaltee hojii.' },
         dubaiTourist: { photos: 'Suuraa 1 hanga paaspoortii.', money: 'Ibsa baankii ji’oota 3 darbanii.', other: 'Karoora balalii fi qabannoo hoteelaa.' },
         schengen: { photos: 'Hanga Schengen, 35 x 45 mm.', money: 'Ibsa baankii ji’oota 6 darbanii.', other: 'Inshuraansii imalaa fi karoora imalaa.' },
@@ -216,7 +218,7 @@ const om: Translations = {
     kept: 'Bilbila kana qofa irra tura.',
     money: {
       short: 'Maallaqa',
-      title: 'Maallaqa jijjiiraa',
+      title: 'Gatii sharafaa ilaalaa',
       amount: 'Hanga',
       from: 'Irraa',
       to: 'Gara',
@@ -248,6 +250,8 @@ const om: Translations = {
       gate: 'Balbala',
       departs: 'Ka’umsa',
       arrives: 'Gahumsa',
+      expected: 'Amma kan eegamu',
+      planned: 'Kan karoorfame',
       unknown: 'Hin beekamne',
       check: 'Sa’aatiin kun sa’aatii buufata xiyyaaraa ti, jijjiiramuus danda’a. Manaa osoo hin ba’in dura daandii xiyyaaraa gaafadhaa.',
       status: { scheduled: 'Karoorfame', active: 'Qilleensa irra', landed: 'Qubateera', cancelled: 'Haqameera', delayed: 'Tureera', diverted: 'Gara buufata biraa', incident: 'Daandii xiyyaaraa gaafadhaa' },
@@ -263,7 +267,7 @@ const om: Translations = {
   },
 
   privacy: {
-    title: 'Odeeffannoo keessan fi akkaataa itti fayyadamnu',
+    title: 'Odeeffannoo dhuunfaa keessan',
     intro: 'Fuulli kun beekaatii gabaabaa dha. Marsariitii kana yeroo fayyadamtan maal akka olkeenyu ibsa.',
     what: {
       title: 'Maal olkeenya',

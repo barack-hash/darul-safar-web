@@ -4,7 +4,7 @@ import { MapPin, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { LogoMark } from '@/components/brand/LogoMark';
 import { useLanguage } from '@/context/LanguageContext';
-import { MAP_PATH, OFFICE_ADDRESS, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
+import { MAP_PATH, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 import { PAGES } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -12,6 +12,8 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 const STAFF_PORTAL_URL = process.env.NEXT_PUBLIC_STAFF_PORTAL_URL ?? 'https://dar-al-safar.eiqora.com/login';
 
 const way = 'flex min-h-16 items-center gap-4 rounded-2xl border border-white/15 px-4 py-3 transition-colors hover:border-gold';
+// Equal boxes, so the words of the three lines start at the same place.
+const icon = 'grid w-7 shrink-0 place-items-center text-gold';
 
 /** The three ways to reach the office, every page, and the staff sign-in. */
 export function Footer() {
@@ -19,7 +21,7 @@ export function Footer() {
   const text = SHELL_TEXTS[lang];
   return (
     <footer className="on-dark bg-night text-white">
-      <div className="wrap pb-28 pt-12 lg:pb-10 lg:pt-16">
+      <div className="wrap pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-12 lg:pb-10 lg:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
             <LogoMark size={88} title="Darul Safar" planeColor="var(--color-gold)" className="h-[88px] w-auto" />
@@ -29,13 +31,17 @@ export function Footer() {
           <ul className="grid gap-3">
             <li>
               <a href={whatsappUrl('Salam Darul Safar, I have a question.')} target="_blank" rel="noopener noreferrer" className={way}>
-                <WhatsAppIcon className="h-7 w-7 shrink-0 text-gold" />
+                <span className={icon}>
+                  <WhatsAppIcon className="h-7 w-7" />
+                </span>
                 <span className="font-semibold">{text.whatsapp}</span>
               </a>
             </li>
             <li>
               <a href={telHref} className={way}>
-                <Phone className="h-6 w-6 shrink-0 text-gold" aria-hidden />
+                <span className={icon}>
+                  <Phone className="h-6 w-6" aria-hidden />
+                </span>
                 <span className="font-semibold">
                   {text.call}{' '}
                   <span dir="ltr" className="whitespace-nowrap">
@@ -46,10 +52,12 @@ export function Footer() {
             </li>
             <li>
               <a href={MAP_PATH} target="_blank" rel="noopener noreferrer" className={way}>
-                <MapPin className="h-6 w-6 shrink-0 text-gold" aria-hidden />
+                <span className={icon}>
+                  <MapPin className="h-6 w-6" aria-hidden />
+                </span>
                 <span className="min-w-0">
                   <span className="block font-semibold">{text.map}</span>
-                  <span className="block text-[15px] leading-snug text-white/75">{OFFICE_ADDRESS}</span>
+                  <span className="block text-[15px] leading-snug text-white/75">{t.contact.address}</span>
                 </span>
               </a>
             </li>

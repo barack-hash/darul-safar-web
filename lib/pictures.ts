@@ -10,6 +10,8 @@ type Picture = {
   wide: URL;
   /** Which part must stay visible when the picture is cut, "left top" in percent: phone, then wide. */
   focus?: [phone: string, wide: string];
+  /** The phone file also on tablets, up to 1023 px, because there the wide file loses its subject. */
+  tablet?: 'phone';
   /** Colour of the box until the picture is there. */
   tint: string;
   /** A drawing (svg) is sent as it is. */
@@ -27,6 +29,7 @@ const list = {
     phone: new URL('../pictures/visas-hero-phone.jpg', import.meta.url),
     wide: new URL('../pictures/visas-hero-wide.jpg', import.meta.url),
     focus: ['50% 0%', '100% 100%'],
+    tablet: 'phone',
     tint: '#04231c',
   },
   'tools-hero': {
@@ -65,10 +68,10 @@ const WIDE_WIDTHS = [256, 384, 640, 828, 1080, 1280, 1536];
 const copy = (file: string, width: number, quality: number) => `/_next/image?url=${encodeURIComponent(file)}&w=${width}&q=${quality}`;
 
 export function sourcesOf(name: PictureName, quality: 60 | 75) {
-  const { phone, wide, focus, tint, drawing } = PICTURES[name];
+  const { phone, wide, focus, tint, drawing, tablet } = PICTURES[name];
   const set = (url: URL, widths: number[]) => {
     const file = url.toString();
     return drawing ? { src: file, srcSet: file } : { src: copy(file, widths[widths.length - 2], quality), srcSet: widths.map((w) => `${copy(file, w, quality)} ${w}w`).join(', ') };
   };
-  return { phone: set(phone ?? wide, PHONE_WIDTHS), wide: set(wide, WIDE_WIDTHS), focus: focus ?? ['50% 50%', '50% 50%'], tint };
+  return { phone: set(phone ?? wide, PHONE_WIDTHS), wide: set(wide, WIDE_WIDTHS), focus: focus ?? ['50% 50%', '50% 50%'], tint, wideFrom: tablet ? 1024 : 768 };
 }

@@ -14,10 +14,14 @@ type HeaderProps = {
   over: boolean;
   menuOpen: boolean;
   onMenu: () => void;
-  onBook: () => void;
+  /** The main button: "Book Now", or on a page with its own form "Ask for a price". */
+  word: string;
+  /** Only an outline while the page shows another main button: the gold one on the top picture, or the one of the form. */
+  quiet: boolean;
+  onPress: () => void;
 };
 
-export function Header({ current, over, menuOpen, onMenu, onBook }: HeaderProps) {
+export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }: HeaderProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
   return (
@@ -48,8 +52,8 @@ export function Header({ current, over, menuOpen, onMenu, onBook }: HeaderProps)
 
         <div className="flex items-center gap-1 lg:gap-3">
           <LanguagePicker light={over} />
-          <button type="button" onClick={onBook} className={`btn btn-sm !hidden lg:!inline-flex ${over ? 'btn-gold' : 'btn-green'}`}>
-            {t.hero.cta}
+          <button type="button" onClick={onPress} className={`btn btn-sm !hidden lg:!inline-flex ${over ? 'btn-glass' : quiet ? 'btn-line' : 'btn-green'}`}>
+            {word}
           </button>
           <button
             type="button"

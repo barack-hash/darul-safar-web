@@ -1,14 +1,15 @@
 "use client";
 
-import { BriefcaseBusiness, Check, GraduationCap, HeartPulse, Luggage, MoonStar, Phone, Search, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowDown, BriefcaseBusiness, Check, FileText, GraduationCap, HeartPulse, Luggage, MoonStar, Phone, Search, UserRound, type LucideIcon } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import en from '@/context/translations/en';
-import { isValidPhone, isVisa, VISA_TIMES, VISA_TIMES_FOR_STAFF, VISA_TYPES, type VisaTime, type VisaType } from '@/lib/booking';
+import { cleanText, isValidPhone, isVisa, VISA_TIMES, VISA_TIMES_FOR_STAFF, VISA_TYPES, type VisaTime, type VisaType } from '@/lib/booking';
 import { isVisaPlace, QUICK_VISA_PLACES, typedName, VISA_PLACES } from '@/lib/places';
 import { focusFirstProblem, NameField, PhoneField, RobotField, SendButton } from './fields';
+import { ask, show, useAsk } from './jump';
 import { PlaceSheet } from './PlaceSheet';
-import { useSending } from './requests';
+import type { useSending } from './requests';
 import { SentPanel } from './SentPanel';
 
 export type VisaDraft = { place: string; type: VisaType | ''; when: VisaTime | ''; name: string; phone: string; have: string[] };
@@ -23,16 +24,16 @@ export const visaPlaceForStaff = (place: string) => (isVisaPlace(place) ? en.vis
 export function visaStage(draft: VisaDraft): 0 | 1 | 2 | 3 {
   if (!draft.place) return 0;
   if (!draft.type || !draft.when) return 1;
-  return draft.name.trim() && isValidPhone(draft.phone.trim()) ? 3 : 2;
+  return cleanText(draft.name) && isValidPhone(cleanText(draft.phone)) ? 3 : 2;
 }
 
 const choice = (on: boolean) =>
   `rounded-2xl border-[1.5px] text-start font-semibold leading-snug transition-colors ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong bg-white hover:border-green'}`;
 
-function Step({ n, title, open, done, action, children }: { n: number; title: string; open: boolean; done: boolean; action?: ReactNode; children?: ReactNode }) {
+function Step({ n, title, open, done, action, note, children }: { n: number; title: string; open: boolean; done: boolean; action?: ReactNode; note?: ReactNode; children?: ReactNode }) {
   const { t } = useLanguage();
   return (
-    <section aria-labelledby={`visa-step-${n}`} className="border-t border-line py-6 first:border-0 first:pt-0 last:pb-0">
+    <section data-question aria-labelledby={`visa-step-${n}`} className="-scroll-mt-4 border-t border-line py-6 first:scroll-mt-0 first:border-0 first:pt-0 last:pb-0">
       <div className="flex min-h-11 items-center gap-4">
         <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-lg font-bold ${done ? 'border-green bg-green text-white' : open ? 'border-green text-green' : 'border-line-strong text-muted'}`}>
           {done ? <Check className="h-6 w-6" /> : n}
@@ -43,15 +44,16 @@ function Step({ n, title, open, done, action, children }: { n: number; title: st
         </h3>
         {action}
       </div>
-      {open ? <div className="mt-5">{children}</div> : null}
+      {note}
+      {open ? <div className="mt-4 md:mt-5">{children}</div> : null}
     </section>
   );
 }
 
-type Props = { draft: VisaDraft; change: (part: Partial<VisaDraft>) => void; forget: () => void; clear: () => void };
+type Props = { /** how many papers the list below asks for */ papers: number; draft: VisaDraft; change: (part: Partial<VisaDraft>) => void; clear: () => void; sending: ReturnType<typeof useSending> };
 
 /** One step at a time: the country, then the visa and the time, then who is asking. */
-export default function VisaForm({ draft, change, forget, clear }: Props) {
+export default function VisaForm({ papers, draft, change, clear, sending }: Props) {
   const { t } = useLanguage();
   const text = t.visas;
   const form = useRef<HTMLFormElement>(null);
@@ -59,7 +61,7 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
   const [changing, setChanging] = useState(false);
   const [tried, setTried] = useState(false);
   const [website, setWebsite] = useState('');
-  const { state, message, send, retry, reset } = useSending('visa', forget);
+  const { state, message, send, retry, reset } = sending;
   const stage = visaStage(draft);
 
   const options = useMemo(() => VISA_PLACES.map((code) => ({ value: code, name: t.visaPlaces[code], also: en.visaPlaces[code] })), [t]);
@@ -69,8 +71,28 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
     window.requestAnimationFrame(() => {
       const title = document.getElementById(`visa-step-${n}`);
       title?.focus({ preventScroll: true });
-      title?.scrollIntoView({ block: 'nearest' });
+      show(title?.closest('[data-question]') ?? null);
     });
+
+  // The first question without an answer; after the last one, the button. After sending: what happened.
+  useAsk(() => {
+    const find = (id: string) => document.getElementById(id);
+    if (state !== 'idle') return show(find('visa-inquiry'));
+    if (!draft.place || changing) return ask(form.current?.querySelector('button') ?? null);
+    if (!draft.type) return ask(find('visa-types')?.querySelector('button') ?? null);
+    if (!draft.when) return ask(find('visa-times')?.querySelector('button') ?? null);
+    if (!cleanText(draft.name)) return ask(find('visa-name'));
+    if (!isValidPhone(cleanText(draft.phone))) return ask(find('visa-phone'));
+    ask(form.current?.querySelector<HTMLElement>('[type=submit]') ?? null);
+  });
+
+  const amount = papers === 1 ? 'one' : papers === 2 ? 'two' : papers <= 10 ? 'few' : 'many';
+  // English says "the United States".
+  const countText = text.papers.count[amount].replace('{n}', String(papers)).replace('{country}', (placeName ?? '').replace(/^United /, 'the United '));
+  const showPapers = () => {
+    document.getElementById('visa-papers-title')?.focus({ preventScroll: true });
+    show(document.getElementById('visa-papers'));
+  };
 
   const pickPlace = (place: string) => {
     // Umrah visas are only for Saudi Arabia. The ticks belong to the list of the old country.
@@ -86,8 +108,8 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const name = draft.name.trim();
-    const phone = draft.phone.trim();
+    const name = cleanText(draft.name);
+    const phone = cleanText(draft.phone);
     const visa = { place: draft.place, type: draft.type as VisaType, when: draft.when as VisaTime };
     if (!isVisa(visa)) return;
     if (!name || !isValidPhone(phone)) {
@@ -133,12 +155,21 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
               </button>
             )
           }
+          note={
+            choosing || !placeName ? null : (
+              <button type="button" onClick={showPapers} className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-green-soft px-4 py-2 text-start font-semibold leading-snug text-green-deep transition-colors hover:bg-[#d3ebdf]">
+                <FileText className="h-6 w-6 shrink-0 text-green" strokeWidth={1.75} aria-hidden />
+                <span className="min-w-0 flex-1">{countText}</span>
+                <ArrowDown className="h-5 w-5 shrink-0 text-green" aria-hidden />
+              </button>
+            )
+          }
         >
-          <ul className="grid gap-2.5 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-2.5">
             {QUICK_VISA_PLACES.map((code) => (
               <li key={code}>
-                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-3 px-3 py-2`}>
-                  <span aria-hidden className="code grid h-11 w-11 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-[15px] text-green">
+                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-2 px-2.5 py-2 text-[15px] min-[380px]:text-base sm:gap-3 sm:px-3`}>
+                  <span aria-hidden className="code grid h-9 w-9 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-[13px] text-green sm:h-11 sm:w-11 sm:text-[15px]">
                     {code}
                   </span>
                   <span className="min-w-0">{t.visaPlaces[code]}</span>
@@ -146,8 +177,8 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-3 px-3 py-2`}>
-                <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-soft text-green">
+              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-2 px-2.5 py-2 text-[15px] min-[380px]:text-base sm:gap-3 sm:px-3`}>
+                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green sm:h-11 sm:w-11">
                   <Search className="h-5 w-5" />
                 </span>
                 {text.otherCountry}
@@ -157,7 +188,7 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
         </Step>
 
         <Step n={2} title={text.what} open={!choosing} done={stage >= 2 && !choosing}>
-          <ul className={`grid grid-cols-2 gap-2.5 ${draft.place === 'SA' ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
+          <ul id="visa-types" className={`grid grid-cols-2 gap-2.5 ${draft.place === 'SA' ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
             {VISA_TYPES.filter((type) => type !== 'Umrah' || draft.place === 'SA').map((type) => {
               const Icon = ICONS[type];
               return (
@@ -170,24 +201,27 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
               );
             })}
           </ul>
-          <p id="visa-when" className="label mt-6">
-            {text.when}
-          </p>
-          <ul aria-labelledby="visa-when" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            {VISA_TIMES.map((when) => (
-              <li key={when}>
-                <button type="button" aria-pressed={draft.when === when} onClick={() => pick({ when })} className={`${choice(draft.when === when)} min-h-12 w-full px-4 py-2.5`}>
-                  {text.times[when]}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div data-question className="mt-6">
+            <p id="visa-when" className="label">
+              {text.when}
+            </p>
+            <ul id="visa-times" aria-labelledby="visa-when" className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              {VISA_TIMES.map((when) => (
+                <li key={when}>
+                  <button type="button" aria-pressed={draft.when === when} onClick={() => pick({ when })} className={`${choice(draft.when === when)} min-h-12 w-full px-4 py-2.5`}>
+                    {text.times[when]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Step>
 
-        <Step n={3} title={text.reach} open={!choosing && stage >= 2} done={stage === 3 && !choosing}>
+        {/* Never a tick here: only the message after sending says that it is done. */}
+        <Step n={3} title={text.reach} open={!choosing && stage >= 2} done={false}>
           <div className="grid gap-5 sm:grid-cols-2">
-            <NameField id="visa-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={tried && !draft.name.trim() ? t.form.nameMissing : undefined} />
-            <PhoneField id="visa-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={tried && !isValidPhone(draft.phone.trim()) ? t.form.phoneWrong : undefined} />
+            <NameField id="visa-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={tried && !cleanText(draft.name) ? t.form.nameMissing : undefined} />
+            <PhoneField id="visa-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={tried && !isValidPhone(cleanText(draft.phone)) ? t.form.phoneWrong : undefined} />
           </div>
           <RobotField value={website} onChange={setWebsite} />
           <div className="mt-6">

@@ -49,7 +49,9 @@
 
 .shadow {
   position: absolute;
-  inset: 55% 8% 0;
+  top: 55%;
+  bottom: 0;
+  width: min(84%, 20rem);
   border-radius: 50%;
   background: rgb(4 35 28 / 40%);
   filter: blur(22px);
@@ -171,6 +173,26 @@
   color: #3f4d60;
 }
 
+/* the one tick: the request is saved */
+.sent {
+  --tilt: -7deg;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.3125rem;
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2.5px solid currentcolor;
+  border-radius: 0.625rem;
+  box-shadow: inset 0 0 0 2px #f3ecd6, inset 0 0 0 3px currentcolor;
+  color: #065f46;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transform: rotate(var(--tilt));
+  animation: press 0.5s 0.15s cubic-bezier(0.5, 0, 0.8, 0.5) backwards;
+}
+
 /* the way in three steps */
 .way {
   position: relative;
@@ -196,13 +218,18 @@
   border: 2px solid #8a7d52;
   border-radius: 50%;
   background: #f3ecd6;
-  color: #fff;
-  transition: background 0.3s ease 0.5s, border-color 0.3s ease 0.5s;
+  color: #566377;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.3s ease 0.5s, border-color 0.3s ease 0.5s, color 0.3s ease 0.5s;
 }
 
 .way i[data-done] {
   border-color: #047857;
   background: #047857;
+  color: #fff;
 }
 
 /* three places for stamps on the page */
@@ -330,8 +357,107 @@
   }
 }
 
+/* Phones: a small passport, so the first question of the form is on the first screen. The stamps are flat there, with the picture beside the word. */
+@media (max-width: 767px) {
+  .scene {
+    padding-block: 0.25rem 0.5rem;
+  }
+
+  .sway {
+    max-width: 17.5rem;
+  }
+
+  .book {
+    height: 11rem;
+  }
+
+  .front,
+  .inside {
+    padding: 0.5rem;
+  }
+
+  .sign {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .title {
+    font-size: 0.9375rem;
+  }
+
+  .example {
+    margin-top: 0.25rem;
+    line-height: 1.3;
+  }
+
+  .way {
+    margin-top: 0.75rem;
+  }
+
+  .spot {
+    width: 7.375rem;
+    height: 2.875rem;
+  }
+
+  .spot:nth-child(1) {
+    top: 0.5rem;
+    inset-inline-start: 0.375rem;
+  }
+
+  .spot:nth-child(2) {
+    top: 3.75rem;
+    inset-inline-end: 0.25rem;
+  }
+
+  .spot:nth-child(3) {
+    bottom: 0.5rem;
+    inset-inline-start: 0.375rem;
+  }
+
+  .stamp {
+    --tilt: -5deg;
+    flex-direction: row;
+    gap: 0.3125rem;
+    padding: 0.125rem 0.375rem;
+  }
+
+  /* a very long typed country: two lines, the whole name stands in the form */
+  .word {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .spot:nth-child(2) .stamp {
+    --tilt: 4deg;
+  }
+
+  .spot:nth-child(3) .stamp {
+    --tilt: -3deg;
+  }
+
+  .spot:nth-child(1)[data-done] .stamp {
+    border-radius: 99px;
+  }
+
+  .spot:nth-child(1)[data-done] .word {
+    max-width: 100%;
+  }
+
+  .spot:nth-child(3)[data-done] .stamp {
+    border-radius: 1.25rem 0.5rem;
+  }
+
+  :global([lang="om"]) .title {
+    font-size: 0.875rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sway,
+  .sent,
   .spot[data-done] .stamp {
     animation: none;
   }

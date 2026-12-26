@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { BOOK_NOW_EVENT, openWhatsApp, type BookNowServiceName } from '@/lib/site';
+import { BOOK_NOW_EVENT, openWhatsApp, requestAsk, type BookNowServiceName } from '@/lib/site';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { MobileMenu } from './MobileMenu';
@@ -14,8 +14,21 @@ import { ThumbBar } from './ThumbBar';
 type BookForm = ComponentType<{ isOpen: boolean; onClose: () => void; initialService?: BookNowServiceName }>;
 const loadBookForm = () => import('@/components/BookNowModal').then((module) => module.default as BookForm);
 
+/** Is this part of the page on the screen, under the top bar? `first` is the answer until the browser has looked. */
+function useOnScreen(find: string, pathname: string, first: boolean): boolean {
+  const [seen, setSeen] = useState(first);
+  useEffect(() => {
+    const part = document.querySelector(find);
+    if (!part) return setSeen(false);
+    const watch = new IntersectionObserver((all) => setSeen(all[all.length - 1].isIntersecting), { rootMargin: '-64px 0px 0px' });
+    watch.observe(part);
+    return () => watch.disconnect();
+  }, [find, pathname]);
+  return seen;
+}
+
 export default function SiteShell({ children }: { children: ReactNode }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const pathname = usePathname() || '/';
   const current = pageOf(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -83,7 +96,19 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   // The pages in the menu start with a dark picture; the header lies over it until the visitor scrolls.
   const over = current !== null && !scrolled && !menuOpen;
-  const bookHere = () => book(serviceOf(current));
+  const pictureSeen = useOnScreen('#main > section:first-child', pathname, current !== null) && current !== null;
+
+  // Air tickets and Visas have their own form. There the main button goes to that form, and is quiet or away while the form can be seen.
+  const own = current === 'ticketing' ? t.flights.send : current === 'visas' ? t.visas.send : null;
+  const formSeen = useOnScreen('[data-request-form]', pathname, own !== null) && own !== null;
+  const mainWord = own ?? t.hero.cta;
+  const mainPress = own ? requestAsk : () => book(serviceOf(current));
+  const pressInMenu = () => {
+    if (!own) return mainPress();
+    // The page can move again only when the menu is gone.
+    setMenuOpen(false);
+    window.setTimeout(requestAsk, 60);
+  };
 
   return (
     // clip, not hidden: hidden would make this a scroll box and break anything sticky inside.
@@ -91,13 +116,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <a href="#main" className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
         {SHELL_TEXTS[lang].skip}
       </a>
-      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} onBook={bookHere} />
-      {menuOpen ? <MobileMenu current={current} onClose={closeMenu} onBook={bookHere} /> : null}
+      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} quiet={pictureSeen || formSeen} onPress={mainPress} />
+      {menuOpen ? <MobileMenu current={current} onClose={closeMenu} word={mainWord} onPress={pressInMenu} /> : null}
       <main id="main" className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
         {children}
       </main>
       <Footer />
-      <ThumbBar onBook={bookHere} />
+      <ThumbBar word={mainWord} away={formSeen} onPress={mainPress} />
       {BookForm ? <BookForm isOpen={service !== null} onClose={closeBook} initialService={service ?? lastService} /> : null}
     </div>
   );

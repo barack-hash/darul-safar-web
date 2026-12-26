@@ -11,6 +11,12 @@
 
 @media (min-width: 768px) {
   .fill {
+    object-position: var(--tablet);
+  }
+}
+
+@media (min-width: 1024px) {
+  .fill {
     object-position: var(--wide);
   }
 }
@@ -62,5 +68,12 @@
   :lang(om) .title {
     margin-inline-end: -0.75rem;
     letter-spacing: -0.033em;
+  }
+}
+
+/* Phones, on a page that starts with a form. It includes the 4rem of the top bar. */
+@media (max-width: 767px) {
+  .low {
+    height: clamp(6.5rem, 18vh, 11rem);
   }
 }
