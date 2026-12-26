@@ -3,6 +3,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { dayIn } from '@/lib/days';
 
 // None of the three changes its clocks in summer, so the difference is always the same.
 const CITIES = [
@@ -22,13 +23,12 @@ export default function ClockTool() {
     return () => clearInterval(timer);
   }, []);
 
-  const show = (zone: string, how: Intl.DateTimeFormatOptions, locale = lang === 'en' ? 'en-GB' : lang) =>
-    now ? new Intl.DateTimeFormat(`${locale}-u-ca-gregory-nu-latn`, { ...how, timeZone: zone }).format(now) : '';
+  const show = (zone: string, how: Intl.DateTimeFormatOptions) => (now ? new Intl.DateTimeFormat('en-US', { ...how, timeZone: zone }).format(now) : '');
 
   return (
     <ul className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
       {CITIES.map(({ id, zone, ahead }) => {
-        const hour = Number(show(zone, { hour: '2-digit', hourCycle: 'h23' }, 'en-GB'));
+        const hour = Number(show(zone, { hour: '2-digit', hourCycle: 'h23' }));
         const light = hour >= 6 && hour < 18;
         const Icon = light ? Sun : Moon;
         return (
@@ -38,10 +38,10 @@ export default function ClockTool() {
               {text[id]}
             </h3>
             <p dir="ltr" className="row-span-2 font-bold tracking-tight text-[clamp(1.75rem,8vw,3.25rem)] leading-tight text-ink md:mt-4 rtl:text-right">
-              {show(zone, { hour: 'numeric', minute: '2-digit', hour12: true }, 'en-US') || '–'}
+              {show(zone, { hour: 'numeric', minute: '2-digit', hour12: true }) || '–'}
             </p>
             <p className="mt-1 text-ink-2">
-              {show(zone, { weekday: 'long', day: 'numeric', month: 'short' })}
+              {now ? dayIn(zone, now, lang) : ''}
               <span className="block">{id === 'addis' ? '' : ahead ? text.ahead.replace('{n}', String(ahead)) : text.same}</span>
             </p>
           </li>

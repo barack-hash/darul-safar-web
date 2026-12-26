@@ -127,7 +127,7 @@ export default function VisaForm({ draft, change, forget, clear }: Props) {
           done={!choosing}
           action={
             choosing ? null : (
-              <button type="button" onClick={() => setChanging(true)} className="inline-flex min-h-11 shrink-0 items-center font-semibold text-green-deep underline decoration-2 underline-offset-4 hover:text-green">
+              <button type="button" onClick={() => setChanging(true)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end font-semibold text-green-deep underline decoration-2 underline-offset-4 hover:text-green">
                 {text.change}
                 <span className="sr-only"> ({text.where})</span>
               </button>

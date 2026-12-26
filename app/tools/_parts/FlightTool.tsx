@@ -58,14 +58,14 @@ export default function FlightTool() {
   const leg = (title: string, { iata, scheduled, estimated, terminal, gate }: Leg) => {
     const code = (iata ?? '').toUpperCase();
     return (
-      <div className="min-w-0">
+      <div className="row-span-5 grid min-w-0 grid-rows-subgrid">
         <h3 className="text-ink-2">{title}</h3>
         <p className="code mt-1 text-4xl leading-none lg:text-5xl">{code || '–'}</p>
-        <p className="mt-1.5 truncate">{isAirport(code) ? t.cities[code] : '\u00a0'}</p>
+        <p className="mt-1.5">{isAirport(code) ? t.cities[code] : '\u00a0'}</p>
         <p dir="ltr" className="mt-3 text-2xl font-bold rtl:text-right">
           {hours(scheduled ?? estimated) ?? '–'}
         </p>
-        <dl className="mt-3 grid gap-1.5 text-ink-2">
+        <dl className="mt-3 grid content-start gap-1.5 text-ink-2">
           {[
             [text.terminal, terminal],
             [text.gate, gate],
@@ -128,9 +128,9 @@ export default function FlightTool() {
               </p>
               <p className={`rounded-full px-4 py-1.5 font-semibold ${calm ? 'bg-green-soft text-green-deep' : 'bg-gold-soft text-gold-ink'}`}>{statusText}</p>
             </div>
-            <div className="mt-6 grid grid-cols-[1fr_auto_1fr] gap-4 sm:gap-8">
+            <div className="mt-6 grid grid-cols-[1fr_auto_1fr] gap-x-4 sm:gap-x-8">
               {leg(text.departs, found.flight.departure)}
-              <div aria-hidden className="flex flex-col items-center pt-9 text-green">
+              <div aria-hidden className="row-span-5 pt-9 text-green">
                 <Plane className="h-7 w-7 rotate-45 rtl:-rotate-135" />
               </div>
               {leg(text.arrives, found.flight.arrival)}
