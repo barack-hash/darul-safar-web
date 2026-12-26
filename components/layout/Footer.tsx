@@ -58,17 +58,17 @@ export function Footer() {
 
         <nav className="mt-10 flex flex-wrap gap-x-7 border-t border-white/15 pt-4">
           {PAGES.map(({ key, href }) => (
-            <Link key={key} href={href} className="inline-flex min-h-11 items-center font-semibold text-white/90 hover:text-gold-light">
+            <Link key={key} href={href} className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-gold-light">
               {t.nav[key]}
             </Link>
           ))}
-          <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-white/90 hover:text-gold-light">
+          <Link href="/privacy" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-gold-light">
             {text.privacy}
           </Link>
         </nav>
         <div className="flex flex-col text-[15px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <span>{t.footer.copyright}</span>
-          <a href={STAFF_PORTAL_URL} className="inline-flex min-h-11 items-center hover:text-white">
+          <a href={STAFF_PORTAL_URL} className="inline-flex min-h-11 min-w-11 items-center hover:text-white">
             {t.nav.staffSignIn}
           </a>
         </div>

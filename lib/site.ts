@@ -36,8 +36,8 @@ export function whatsappUrl(message?: string): string {
  */
 export function openWhatsApp(message?: string): void {
   const url = whatsappUrl(message);
-  const win = window.open(url, '_blank', 'noopener');
-  if (!win) {
-    window.location.href = url;
-  }
+  // With 'noopener' the browser always answers null, and this tab would leave as well.
+  const tab = window.open(url, '_blank');
+  if (tab) tab.opener = null;
+  else window.location.href = url;
 }
