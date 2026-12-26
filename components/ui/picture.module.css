@@ -16,7 +16,7 @@
 }
 
 /* The dark cover between a top picture and the words on it: strong only where words stand (white on it reaches at least 4.5:1).
-   Phones: it hangs on the words, so it is right for every language and length. Wider screens: it comes from the side of the words.
+   Phones and tablets: it hangs on the words, so it is right for every language and length. Computers: it comes from the side of the words.
    There it starts in full brand green, so the picture has no visible edge. */
 .words {
   --n: 4 35 28;
@@ -35,7 +35,7 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .words::before {
     display: none;
   }
@@ -43,8 +43,7 @@
   .shade {
     --n: 4 35 28;
     --to: right;
-    --before: 0px; /* how far from the edge of the screen the picture starts */
-    --end: calc(max(0px, 50vw - 38.75rem) + 45rem - var(--before)); /* where the longest headline ends */
+    --end: calc(max(0px, 50vw - 38.75rem) + 45rem - 28vw); /* where the longest headline ends; the picture starts at 28vw */
     display: block;
     position: absolute;
     inset: 0;
@@ -55,12 +54,6 @@
 
   :global([dir='rtl']) .shade {
     --to: left;
-  }
-}
-
-@media (min-width: 1024px) {
-  .shade {
-    --before: 28vw;
   }
 }
 

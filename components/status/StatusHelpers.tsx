@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { pageOf } from '@/components/layout/pages';
 import { useLanguage } from '@/context/LanguageContext';
 import { PHONE_DISPLAY, telHref } from '@/lib/site';
 import css from './status.module.css';
@@ -37,6 +38,8 @@ export function StatusHelpers() {
       const link = event.target instanceof Element ? event.target.closest('a') : null;
       if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (link.origin !== window.location.origin || (link.target && link.target !== '_self') || link.pathname === window.location.pathname) return;
+      // Only real pages of the site. A download such as "Save contact" never leaves the page, so the sign would stay.
+      if (!pageOf(link.pathname) && link.pathname !== '/privacy') return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setWaiting(true), 600);
     };

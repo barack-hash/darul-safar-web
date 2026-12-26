@@ -24,7 +24,7 @@ type PageHeroProps = {
 
 /**
  * Dark picture at the top of a page, under the see-through header.
- * Phones: the subject is in the top part, the words below it. Computers: the words are at the start, the picture grows out of the dark at the end side.
+ * Phones and tablets: the subject is in the top part, the words below it. Computers: the words are at the start, the picture grows out of the dark at the end side.
  */
 export default function PageHero({ picture, alt, title, subtitle, whatsappMessage, className = '', children }: PageHeroProps) {
   const { t } = useLanguage();
@@ -35,7 +35,7 @@ export default function PageHero({ picture, alt, title, subtitle, whatsappMessag
         <div className={css.shade} />
       </div>
       {/* The space above the words is where the picture is seen. */}
-      <div aria-hidden className="h-44 shrink-0 md:h-36" />
+      <div aria-hidden className="h-44 shrink-0 md:h-52 lg:h-36" />
       <div className={css.words}>
         <div className="wrap pb-10 lg:pb-16">
           <h1 className={`h-hero max-w-3xl ${css.title}`}>{title}</h1>
