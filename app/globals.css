@@ -1,23 +1,267 @@
 @import 'tailwindcss';
+@import './fonts.css';
 
 @source './**/*.{ts,tsx}';
 @source '../components/**/*.{ts,tsx}';
 @source '../context/**/*.{ts,tsx}';
 
 @theme {
-  --color-navy: #001f3f;
+  /* Brand: greens, with gold as the accent light. The same values as the staff portal. */
+  --color-night: #04231c;
+  --color-deep: #06382b;
+  --color-green: #047857;
+  --color-green-deep: #065f46;
+  --color-green-soft: #e2f3eb;
+  --color-mint: #9ae6c8;
   --color-gold: #d4af37;
-  --color-emerald-brand: #047857;
-  --color-surface: #f7fafc;
-  --color-surface-container-low: #f1f4f6;
-  --color-surface-container-high: #e5e9eb;
-  --color-on-surface: #181c1e;
-  --color-on-surface-variant: #43474e;
-  --color-outline-variant: #c4c6cf;
+  --color-gold-light: #f0d98a;
+  --color-gold-ink: #7a5408;
+  --color-gold-soft: #fbf2d8;
+  --color-ink: #0f172a;
+  --color-ink-2: #3f4d60;
+  --color-muted: #566377;
+  --color-line: #e6e9ed;
+  --color-line-strong: #c3cad2;
+  --color-field: #7d8794;
+  --color-sunk: #f7f8fa;
+  --color-red: #b91c1c;
+  --color-red-soft: #fdeceb;
 
-  --font-headline: var(--font-manrope), system-ui, sans-serif;
-  --font-body: var(--font-inter), system-ui, sans-serif;
-  --font-label: var(--font-inter), system-ui, sans-serif;
+  --font-head: var(--ds-font-head);
+  --font-text: var(--ds-font-text);
+  --font-code: var(--ds-font-code);
+
+  --shadow-card: 0 1px 3px rgb(15 23 42 / 5%), 0 12px 32px -12px rgb(15 23 42 / 12%);
+
+  /* Old names, still used by older parts. New work uses the names above. */
+  --color-navy: #0f172a;
+  --color-emerald-brand: #047857;
+  --color-surface: #ffffff;
+  --color-surface-container-low: #f7f8fa;
+  --color-surface-container-high: #e6e9ed;
+  --color-on-surface: #0f172a;
+  --color-on-surface-variant: #3f4d60;
+  --color-outline-variant: #c3cad2;
+  --font-headline: var(--ds-font-text);
+  --font-body: var(--ds-font-text);
+  --font-label: var(--ds-font-text);
+  --font-serif: var(--ds-font-head);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--ds-font-text);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-gold-light);
+  }
+}
+
+@layer components {
+  /* Headlines. Amharic and Afaan Oromo words are longer, so they get a little less size. */
+  .h-hero {
+    font-family: var(--ds-font-head);
+    font-size: clamp(2.125rem, 1.2rem + 3.7vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .h-section {
+    font-family: var(--ds-font-head);
+    font-size: clamp(1.5rem, 1.25rem + 1.05vw, 2.125rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .h-card {
+    font-family: var(--ds-font-text);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  :is(:lang(am), :lang(om)) .h-hero {
+    font-size: clamp(1.875rem, 1.1rem + 3.2vw, 3.25rem);
+    line-height: 1.22;
+  }
+
+  :lang(ar) :is(.h-hero, .h-section) {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 77.5rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: 3.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .section {
+      padding-block: 6rem;
+    }
+  }
+
+  /* Buttons: one solid button on a screen; the others are quiet. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 1.5rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 160ms,
+      border-color 160ms,
+      transform 160ms;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.25rem 1.125rem;
+    font-size: 1rem;
+  }
+
+  .btn-green {
+    background: var(--color-green);
+    color: #fff;
+  }
+
+  .btn-green:hover {
+    background: var(--color-green-deep);
+  }
+
+  /* On dark pictures */
+  .btn-gold {
+    background: var(--color-gold);
+    color: #231a02;
+  }
+
+  .btn-gold:hover {
+    background: var(--color-gold-light);
+  }
+
+  .btn-line {
+    border-color: var(--color-line-strong);
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  .btn-line:hover {
+    border-color: var(--color-green);
+  }
+
+  .btn-glass {
+    border-color: rgb(255 255 255 / 45%);
+    background: rgb(4 35 28 / 45%);
+    color: #fff;
+  }
+
+  .btn-glass:hover {
+    background: rgb(4 35 28 / 70%);
+  }
+
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: var(--shadow-card);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--color-field);
+    border-radius: 0.875rem;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+
+  .field:focus {
+    border-color: var(--color-green);
+    outline: 3px solid var(--color-green-soft);
+    outline-offset: 0;
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-red);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* Booking and airport codes: 0 and O can not be mixed up */
+  .code {
+    font-family: var(--ds-font-code);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* The menu on a phone, and the bar at the thumb */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.sheet-in {
+  animation: sheet-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Pilgrimage hero: premium loading shimmer (gold + emerald) over blur placeholder */

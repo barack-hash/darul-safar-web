@@ -1,0 +1,78 @@
+"use client";
+
+import { MapPin, Phone } from 'lucide-react';
+import Link from 'next/link';
+import { LogoMark } from '@/components/brand/LogoMark';
+import { useLanguage } from '@/context/LanguageContext';
+import { MAP_PATH, OFFICE_ADDRESS, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
+import { PAGES } from './pages';
+import { SHELL_TEXTS } from './shell-texts';
+import { WhatsAppIcon } from './WhatsAppIcon';
+
+const STAFF_PORTAL_URL = process.env.NEXT_PUBLIC_STAFF_PORTAL_URL ?? 'https://dar-al-safar.eiqora.com/login';
+
+const way = 'flex min-h-16 items-center gap-4 rounded-2xl border border-white/15 px-4 py-3 transition-colors hover:border-gold';
+
+/** The three ways to reach the office, every page, and the staff sign-in. */
+export function Footer() {
+  const { lang, t } = useLanguage();
+  const text = SHELL_TEXTS[lang];
+  return (
+    <footer className="on-dark bg-night text-white">
+      <div className="wrap pb-28 pt-12 lg:pb-10 lg:pt-16">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+          <div>
+            <LogoMark size={88} title="Darul Safar" planeColor="var(--color-gold)" className="h-[88px] w-auto" />
+            <p className="mt-4 text-xl font-bold">Darul Safar</p>
+            <p className="mt-1 max-w-sm text-white/75">{text.tagline}</p>
+          </div>
+          <ul className="grid gap-3">
+            <li>
+              <a href={whatsappUrl('Salam Darul Safar, I have a question.')} target="_blank" rel="noopener noreferrer" className={way}>
+                <WhatsAppIcon className="h-7 w-7 shrink-0 text-gold" />
+                <span className="font-semibold">{text.whatsapp}</span>
+              </a>
+            </li>
+            <li>
+              <a href={telHref} className={way}>
+                <Phone className="h-6 w-6 shrink-0 text-gold" aria-hidden />
+                <span className="font-semibold">
+                  {text.call}{' '}
+                  <span dir="ltr" className="whitespace-nowrap">
+                    {PHONE_DISPLAY}
+                  </span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href={MAP_PATH} target="_blank" rel="noopener noreferrer" className={way}>
+                <MapPin className="h-6 w-6 shrink-0 text-gold" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block font-semibold">{text.map}</span>
+                  <span className="block text-[15px] leading-snug text-white/75">{OFFICE_ADDRESS}</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <nav className="mt-10 flex flex-wrap gap-x-7 border-t border-white/15 pt-4">
+          {PAGES.map(({ key, href }) => (
+            <Link key={key} href={href} className="inline-flex min-h-11 items-center font-semibold text-white/90 hover:text-gold-light">
+              {t.nav[key]}
+            </Link>
+          ))}
+          <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-white/90 hover:text-gold-light">
+            {text.privacy}
+          </Link>
+        </nav>
+        <div className="flex flex-col text-[15px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
+          <span>{t.footer.copyright}</span>
+          <a href={STAFF_PORTAL_URL} className="inline-flex min-h-11 items-center hover:text-white">
+            {t.nav.staffSignIn}
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}

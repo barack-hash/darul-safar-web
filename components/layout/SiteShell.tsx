@@ -1,572 +1,104 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import {
-  Globe,
-  ChevronDown,
-  Menu,
-  X,
-  Phone,
-  MessageCircle,
-  MapPin,
-  Moon,
-  Plane,
-  FileText,
-  Sparkles
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import BookNowModal, { type BookNowService } from '@/components/BookNowModal';
-import { useLanguage, type Lang } from '@/context/LanguageContext';
-import {
-  BOOK_NOW_EVENT,
-  MAP_PATH,
-  OFFICE_ADDRESS,
-  PHONE_DISPLAY,
-  telHref,
-  whatsappUrl,
-  type BookNowServiceName
-} from '@/lib/site';
+import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
+import { BOOK_NOW_EVENT, openWhatsApp, type BookNowServiceName } from '@/lib/site';
+import { Footer } from './Footer';
+import { Header } from './Header';
+import { MobileMenu } from './MobileMenu';
+import { pageOf, serviceOf } from './pages';
+import { SHELL_TEXTS } from './shell-texts';
+import { ThumbBar } from './ThumbBar';
 
-type PageKey = 'home' | 'pilgrimage' | 'ticketing' | 'visas' | 'tools';
+type BookForm = ComponentType<{ isOpen: boolean; onClose: () => void; initialService?: BookNowServiceName }>;
+const loadBookForm = () => import('@/components/BookNowModal').then((module) => module.default as BookForm);
 
-const pageToPath: Record<PageKey, string> = {
-  home: '/',
-  pilgrimage: '/pilgrimage',
-  ticketing: '/ticketing',
-  visas: '/visas',
-  tools: '/tools'
-};
-
-const pathToPage = (pathname: string): PageKey => {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
-  if (normalized === '/pilgrimage') return 'pilgrimage';
-  if (normalized === '/ticketing') return 'ticketing';
-  if (normalized === '/visas' || normalized === '/visa') return 'visas';
-  if (normalized === '/tools') return 'tools';
-  return 'home';
-};
-
-const STAFF_PORTAL_URL =
-  process.env.NEXT_PUBLIC_STAFF_PORTAL_URL ?? 'https://dar-al-safar.eiqora.com/login';
-
-export default function SiteShell({ children }: { children: React.ReactNode }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
-  const [isBookNowModalOpen, setIsBookNowModalOpen] = useState(false);
-  const [bookNowInitialService, setBookNowInitialService] = useState<BookNowService>('Flight');
-  const { lang, setLang, t } = useLanguage();
-  const pathname = usePathname();
-  const router = useRouter();
-  const currentPage = pathToPage(pathname || '/');
+export default function SiteShell({ children }: { children: ReactNode }) {
+  const { lang } = useLanguage();
+  const pathname = usePathname() || '/';
+  const current = pageOf(pathname);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mobileBookFabVisible, setMobileBookFabVisible] = useState(false);
+  const [service, setService] = useState<BookNowServiceName | null>(null);
+  const [lastService, setLastService] = useState<BookNowServiceName>('Flight');
+  const [BookForm, setBookForm] = useState<BookForm | null>(null);
+  const opener = useRef<Element | null>(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-      setMobileBookFabVisible(y > 120);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // The form is not part of the first load. When it cannot be fetched (weak connection), WhatsApp opens instead.
+  const book = useCallback((wanted: BookNowServiceName) => {
+    opener.current = document.activeElement;
+    setMenuOpen(false);
+    setLastService(wanted);
+    setService(wanted);
+    loadBookForm().then(
+      (form) => setBookForm(() => form),
+      () => {
+        setService(null);
+        openWhatsApp('Salam Darul Safar, I would like to make a booking.');
+      },
+    );
   }, []);
 
-  const handleLangChange = (newLang: Lang) => {
-    setLang(newLang);
-    setIsLangMenuOpen(false);
-  };
-
-  const navigateTo = (page: PageKey) => {
-    setIsMobileMenuOpen(false);
-    router.push(pageToPath[page]);
-  };
-
-  const openBookNowModal = (service: BookNowService) => {
-    setIsMobileMenuOpen(false);
-    setBookNowInitialService(service);
-    setIsBookNowModalOpen(true);
-  };
-
-  const handleHeaderBookNowClick = () => {
-    const normalized = (pathname || '/').replace(/\/+$/, '') || '/';
-    if (normalized === '/visas' || normalized === '/visa') {
-      openBookNowModal('Visa');
-    } else if (normalized === '/pilgrimage') {
-      openBookNowModal('Pilgrimage');
-    } else {
-      openBookNowModal('Flight');
-    }
-  };
-
-  const closeBookNowModal = useCallback(() => {
-    setIsBookNowModalOpen(false);
+  const closeBook = useCallback(() => {
+    setService(null);
+    if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    const look = () => setScrolled(window.scrollY > 24);
+    look();
+    window.addEventListener('scroll', look, { passive: true });
+    return () => window.removeEventListener('scroll', look);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
   }, [pathname]);
 
   // Pages open the Book Now form by sending an event (see requestBookNow in lib/site.ts).
   useEffect(() => {
-    const handleBookNow = (event: Event) => {
-      const service = (event as CustomEvent<BookNowServiceName>).detail ?? 'Flight';
-      setIsMobileMenuOpen(false);
-      setBookNowInitialService(service);
-      setIsBookNowModalOpen(true);
-    };
-    window.addEventListener(BOOK_NOW_EVENT, handleBookNow);
-    return () => window.removeEventListener(BOOK_NOW_EVENT, handleBookNow);
-  }, []);
+    const onBook = (event: Event) => book((event as CustomEvent<BookNowServiceName>).detail ?? 'Flight');
+    window.addEventListener(BOOK_NOW_EVENT, onBook);
+    return () => window.removeEventListener(BOOK_NOW_EVENT, onBook);
+  }, [book]);
 
-  // Links such as /?book=pilgrimage open the form on arrival.
-  // Read from the address bar after load so pages can still be rendered on the server.
+  // Links such as /?book=pilgrimage open the form on arrival. Read after load, so pages can still be made in advance.
   useEffect(() => {
-    const book = new URLSearchParams(window.location.search).get('book');
-    if (!book) return;
-    const service: BookNowService = book === 'pilgrimage' ? 'Pilgrimage' : book === 'visa' ? 'Visa' : 'Flight';
-    setBookNowInitialService(service);
-    setIsBookNowModalOpen(true);
-    window.history.replaceState(null, '', window.location.pathname);
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get('book');
+    if (!wanted) return;
+    book(wanted === 'pilgrimage' ? 'Pilgrimage' : wanted === 'visa' ? 'Visa' : 'Flight');
+    params.delete('book');
+    window.history.replaceState(null, '', window.location.pathname + (params.size ? `?${params}` : ''));
+  }, [book]);
+
+  // Ready in advance once the page is quiet, so the first press opens it at once.
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadBookForm().catch(() => undefined), 6000);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const contactText = {
-    en: { call: 'Call us', whatsapp: 'Message us on WhatsApp', map: 'Open in Google Maps' },
-    ar: { call: 'اتصل بنا', whatsapp: 'راسلنا على واتساب', map: 'افتح في خرائط جوجل' },
-    am: { call: 'ይደውሉልን', whatsapp: 'በዋትስአፕ ይጻፉልን', map: 'በጉግል ካርታ ይክፈቱ' },
-    om: { call: 'Nuuf bilbilaa', whatsapp: 'WhatsApp irratti nuuf barreessaa', map: 'Google Maps irratti bani' }
-  }[lang];
-
-  // On pages with a hero photo the header floats over it. Until the visitor
-  // scrolls (or opens the menu) it is see-through with white text.
-  const hasHero = ['/', '/pilgrimage', '/ticketing', '/visas', '/tools'].includes(
-    (pathname || '/').replace(/\/+$/, '') || '/'
-  );
-  const overHero = hasHero && !scrolled && !isMobileMenuOpen;
-
-  const navLinkClass = (page: PageKey) =>
-    `relative inline-block pb-1 font-headline text-sm font-bold tracking-tight transition-colors duration-300 ${
-      currentPage === page
-        ? `${overHero ? 'text-white after:bg-white' : 'text-emerald-700 after:bg-emerald-600'} after:absolute after:bottom-0 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full`
-        : overHero
-          ? 'text-white/80 hover:text-white'
-          : 'text-slate-500 hover:text-slate-950'
-    }`;
-
-  const mobileNavLinkClass = (page: PageKey) =>
-    `flex min-h-11 items-center rounded-2xl px-4 py-2 text-left font-headline text-sm font-semibold transition-colors ${
-      currentPage === page
-        ? 'bg-emerald-50 text-emerald-800'
-        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
-    }`;
-
-  const mobileQuickIconBtnClass = (page: PageKey) =>
-    `flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
-      currentPage === page
-        ? 'bg-emerald-700 text-white shadow-[0_10px_24px_rgba(4,120,87,0.22)]'
-        : overHero
-          ? 'text-white hover:bg-white/20'
-          : 'text-slate-500 hover:bg-white/80 hover:text-slate-950'
-    }`;
-
-  const mobileQuickCardClass = (page: PageKey) =>
-    `flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-left shadow-sm transition hover:bg-emerald-50/60 active:scale-[0.98] ${
-      currentPage === page
-        ? 'border-emerald-100 bg-emerald-50 text-emerald-800'
-        : 'border-white/70 bg-white/65 text-slate-800'
-    }`;
-
-  const langAbbrevClass = (code: Lang) =>
-    `text-xs font-bold ${lang === code ? 'text-emerald-700' : 'text-slate-600'}`;
-
-  const headerShellClass = overHero
-    ? 'top-3 border-transparent !bg-transparent shadow-none !backdrop-blur-none'
-    : scrolled
-    ? 'top-4 border-white/70 bg-white/70 shadow-[0_18px_55px_rgba(15,23,42,0.08)]'
-    : 'top-3 border-white/55 bg-white/55 shadow-[0_14px_40px_rgba(15,23,42,0.05)]';
+  // The pages in the menu start with a dark picture; the header lies over it until the visitor scrolls.
+  const over = current !== null && !scrolled && !menuOpen;
+  const bookHere = () => book(serviceOf(current));
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F5F5F7] font-body text-gray-900">
-      <header
-        className={`fixed z-50 w-[94%] max-w-7xl rounded-full border ${overHero ? '' : 'max-md:!bg-white/95 md:backdrop-blur-2xl'} transition-all duration-500 ${headerShellClass} left-1/2 -translate-x-1/2 px-4 py-3 md:px-6`}
-      >
-        <div className="relative flex min-w-0 items-center justify-between gap-2">
-          <button
-            type="button"
-            className="min-h-11 min-w-0 shrink-0 cursor-pointer whitespace-nowrap text-left text-xl font-black tracking-[-0.04em] sm:text-2xl md:text-2xl"
-            onClick={() => navigateTo('home')}
-          >
-            <span className={overHero ? 'text-white' : 'text-slate-950'}>DARUL</span>
-            <span className={overHero ? 'text-emerald-300' : 'text-emerald-700'}>SAFAR</span>
-          </button>
-
-          <nav className="hidden items-center space-x-8 md:flex">
-            <Link href={pageToPath.home} className={navLinkClass('home')}>
-              {t.nav.home}
-            </Link>
-            <Link href={pageToPath.pilgrimage} className={navLinkClass('pilgrimage')}>
-              {t.nav.pilgrimage}
-            </Link>
-            <Link href={pageToPath.ticketing} className={navLinkClass('ticketing')}>
-              {t.nav.ticketing}
-            </Link>
-            <Link href={pageToPath.visas} className={navLinkClass('visas')}>
-              {t.nav.visas}
-            </Link>
-            <Link href={pageToPath.tools} className={navLinkClass('tools')}>
-              {t.nav.tools}
-            </Link>
-          </nav>
-
-          <div className="hidden items-center gap-5 md:flex">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors ${overHero ? 'border-white/40 bg-white/10 text-white hover:bg-white/20' : 'border-white/70 bg-white/55 text-slate-600 backdrop-blur-xl hover:bg-white/80 hover:text-slate-950'}`}
-              >
-                <Globe className="h-5 w-5 shrink-0" aria-hidden />
-                <span className="font-label text-sm font-bold">{lang.toUpperCase()}</span>
-                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
-              </button>
-
-              <AnimatePresence>
-                {isLangMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute right-0 top-full z-[60] mt-2 w-48 overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/90 shadow-[0_24px_70px_rgba(15,23,42,0.12)] backdrop-blur-2xl"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleLangChange('en')}
-                      className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-gray-900 transition-colors hover:bg-emerald-50/50"
-                    >
-                      <span>English</span>
-                      <span className={langAbbrevClass('en')}>EN</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleLangChange('am')}
-                      className="flex w-full items-center justify-between border-t border-white/60 px-4 py-3 text-left text-sm font-medium text-gray-900 transition-colors hover:bg-emerald-50/50"
-                    >
-                      <span>አማርኛ</span>
-                      <span className={langAbbrevClass('am')}>AM</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleLangChange('ar')}
-                      className="flex w-full items-center justify-between border-t border-white/60 px-4 py-3 text-left text-sm font-medium text-gray-900 transition-colors hover:bg-emerald-50/50"
-                    >
-                      <span>العربية</span>
-                      <span className={langAbbrevClass('ar')}>AR</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleLangChange('om')}
-                      className="flex w-full items-center justify-between border-t border-white/60 px-4 py-3 text-left text-sm font-medium text-gray-900 transition-colors hover:bg-emerald-50/50"
-                    >
-                      <span>Afaan Oromoo</span>
-                      <span className={langAbbrevClass('om')}>OM</span>
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleHeaderBookNowClick}
-              className={`rounded-full px-6 py-2 font-headline font-bold transition hover:-translate-y-0.5 active:scale-95 ${overHero ? 'bg-white text-slate-950 hover:bg-emerald-50' : 'bg-slate-950 text-white shadow-[0_16px_36px_rgba(15,23,42,0.16)] hover:bg-emerald-800'}`}
-            >
-              {t.hero.cta}
-            </button>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 md:hidden">
-            <div className={`flex items-center gap-1 rounded-full border p-1 ${overHero ? 'border-transparent' : 'border-white/70 bg-white/60 shadow-[0_12px_35px_rgba(15,23,42,0.07)] backdrop-blur-xl'}`}>
-              <button
-                type="button"
-                onClick={() => navigateTo('pilgrimage')}
-                className={mobileQuickIconBtnClass('pilgrimage')}
-                aria-label={t.nav.pilgrimage}
-              >
-                <Moon className="h-4 w-4 shrink-0" aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('ticketing')}
-                className={mobileQuickIconBtnClass('ticketing')}
-                aria-label={t.nav.ticketing}
-              >
-                <Plane className="h-4 w-4 shrink-0" aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('visas')}
-                className={mobileQuickIconBtnClass('visas')}
-                aria-label={t.nav.visas}
-              >
-                <FileText className="h-4 w-4 shrink-0" aria-hidden />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 shadow-[0_12px_30px_rgba(15,23,42,0.14)] backdrop-blur-xl transition active:scale-95 ${
-                isMobileMenuOpen
-                  ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                  : overHero
-                    ? '!border-white/40 bg-white/15 text-white !shadow-none hover:bg-white/25'
-                    : 'bg-slate-950 text-white hover:bg-emerald-800'
-              }`}
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-expanded={isMobileMenuOpen}
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-            >
-              {isMobileMenuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
-            </button>
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-              className="absolute left-3 right-3 top-[calc(100%+0.75rem)] z-[55] max-h-[calc(100vh-7rem)] overflow-y-auto overflow-x-hidden rounded-[2rem] border border-white/70 bg-white/90 p-4 shadow-[0_26px_80px_rgba(15,23,42,0.14)] backdrop-blur-2xl [-ms-overflow-style:none] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
-            >
-              <div className="mb-4">
-                <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-emerald-800/80">{t.ui.quickAccess}</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('pilgrimage')}
-                    className={mobileQuickCardClass('pilgrimage')}
-                  >
-                    <Moon className="h-5 w-5 shrink-0" aria-hidden />
-                    <span className="min-w-0 font-headline text-sm font-bold leading-tight">{t.nav.pilgrimage}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('ticketing')}
-                    className={mobileQuickCardClass('ticketing')}
-                  >
-                    <Plane className="h-5 w-5 shrink-0" aria-hidden />
-                    <span className="min-w-0 font-headline text-sm font-bold leading-tight">{t.nav.ticketing}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('visas')}
-                    className={mobileQuickCardClass('visas')}
-                  >
-                    <FileText className="h-5 w-5 shrink-0" aria-hidden />
-                    <span className="min-w-0 font-headline text-sm font-bold leading-tight">{t.nav.visas}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('tools')}
-                    className={mobileQuickCardClass('tools')}
-                  >
-                    <Sparkles className="h-5 w-5 shrink-0" aria-hidden />
-                    <span className="min-w-0 font-headline text-sm font-bold leading-tight">{t.nav.tools}</span>
-                  </button>
-                </div>
-              </div>
-
-              <nav className="flex flex-col gap-0.5 border-t border-white/50 pt-3">
-                <Link href={pageToPath.home} className={mobileNavLinkClass('home')} onClick={() => setIsMobileMenuOpen(false)}>
-                  {t.nav.home}
-                </Link>
-                <Link href={pageToPath.pilgrimage} className={mobileNavLinkClass('pilgrimage')} onClick={() => setIsMobileMenuOpen(false)}>
-                  {t.nav.pilgrimage}
-                </Link>
-                <Link href={pageToPath.ticketing} className={mobileNavLinkClass('ticketing')} onClick={() => setIsMobileMenuOpen(false)}>
-                  {t.nav.ticketing}
-                </Link>
-                <Link href={pageToPath.visas} className={mobileNavLinkClass('visas')} onClick={() => setIsMobileMenuOpen(false)}>
-                  {t.nav.visas}
-                </Link>
-                <Link href={pageToPath.tools} className={mobileNavLinkClass('tools')} onClick={() => setIsMobileMenuOpen(false)}>
-                  {t.nav.tools}
-                </Link>
-              </nav>
-              <div className="mt-4 flex flex-col gap-4 border-t border-white/50 pt-4">
-                <div className="flex flex-wrap gap-1 rounded-full bg-slate-100/70 p-1">
-                  <button
-                    type="button"
-                    onClick={() => handleLangChange('en')}
-                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
-                      lang === 'en'
-                        ? 'border-white bg-white text-emerald-700 shadow-sm'
-                        : 'border-transparent text-slate-500'
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleLangChange('am')}
-                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
-                      lang === 'am'
-                        ? 'border-white bg-white text-emerald-700 shadow-sm'
-                        : 'border-transparent text-slate-500'
-                    }`}
-                  >
-                    AM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleLangChange('ar')}
-                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
-                      lang === 'ar'
-                        ? 'border-white bg-white text-emerald-700 shadow-sm'
-                        : 'border-transparent text-slate-500'
-                    }`}
-                  >
-                    AR
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleLangChange('om')}
-                    className={`min-h-11 min-w-12 rounded-full border px-3 py-1.5 text-sm font-bold transition-colors ${
-                      lang === 'om'
-                        ? 'border-white bg-white text-emerald-700 shadow-sm'
-                        : 'border-transparent text-slate-500'
-                    }`}
-                  >
-                    OM
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleHeaderBookNowClick}
-                  className="w-full rounded-[1.35rem] bg-slate-950 py-3 text-center font-headline font-bold text-white shadow-[0_16px_36px_rgba(15,23,42,0.16)] transition hover:bg-emerald-800 active:scale-95"
-                >
-                  {t.hero.cta}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      <main className={`w-full flex-grow ${hasHero ? '' : 'pt-20 md:pt-32'}`}>{children}</main>
-
-      {/* FOOTER: full width and flat, to match the full-bleed hero */}
-      <footer className="relative w-full overflow-hidden bg-slate-950 text-white">
-        {/* Faint star lattice, the same pattern used on the home page */}
-        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.04]" stroke="currentColor" strokeWidth="1">
-          <defs>
-            <pattern id="footer-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="none" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#footer-pattern)" stroke="none" />
-        </svg>
-
-        <div className="relative mx-auto max-w-7xl px-5 pb-28 pt-10 md:px-8 md:pb-10 md:pt-14">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark-white.png" alt="" width={81} height={40} loading="lazy" className="h-10 w-auto" />
-            <span className="text-2xl font-black tracking-[-0.04em]">
-              <span className="text-white">DARUL</span>
-              <span className="text-emerald-300">SAFAR</span>
-            </span>
-          </div>
-
-          {/* Contact: the three ways to reach the office */}
-          <ul className="mt-7 grid gap-2.5 md:grid-cols-3 md:gap-4">
-            <li>
-              <a
-                href={telHref}
-                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 transition hover:bg-white/[0.12]"
-              >
-                <Phone className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-white/60">{contactText.call}</span>
-                  <span dir="ltr" className="block text-[15px] font-bold">{PHONE_DISPLAY}</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={whatsappUrl('Salam Darul Safar, I have a question.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 transition hover:bg-white/[0.12]"
-              >
-                <MessageCircle className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
-                <span className="min-w-0 text-[15px] font-bold">{contactText.whatsapp}</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={MAP_PATH}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-14 items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 transition hover:bg-white/[0.12]"
-              >
-                <MapPin className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-white/60">{contactText.map}</span>
-                  <span className="block text-[15px] font-bold leading-snug">{OFFICE_ADDRESS}</span>
-                </span>
-              </a>
-            </li>
-          </ul>
-
-          {/* Page links */}
-          <nav className="mt-6 flex flex-wrap gap-x-6 border-t border-white/10 pt-4">
-            {(
-              [
-                ['/', t.nav.home],
-                ['/pilgrimage', t.nav.pilgrimage],
-                ['/ticketing', t.nav.ticketing],
-                ['/visas', t.nav.visas],
-                ['/tools', t.nav.tools]
-              ] as const
-            ).map(([href, label]) => (
-              <Link
-                key={href}
-                href={href}
-                className="inline-flex min-h-11 items-center text-[15px] font-semibold text-white/80 transition-colors hover:text-emerald-200"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="mt-4 flex flex-col gap-1 border-t border-white/10 pt-4 text-sm text-white/45 md:flex-row md:items-center md:justify-between">
-            <span>{t.footer.copyright}</span>
-            <a href={STAFF_PORTAL_URL} className="inline-flex min-h-11 items-center transition-colors hover:text-white/80">
-              {t.nav.staffSignIn}
-            </a>
-          </div>
-        </div>
-      </footer>
-
-      <BookNowModal isOpen={isBookNowModalOpen} onClose={closeBookNowModal} initialService={bookNowInitialService} />
-
-      <motion.button
-        type="button"
-        onClick={handleHeaderBookNowClick}
-        initial={false}
-        animate={{
-          opacity: mobileBookFabVisible ? 1 : 0,
-          y: mobileBookFabVisible ? 0 : 10
-        }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed bottom-4 right-4 z-40 min-h-12 rounded-full border border-white/10 bg-slate-950 px-5 py-3 font-headline text-sm font-bold text-white shadow-[0_12px_34px_rgba(15,23,42,0.22)] transition hover:bg-emerald-800 active:scale-95 md:hidden ${mobileBookFabVisible ? '' : 'pointer-events-none'}`}
-      >
-        {t.hero.cta}
-      </motion.button>
+    // clip, not hidden: hidden would make this a scroll box and break anything sticky inside.
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
+      <a href="#main" className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
+        {SHELL_TEXTS[lang].skip}
+      </a>
+      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} onBook={bookHere} />
+      {menuOpen ? <MobileMenu current={current} onClose={closeMenu} onBook={bookHere} /> : null}
+      <main id="main" className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
+        {children}
+      </main>
+      <Footer />
+      <ThumbBar onBook={bookHere} />
+      {BookForm ? <BookForm isOpen={service !== null} onClose={closeBook} initialService={service ?? lastService} /> : null}
     </div>
   );
 }

@@ -1,0 +1,68 @@
+"use client";
+
+import { Menu, X } from 'lucide-react';
+import Link from 'next/link';
+import { useLanguage } from '@/context/LanguageContext';
+import { LogoLockup } from '@/components/brand/LogoLockup';
+import { LanguagePicker } from './LanguagePicker';
+import { PAGES, type PageKey } from './pages';
+import { SHELL_TEXTS } from './shell-texts';
+
+type HeaderProps = {
+  current: PageKey | null;
+  /** Over a dark picture: white letters, no background. */
+  over: boolean;
+  menuOpen: boolean;
+  onMenu: () => void;
+  onBook: () => void;
+};
+
+export function Header({ current, over, menuOpen, onMenu, onBook }: HeaderProps) {
+  const { lang, t } = useLanguage();
+  const text = SHELL_TEXTS[lang];
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${over ? 'on-dark text-white' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
+    >
+      {over ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-night/75 to-transparent" /> : null}
+      <div className="wrap relative flex h-16 items-center justify-between gap-3 lg:h-20">
+        <Link href="/" className={`flex min-h-11 items-center ${over ? 'text-white' : 'text-green-deep'}`} aria-label="Darul Safar">
+          <LogoLockup size={36} planeColor={over ? 'var(--color-gold)' : undefined} className="h-9 w-auto lg:h-11" />
+        </Link>
+
+        <nav className="hidden lg:block" aria-label={text.openMenu}>
+          <ul className="flex items-center gap-1">
+            {PAGES.filter((page) => page.key !== 'home').map(({ key, href }) => (
+              <li key={key}>
+                <Link
+                  href={href}
+                  aria-current={current === key ? 'page' : undefined}
+                  className={`relative flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors ${over ? 'hover:bg-white/15' : 'hover:bg-sunk'} ${current === key ? `after:absolute after:inset-x-4 after:bottom-1 after:h-[3px] after:rounded-full ${over ? 'after:bg-gold' : 'text-green-deep after:bg-green'}` : ''}`}
+                >
+                  {t.nav[key]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-1 lg:gap-3">
+          <LanguagePicker light={over} />
+          <button type="button" onClick={onBook} className={`btn btn-sm !hidden lg:!inline-flex ${over ? 'btn-gold' : 'btn-green'}`}>
+            {t.hero.cta}
+          </button>
+          <button
+            type="button"
+            onClick={onMenu}
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? 'site-menu' : undefined}
+            aria-label={menuOpen ? text.closeMenu : text.openMenu}
+            className={`-me-2 grid h-12 w-12 place-items-center rounded-full lg:hidden ${over ? 'hover:bg-white/15' : 'hover:bg-sunk'}`}
+          >
+            {menuOpen ? <X className="h-7 w-7" aria-hidden /> : <Menu className="h-7 w-7" aria-hidden />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

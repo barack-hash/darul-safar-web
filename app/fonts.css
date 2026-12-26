@@ -1,0 +1,31 @@
+/* Darul Safar type. Same file for the website and the portal. Copy the whole fonts/ folder and import this once.
+   DS Text = Inter, DS Head = Bitter, DS Code = Atkinson Hyperlegible Next (Latin)
+   + Noto Sans / Noto Serif Ethiopic, IBM Plex Sans Arabic, Noto Naskh Arabic. All SIL OFL 1.1, see licenses/.
+   The browser downloads only the scripts a page really uses. */
+@font-face{font-family:'DS Text';src:url('/fonts/ds-text-latin.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B0,U+B7,U+C9,U+D7,U+E1,U+E4,U+E7-E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2BC,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:'DS Text';src:url('/fonts/ds-text-ethiopic.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+1200-1206,U+1208-1245,U+1260-1285,U+128B,U+1290-12AD,U+12B3,U+12B8-12BE,U+12C8-12CD,U+12D0-12D5,U+12D8-12E6,U+12E8-12ED,U+12F0-12F7,U+1300-130E,U+1313,U+1320-1336,U+1338-1340,U+1348-1357,U+1361-1368}
+@font-face{font-family:'DS Text';src:url('/fonts/ds-text-ethiopic-rare.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+1207,U+1246,U+1248,U+124A-124D,U+1286,U+1288,U+128A,U+128C-128D,U+12AE,U+12B0,U+12B2,U+12B4-12B5,U+12CE,U+12D6,U+12E7,U+12EE,U+1310,U+1312,U+1314-1315,U+1337,U+1341-1346,U+1369-137C}
+/* Arabic has its own family names on purpose. A browser uses only the files of a family that share one weight range, so Arabic files inside 'DS Text' would be ignored. */
+@font-face{font-family:'DS Text Ar';src:url('/fonts/ds-text-arabic-400.woff2') format('woff2');font-weight:400 500;font-style:normal;font-display:swap;unicode-range:U+600-605,U+60C,U+61B,U+61F,U+621-63A,U+640-652,U+660-66D,U+670,U+2013;size-adjust:106%}
+@font-face{font-family:'DS Text Ar';src:url('/fonts/ds-text-arabic-600.woff2') format('woff2');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+600-605,U+60C,U+61B,U+61F,U+621-63A,U+640-652,U+660-66D,U+670,U+2013;size-adjust:106%}
+@font-face{font-family:'DS Head';src:url('/fonts/ds-head-latin.woff2') format('woff2');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B0,U+B7,U+C9,U+D7,U+E1,U+E4,U+E7-E9,U+ED,U+F1,U+F3,U+F6,U+FA,U+FC,U+2BC,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:'DS Head';src:url('/fonts/ds-head-ethiopic.woff2') format('woff2');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+1200-1206,U+1208-1245,U+1260-1285,U+128B,U+1290-12AD,U+12B3,U+12B8-12BE,U+12C8-12CD,U+12D0-12D5,U+12D8-12E6,U+12E8-12ED,U+12F0-12F7,U+1300-130E,U+1313,U+1320-1336,U+1338-1340,U+1348-1357,U+1361-1368}
+/* Amharic and Arabic headings use these first: the space comes from the same file, so the Latin heading file is not downloaded for nothing */
+@font-face{font-family:'DS Head Am';src:url('/fonts/ds-head-ethiopic.woff2') format('woff2');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+20,U+A0,U+1200-1206,U+1208-1245,U+1260-1285,U+128B,U+1290-12AD,U+12B3,U+12B8-12BE,U+12C8-12CD,U+12D0-12D5,U+12D8-12E6,U+12E8-12ED,U+12F0-12F7,U+1300-130E,U+1313,U+1320-1336,U+1338-1340,U+1348-1357,U+1361-1368}
+@font-face{font-family:'DS Head Ar';src:url('/fonts/ds-head-arabic.woff2') format('woff2');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+20,U+600-605,U+60C,U+61B,U+61F,U+621-63A,U+640-652,U+660-66D,U+670,U+2013;size-adjust:112%}
+/* Booking codes and ticket numbers: 0 and O, 1 and I and L cannot be mixed up */
+@font-face{font-family:'DS Code';src:url('/fonts/ds-code-latin.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+20,U+2D-39,U+41-5A}
+/* Stand-ins sized to match, so text does not jump while the real fonts load (Android first, then iPhone, Mac, Windows) */
+@font-face{font-family:'DS Text Fallback';src:local('Roboto'),local('Roboto-Regular');size-adjust:107.58%;ascent-override:90.05%;descent-override:22.42%;line-gap-override:0.00%;font-weight:400 500}
+@font-face{font-family:'DS Text Fallback';src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:109.00%;ascent-override:88.87%;descent-override:22.13%;line-gap-override:0.00%;font-weight:600 700}
+@font-face{font-family:'DS Text Fallback 2';src:local('Arial'),local('Helvetica');size-adjust:106.69%;ascent-override:90.80%;descent-override:22.61%;line-gap-override:0.00%;font-weight:400 500}
+@font-face{font-family:'DS Text Fallback 2';src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:102.71%;ascent-override:94.32%;descent-override:23.48%;line-gap-override:0.00%;font-weight:600 700}
+@font-face{font-family:'DS Head Fallback';src:local('Noto Serif Bold'),local('NotoSerif-Bold');size-adjust:91.83%;ascent-override:101.82%;descent-override:28.86%;line-gap-override:0.00%}
+@font-face{font-family:'DS Head Fallback 2';src:local('Georgia Bold'),local('Georgia-Bold');size-adjust:90.32%;ascent-override:103.52%;descent-override:29.34%;line-gap-override:0.00%}
+:root{
+  --ds-font-text:'DS Text','DS Text Ar','DS Text Fallback','DS Text Fallback 2',system-ui,sans-serif;
+  --ds-font-head:'DS Head','DS Head Ar','DS Head Fallback','DS Head Fallback 2',Georgia,serif;
+  --ds-font-code:'DS Code','DS Text','DS Text Fallback','DS Text Fallback 2',monospace;
+}
+:lang(am){--ds-font-head:'DS Head Am','DS Head','DS Head Fallback','DS Head Fallback 2',serif}
+:lang(ar){--ds-font-head:'DS Head Ar','DS Head','DS Head Fallback','DS Head Fallback 2',serif}
