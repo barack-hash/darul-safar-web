@@ -448,6 +448,11 @@
     padding: 0.5rem 1rem 0.625rem;
   }
 
+  /* never narrower than its longest word */
+  .cell {
+    min-width: min-content;
+  }
+
   .cell[data-size="most"],
   .cell[data-size="all"],
   .cell .seats {
