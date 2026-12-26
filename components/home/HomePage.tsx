@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Crossing from '@/components/scene/Crossing';
 import type { PictureName } from '@/components/scene/contracts';
+import OfficeHours from '@/components/ui/OfficeHours';
 import Photo from '@/components/ui/Photo';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import RouteSteps from '@/components/RouteSteps';
@@ -105,6 +106,7 @@ export default function HomePage() {
             <p className="mt-3 text-lg leading-snug text-ink-2">
               {t.contact.address}
             </p>
+            <OfficeHours />
             <div className="mt-6 grid gap-3">
               <a href={MAP_PATH} target="_blank" rel="noopener noreferrer" className="btn btn-green">
                 <MapPin className="h-5 w-5 shrink-0" aria-hidden />

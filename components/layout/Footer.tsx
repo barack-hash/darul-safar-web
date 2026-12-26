@@ -1,9 +1,10 @@
 "use client";
 
-import { MapPin, Phone } from 'lucide-react';
+import { Clock, MapPin, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { LogoMark } from '@/components/brand/LogoMark';
 import { useLanguage } from '@/context/LanguageContext';
+import { officeHours } from '@/lib/hours';
 import { MAP_PATH, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 import { PAGES } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
@@ -15,10 +16,11 @@ const way = 'flex min-h-16 items-center gap-4 rounded-2xl border border-white/15
 // Equal boxes, so the words of the three lines start at the same place.
 const icon = 'grid w-7 shrink-0 place-items-center text-gold';
 
-/** The three ways to reach the office, every page, and the staff sign-in. */
+/** The three ways to reach the office, when it is open, every page, and the staff sign-in. */
 export function Footer() {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
+  const hours = officeHours(lang);
   return (
     <footer className="on-dark bg-night text-white">
       <div className="wrap pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-12 lg:pb-10 lg:pt-16">
@@ -60,6 +62,16 @@ export function Footer() {
                   <span className="block text-[15px] leading-snug text-white/75">{t.contact.address}</span>
                 </span>
               </a>
+            </li>
+            <li className="flex items-center gap-4 px-4 py-2" data-office-hours>
+              <span className={icon}>
+                <Clock className="h-6 w-6" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{hours.times}</span>
+                <span className="block text-[15px] leading-snug text-white/75">{hours.days}</span>
+                <span className="block text-[15px] leading-snug text-white/75">{hours.closed}</span>
+              </span>
             </li>
           </ul>
         </div>
