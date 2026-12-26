@@ -22,12 +22,13 @@ vec3 w=vec3(2.1,1.02,.38)*exp(-e*24.)+(vec3(.86,.36,.24)*exp(-e*9.)+vec3(.060,.0
 float g=(x-uXJ)*mix(8.,4.,smoothstep(.2,.4,uXJ));c+=uCity*vec3(1.1,.50,.13)*(exp(-e*46.)+.25*exp(-e*12.))*exp(-g*g)*.55;return c;}
 `;
 
-const SKY = GLSL + RAY + AIR + `uniform sampler2D uNoise,uMark,uSoft,uAmba;uniform float uForm,uR,uMir,uRidge,uShift,uTime,uLift,uPlaneOn,uInk;
+const SKY = GLSL + RAY + AIR + `uniform sampler2D uNoise,uMark,uSoft,uAmba;uniform float uForm,uR,uMir,uRidge,uShift,uTime,uLift,uPlaneOn,uInk;uniform vec2 uDisc;
 void main(){vec3 d=ray();vec2 P=d.xy/max(-d.z,.12);vec3 c=air(d);
 // thin high cloud, brighter near the moon
 vec2 cu=vec2(P.x*.42+uTime*.0009,P.y*2.1);float w=texture(uNoise,cu).r*.65+texture(uNoise,cu*vec2(2.3,3.1)+.37).g*.35;w=smoothstep(.46,.86,w);
 float a=acos(clamp(dot(d,uMoon),-1.,1.));c+=w*(vec3(.18,.30,.25)*exp(-a*7.)*.34*uGlow+c*.22);
-vec2 q=(P-uMoon.xy/-uMoon.z)/uR;float r=length(q),px=1./(uR*uF);bool near=abs(q.x)<3.5&&q.y<2.2&&q.y>-1.4;
+// measured on the screen, so the moon stays round when the camera turns away from it
+vec2 q=(gl_FragCoord.xy-uDisc)/(uR*uF);q.x*=uMir;float r=length(q),px=1./(uR*uF);bool near=abs(q.x)<3.5&&q.y<2.2&&q.y>-1.4;
 if(near){vec2 s=texture(uSoft,vec2(q.x*uMir+3.5,2.2-q.y)/vec2(7.,3.6)).rg;c+=uForm*uForm*(s.r*vec3(.050,.105,.086)+uPlaneOn*s.g*vec3(.16,.10,.03));}
 if(r<1.1){float m=texture(uNoise,q*.115+vec2(.31,.62)).r,m2=texture(uNoise,q*.31+vec2(.12,.44)).g,m3=texture(uNoise,q*1.1).g,rr=r/${DISC};
  float mare=smoothstep(.44,.66,m*.72+m2*.28);vec3 n=vec3(q/${DISC},sqrt(max(1.-rr*rr,0.)));
@@ -192,13 +193,13 @@ float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r)*1.5,0.);}`, ['a', '
       const lead = fly ? (wide ? mix(0.03, -0.05, ease(0.2, 0.9, k)) : mix(0.05, -0.06, ease(0.2, 0.9, k))) : 0;
       const pan = fly ? Math.atan(mix(0, Math.min(X * 0.94 + lead, wide ? 0.035 * ease(0.5, 1, k) - 0.01 : 9), ease(0, 0.17, k))) : Math.atan(mix(wide ? 0.025 : rr * 0.94 - 0.06, 0, back)), sway = s.yaw * (wide ? 0.2 : 0.14);
       const dawn = flown([[0, 0.24], [0.13, 1], [0.32, 1], [0.62, 0.24], [1, 0.24]], 0.24), travel = fly ? 620 * ease(0.1, 1.05, k) : 620 + 14 * back, centre = flown([[0, 0], [0.2, 1], [0.75, 1], [1, 0.8]], 0);
-      const fx = mix(G.x, s.w * (wide ? (s.rtl ? 0.33 : 0.67) : 0.5), centre), hy = G.y + G.drop * G.unit + centre * G.unit * (wide ? 0.45 : 0.05) + s.pitch * G.unit * 0.5;
+      const fx = mix(G.x, s.w * (wide ? (s.rtl ? 0.33 : 0.67) : 0.5), centre), hy = G.y + G.drop * G.unit + centre * G.unit * 0.05 + s.pitch * G.unit * 0.5;
       cam = camera({ yaw: pan - sway * (s.rtl ? -1 : 1), mirror: s.rtl, f: G.focal * G.unit * zoom, cx: fx, cy: s.h - hy, w: s.w, h: s.h, near: 1, far: 5000 });
-      eyeSea = [travel, height, -T * 0.25]; const moon = V.norm([0, moonY, -1]), px = s.dpr * (wide ? 1.05 : 0.86) * (0.8 + zoom * 0.2);
+      const disc = cam.project([0, moonY * FAR, -FAR]); eyeSea = [travel, height, -T * 0.25]; const moon = V.norm([0, moonY, -1]), px = s.dpr * (wide ? 1.05 : 0.86) * (0.8 + zoom * 0.2);
       const glow = opening ? 1 - 0.35 * Math.sin(Math.PI * s.open) : 1, city = fly ? 0.7 + 0.3 * ease(0.5, 0.9, k) : 1, f = s.fade;
       const U = { ...cam.u, uMoon: moon, uMir: s.rtl ? -1 : 1, uDawn: dawn, uCity: city, uXA: l, uXJ: rr, uGlow: glow, uGR: R, uForm: form, uR: R, uSoft: softTex, uNoise: noise, uTime: T, uPlaneOn: fly ? 1 - ease(0, 0.05, k) : 1, uPx: px, uLift: lift, uRidge: tall };
       wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
-      gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uMark: mark.tex, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0 }); full();
+      gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: mark.tex, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0 }); full();
       const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age) * Math.min(1, age * 6)], i * 4); });
       gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uLow: G.low, uUnit: G.unit }); full(); gl.disable(gl.SCISSOR_TEST);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -214,12 +215,12 @@ float r=dot(q,q);if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r)*1.5,0.);}`, ['a', '
         const at = (kk) => curve(clamp(glide(kk)), l, rr, y0, H), p0 = at(k), p1 = at(Math.min(1, k + 0.01)), pm = at(Math.max(0.19, k - 0.01)), dx = p1[0] - pm[0] || 1e-4, slope = (p1[1] - pm[1]) / dx, dy = slope > 0 ? Math.min(slope, 0.36) : mix(Math.max(slope * 0.32, -0.12), 0.05, ease(0.82, 0.93, k)); // airliners come down almost level
         const shown = ease(0.175, 0.24, k), gone = ease(0.9, 0.97, k), size = FAR * R * (wide ? 2.15 : 1.75) * mix(0.42, 1, ease(0.17, 0.40, k)) * mix(1, wide ? 0.2 : 0.28, ease(0.5, 0.97, k));
         const fwd = V.norm([1, dy, mix(-0.5, 0.32, ease(0.2, 0.9, k))]), pos = [p0[0] * FAR, (p0[1] + 0.004) * FAR, -FAR], S = s.dpr * (wide ? 1.25 : 1), seen = shown * (1 - gone);
-        const bits = plane.draw(cam, { pos, fwd, up: [0, 1, 0.42], size, bank: mix(0.16, -0.12, ease(0.2, 0.8, k)), uKey: V.norm([0.05, 0.62, -0.32]), uKeyC: [1.35, 1.3, 1.12], uFill: [0.50, 0.60, 0.57], uWarm: V.scale([0.9, 0.4, 0.16], 0.08 + dawn * 0.22), uSkyC: [0.26, 0.42, 0.36], uCabin: 1, uHaze: 1 - seen, uHazeC: [0.10 + 0.55 * dawn, 0.09 + 0.27 * dawn, 0.07 + 0.13 * dawn] });
+        const bits = plane.draw(cam, { pos, fwd, up: [0, 1, 0.42], size, bank: mix(0.16, -0.12, ease(0.2, 0.8, k)), uKey: V.norm([0.05, 0.62, -0.32]), uKeyC: [1.35, 1.3, 1.12], uFill: [0.74, 0.82, 0.79], uWarm: V.scale([0.9, 0.4, 0.16], 0.08 + dawn * 0.22), uSkyC: [0.26, 0.42, 0.36], uCabin: 1, uHaze: 1 - seen, uHazeC: [0.10 + 0.55 * dawn, 0.09 + 0.27 * dawn, 0.07 + 0.13 * dawn] });
         const bl = Math.max(0, Math.sin(T * 5.2)) ** 24, calm = 0.35 + 0.65 * ease(0.26, 0.4, k); lamp.draw(cam, [[...bits.left, 16 * S, 0.9, 0.1, 0.06, 0], [...bits.right, 16 * S, 0.1, 0.8, 0.35, 0], [...bits.tail, 30 * S, bl, bl, bl, 1], [...bits.nose, 42 * S, 0.66 * calm, 0.68 * calm, 0.58 * calm, 0.6]].map((q) => { q[4] *= seen; q[5] *= seen; q[6] *= seen; return q; }));
       }
       if (f < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, f); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); veil.set({}); full(); }
-      const on = (x, y) => { const q = cam.project([x * FAR, y * FAR, -FAR]); return [q[0] / s.dpr, (s.h - q[1]) / s.dpr]; }, m = on(0, moonY), up = on(0, moonY + R);
-      view = { from: on(l, 0), to: on(rr, 0), moon: [m[0], m[1], Math.hypot(up[0] - m[0], up[1] - m[1])], sharp: form > 0.985 && f > 0.98 && !fly && (opening ? s.open > 0.9 || s.open < 0.02 : s.rest > 0.9), near: fly ? (k < 0.34 ? 'from' : k > 0.7 ? 'to' : '') : back > 0.5 || opening ? 'both' : 'to' };
+      const on = (x, y) => { const q = cam.project([x * FAR, y * FAR, -FAR]); return [q[0] / s.dpr, (s.h - q[1]) / s.dpr]; }, m = on(0, moonY);
+      view = { from: on(l, 0), to: on(rr, 0), moon: [m[0], m[1], (R * cam.f) / s.dpr], sharp: form > 0.985 && f > 0.98 && !fly && (opening ? s.open > 0.9 || s.open < 0.02 : s.rest > 0.9), near: fly ? (k < 0.42 ? 'from' : k > 0.7 ? 'to' : '') : back > 0.5 || opening ? 'both' : 'to' };
     },
   };
 }

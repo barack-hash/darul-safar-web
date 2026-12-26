@@ -13,6 +13,17 @@
   touch-action: pan-y pinch-zoom;
 }
 
+/* and one behind the site header, for the moment the moon passes under it */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 7rem;
+  background: linear-gradient(to bottom, rgb(3 17 18 / 62%), rgb(3 17 18 / 44%) 45%, rgb(3 17 18 / 0%));
+  pointer-events: none;
+}
+
 .stage {
   --wide: 0;
   position: relative;
@@ -130,7 +141,7 @@
   left: 0;
   right: 0;
   height: 60rem;
-  background: linear-gradient(to bottom, rgb(3 17 16 / 0%), rgb(3 17 16 / 56%) 6rem, rgb(3 17 16 / 78%) 14rem, rgb(3 17 16 / 88%) 24rem);
+  background: linear-gradient(to bottom, rgb(3 17 16 / 0%), rgb(3 17 16 / 64%) 3.5rem, rgb(3 17 16 / 78%) 12rem, rgb(3 17 16 / 88%) 24rem);
   pointer-events: none;
 }
 
@@ -295,8 +306,8 @@
     top: auto;
     bottom: 0;
     height: 27rem;
-    background: linear-gradient(to right, rgb(3 17 16 / 78%), rgb(3 17 16 / 60%) 36%, rgb(3 17 16 / 0%) 64%);
-    mask-image: linear-gradient(to bottom, transparent, #000 6rem);
+    background: linear-gradient(to right, rgb(3 17 16 / 78%), rgb(3 17 16 / 66%) 40%, rgb(3 17 16 / 0%) 66%);
+    mask-image: linear-gradient(to bottom, transparent, #000 3.5rem);
   }
 
   :global([dir="rtl"]) .shade {
@@ -315,10 +326,20 @@
   }
 
   .frame,
-  .logo,
+  .logo {
+    --r: min(4cqw, (58cqh - 4.75rem) / 3.95);
+    --hy: 58cqh;
+    --mx: 83cqw;
+  }
+
+  :global([dir="rtl"]) .frame,
+  :global([dir="rtl"]) .logo {
+    --mx: 17cqw;
+  }
+
+  /* no room for signs beside the words */
   .city {
-    --r: min(5.4cqw, (55cqh - 4.75rem) / 3.95);
-    --hy: 55cqh;
+    display: none;
   }
 }
 
