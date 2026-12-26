@@ -53,6 +53,13 @@
   border-radius: 50%;
   background: rgb(4 35 28 / 40%);
   filter: blur(22px);
+  /* closed, the book is half as wide */
+  transform: scaleX(0.5);
+  transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.shadow[data-open] {
+  transform: none;
 }
 
 .back,
@@ -281,7 +288,8 @@
 }
 
 .spot:nth-child(1)[data-done] .word {
-  max-width: 5.125rem;
+  /* "Saudi Arabia" takes two lines, "Imaaraatota" and "Madagascar" stay whole */
+  max-width: 5rem;
 }
 
 /* it grows towards the middle of the page, never over the edge of the screen */
@@ -329,6 +337,7 @@
   }
 
   .book,
+  .shadow,
   .cover,
   .way i {
     transition: none;

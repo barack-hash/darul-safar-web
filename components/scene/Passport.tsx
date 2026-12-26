@@ -25,7 +25,7 @@ export default function Passport({ stage, country, labels, className = '' }: Pas
 
   return (
     <div ref={box} role="group" aria-label={labels.title} className={`${css.scene} ${className}`}>
-      <div aria-hidden className={css.shadow} />
+      <div aria-hidden className={css.shadow} data-open={stage > 0 || undefined} />
       <div className={css.sway}>
         <div className={css.book} data-open={stage > 0 || undefined}>
           <div aria-hidden className={css.back} />
