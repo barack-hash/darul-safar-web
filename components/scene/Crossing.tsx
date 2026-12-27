@@ -1,5 +1,6 @@
 "use client";
 
+import { PlaneLanding, PlaneTakeoff } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { useQuietStart } from './load';
 import css from './crossing.module.css';
@@ -105,18 +106,18 @@ export default function Crossing({ labels, className = '', children }: CrossingP
       <div ref={stage} className={css.stage}>
         <div className={css.frame}>
           <picture>
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/morning-wide.avif" />
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/morning-wide.webp" />
-            <source type="image/avif" srcSet="/scene/morning-tall.avif" />
-            <img src="/scene/morning-tall.webp" alt="" fetchPriority="high" className={css.still} />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/cities-wide.avif" />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/cities-wide.webp" />
+            <source type="image/avif" srcSet="/scene/cities-tall.avif" />
+            <img src="/scene/cities-tall.webp" alt="" fetchPriority="high" className={css.still} />
           </picture>
           <span ref={moon} aria-hidden className={css.moon} />
         </div>
         {/* the canvas of the live scene is placed here */}
         <div ref={shade} aria-hidden className={css.shade} />
         <img ref={logo} src="/scene/logo-day.svg" alt="" width={706} height={366} className={css.logo} />
-        {labels.from ? <span ref={from} className={`${css.city} ${css.from}`}>{labels.from}</span> : null}
-        {labels.to ? <span ref={to} className={`${css.city} ${css.to}`}>{labels.to}</span> : null}
+        {labels.from ? <span ref={from} className={`${css.city} ${css.from}`}><PlaneTakeoff aria-hidden className="h-4 w-4 shrink-0 text-green rtl:-scale-x-100" />{labels.from}</span> : null}
+        {labels.to ? <span ref={to} className={`${css.city} ${css.to}`}><PlaneLanding aria-hidden className="h-4 w-4 shrink-0 text-green rtl:-scale-x-100" />{labels.to}</span> : null}
       </div>
       <div className={css.words}>{children}</div>
       <div className={css.bar}>

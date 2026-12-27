@@ -1,55 +1,69 @@
 // "Morning crossing". The journey of the night scene (scene.js), by day: green highland in morning mist where it starts (Addis Ababa),
 // a clear turquoise sea with the sun on it, a pale sunny coast where it ends (Jeddah). The white globe of the logo stands where the moon stands at night.
+// Addis Ababa and Jeddah are two drawings (public/scene/city-*.svg) that stand in that land: a high-rise city on its green plateau, and a white seafront city with its fountain.
 // The plane on the globe is the plane that flies: it leaves the globe, flies the route with white smoke behind it, and comes back to the globe.
 // Under the horizon the sea turns into the white of the page, so the picture has no lower edge.
 // Everything is counted in globe radii from the middle of the globe, so the still picture and the live scene match at every screen size.
 // Colors are written as the screen shows them (no tone curve), so white is exactly white.
-import { mesh, program, fullscreen, FULL, GLSL, V, mix, clamp, ease, track, rng } from './gl';
+import { mesh, program, fullscreen, FULL, GLSL, V, mix, clamp, ease, track, path, rng } from './gl';
 import { camera, RAY, seaTile, seaRead, noiseTile } from './parts';
 import { createStage } from './stage';
 
 const FAR = 1000; // sky things sit on a plane this far away; X, Y below are places on it divided by FAR
-/** the compositions of the night scene. low = where the sea starts to turn white and where it is white, in radii under the horizon */
-export const SHAPE = { tall: { drop: 2, from: 3, to: 3, focal: 15, low: [0.35, 3.3], rise: 2.5 }, wide: { drop: 1.9, from: 5.2, to: 3.1, focal: 12, low: [0.5, 4.2], rise: 1.9 } };
+/** The compositions. One radius is the size the moon has at night; by day the globe is smaller (globe), so the logo is quieter and has room under the menu.
+    The two cities stand far apart, each on its own land, with open sea between them under the logo: from, to = how far Addis Ababa and Jeddah stand from the globe at rest.
+    land = [how wide the Ethiopian land is, counted from the city to where it ends in the sea (0.75 of this), where the sand of Arabia begins, counted from Jeddah], in radii.
+    addis, jeddah = [which point of the city drawing stands at the city's place, size of one unit of the drawing in radii, the part of the drawing that is shown, from and to]:
+    a phone shows a narrower part of each city, not smaller towers. low = where the sea starts to turn white and where it is white, in radii under the horizon.
+    fly = the journey. at: where the logo stands across the screen (0 to 1) at rest, at the departure, on the way and at the arrival: it moves aside for the city that is close.
+    za, zj: how close each city comes. a, j: where the plane leaves Addis Ababa and where it reaches Jeddah, counted from the globe. far: how far apart the cities are on the way (more than they grow, so they never meet).
+    arc: how high the plane flies; it stays under the logo */
+export const SHAPE = {
+  tall: { globe: 0.9, drop: 1.95, from: 3, to: 3, focal: 15, low: [0.35, 3.3], land: [2.27, -1.7], addis: [-12, 0.0106, -110, 98], jeddah: [70, 0.0125, -40, 999], plane: 0.85, fly: { at: [0.5, 0.85, 0.5, 0.15], za: 1.8, zj: 1.6, a: -5.09, j: 5.32, far: 16, arc: 0.4 } },
+  wide: { globe: 0.85, drop: 1.9, from: 10.3, to: 3.5, focal: 12, low: [0.5, 4.2], land: [5.6, -2.8], addis: [0, 0.0118, -999, 999], jeddah: [45, 0.0112, -146, 999], plane: 1.04, fly: { at: [0.73, 0.8, 0.64, 0.52], za: 1.75, zj: 1.5, a: -8.1, j: 4.6, far: 30, arc: 0.7 } },
+};
 const DISC = 1.028, TOWN = 0.34; // size of the globe, height of the city's plateau
 const LOGO = { w: 706, h: 366, top: -14, x: 356.39, y: 221.98, r: 108.4 }; // public/scene/logo-day.svg: its size, where its picture starts (the plane reaches above 0), and where its globe is
 const INK = 'vec3(.016,.204,.251)', TEAL = 'vec3(0.,.471,.541)'; // #043440 and #00788A, for the plane in flight. The logo itself takes its colors from its file
 
 const AIR = `
-uniform vec3 uSun;uniform float uXA,uXJ,uR;
+uniform vec3 uSun;uniform float uXA,uXJ,uR,uWA,uRJ,uJL; // uXA, uWA: where Addis Ababa stands and how wide its land is. uXJ, uRJ, uJL: where Jeddah stands, the size of one radius there, and where its sand begins
 // the clear morning sky without clouds: light at the horizon, soft ocean blue above, a gentle sun. The sea mirrors it
 vec3 air(vec3 d){float e=max(d.y,0.);vec3 c=mix(vec3(.86,.945,.97),vec3(.43,.70,.87),1.-exp(-e*4.4));
 float a=acos(clamp(dot(d,uSun),-1.,1.));return c+vec3(.30,.27,.20)*exp(-a*4.2)+vec3(.26,.25,.22)*exp(-a*13.);}
 `;
 
-const SKY = GLSL + RAY + AIR + `uniform sampler2D uNoise,uMark,uMarkP,uAmba;uniform float uMir,uRidge,uShift,uTime,uLift,uPlaneOn,uInk;uniform vec2 uDisc;
+const SKY = GLSL + RAY + AIR + `uniform sampler2D uNoise,uMark,uMarkP,uAmba;uniform float uMir,uRidge,uShift,uTime,uLift,uPlaneOn,uInk,uGlobe;uniform vec2 uDisc;
 void main(){vec3 d=ray();vec2 P=d.xy/max(-d.z,.12);vec3 c=air(d);
 // a few thin high clouds, drawn out by the wind
 vec2 cu=vec2(P.x*.36+P.y*.42+uTime*.0011,P.y*1.9-P.x*.16);float w=texture(uNoise,cu).r,fib=texture(uNoise,cu*vec2(1.3,4.6)+vec2(.2,.6)).b,soft=texture(uNoise,cu*vec2(2.6,7.)+.37).g;
 c=mix(c,vec3(1.),smoothstep(.58,.78,w)*(.2+.8*smoothstep(.24,.62,fib*.7+soft*.5))*smoothstep(.05,.24,P.y)*.78);
 // the globe: measured on the screen, so it stays round when the camera turns away from it
-vec2 q=(gl_FragCoord.xy-uDisc)/(uR*uF);q.x*=uMir;float r=length(q),px=1./(uR*uF);
+vec2 q=(gl_FragCoord.xy-uDisc)/(uGlobe*uF);q.x*=uMir;float r=length(q),px=1./(uR*uF),gp=1./(uGlobe*uF);
 if(r<1.1){float rr=r/${DISC};vec3 n=vec3(q/${DISC},sqrt(max(1.-rr*rr,0.)));float li=.5+.5*dot(n,normalize(vec3(-.30,.58,.76)));
- c=mix(c,mix(vec3(.78,.88,.93),vec3(1.),smoothstep(.30,.86,li)),smoothstep(${DISC}+px*.8,${DISC}-px*.8,r));}
-// the far shore: pale hills in the haze, the white houses of a town, a sandy coast in front
-float sj=(P.x-uXJ)/uR;
-if(sj>-2.8){float y=P.y/uR,n1=texture(uNoise,vec2(P.x*.9+.4,.31)).r,n2=texture(uNoise,vec2(P.x*3.7+.1,.73)).g;
- float hill=(.10+.62*n1)*smoothstep(-2.2,2.6,sj);c=mix(c,mix(vec3(.90,.92,.92),vec3(.80,.86,.90),smoothstep(0.,hill,y)),smoothstep(-px,px,hill-y)*.9);
- float sand=(.04+.12*n2*smoothstep(-.6,3.,sj))*smoothstep(-2.8,-1.3,sj);
- for(int i=0;i<2;i++){float cw=i==0?.21:.12,sx=sj/cw+float(i)*.37,id=floor(sx),hh=h21(vec2(id,7.+float(i)*3.)),wd=.45+.5*h21(vec2(id,2.)),fx=fract(sx)/wd,e=px/cw/wd*1.4;
-  float top=sand+(i==0?.07+.20*hh*hh:.04+.09*hh)*exp(-sj*sj*.42),house=smoothstep(-px,px,top-y)*smoothstep(0.,e,fx)*smoothstep(1.,1.-e,fx)*step(i==0?.45:.30,hh)*smoothstep(2.2,1.2,abs(sj));
-  c=mix(c,mix(vec3(.80,.86,.90),mix(vec3(.97,.95,.90),vec3(1.),hh),step(.36,fx)),house);}
- c=mix(c,mix(vec3(.91,.85,.74),vec3(.99,.96,.89),smoothstep(sand*.15,sand,y)),smoothstep(-px,px,sand-y));}
-// highland: five rows of flat-topped mountains, far to near. Far rows are pale and blue in the morning air, near rows green; mist lies between them
+ c=mix(c,mix(vec3(.78,.88,.93),vec3(1.),smoothstep(.30,.86,li)),smoothstep(${DISC}+gp*.8,${DISC}-gp*.8,r));}
+// the far shore: the pale, dry mountains of the Hejaz in the haze, and warm sand desert in front of them. The city itself is a drawing (see CITY)
+float sj=(P.x-uXJ)/uRJ,L=uJL;
+if(sj>L-.2){float y=P.y/uRJ,jp=px*uR/uRJ,jx=sj*uR,n1=texture(uNoise,vec2(jx*.9+.4,.31)).r,n2=texture(uNoise,vec2(jx*3.7+.1,.73)).g,n3=texture(uNoise,vec2(jx*2.1+.6,.12)).b;
+ float far=(.22+.75*n1+.16*n3)*smoothstep(L+.4,L+5.4,sj);c=mix(c,mix(vec3(.90,.92,.93),vec3(.86,.86,.86),smoothstep(0.,far,y)),smoothstep(-jp,jp,far-y)*.85);
+ float hill=(.10+.42*n3+.14*n2)*smoothstep(L+.2,L+4.,sj);vec3 dry=mix(vec3(.93,.90,.84),vec3(.88,.84,.78),smoothstep(0.,hill,y))*(.95+.10*n2);c=mix(c,mix(dry,vec3(.90,.94,.96),.30),smoothstep(-jp,jp,hill-y));
+ // the sand comes up gently out of the sea, well before the first house
+ float sand=(.05+.10*n2*smoothstep(L+2.2,L+5.6,sj))*smoothstep(L,L+1.,sj);
+ c=mix(c,mix(vec3(.92,.87,.76),vec3(.97,.94,.86),smoothstep(sand*.15,sand,y)),smoothstep(-jp,jp,sand-y));}
+// highland: five rows of flat-topped mountains, far to near, and the rounded, wooded Entoto hills behind the city. Far rows are pale and blue in the morning air, near rows a natural green; mist lies between them
 float cover=0.;
-if(P.x<uXA*.25){float s=P.x/uXA,u=(s-.2)/7.;
- for(int i=0;i<5;i++){float k=float(i),t=k/4.;vec2 ab=textureLod(uAmba,vec2(u+uShift*(k-3.)*.012,(k+.5)/5.),0.).rg;
+float s=1.+(uXA-P.x)/uWA; // 1 at the city, 0.25 where the land ends in the sea
+if(s>.25){float u=(s-.2)/7.;
+ for(int i=0;i<5;i++){float k=float(i),t=k/4.;
+  if(i==3){// Entoto: the long wooded ridge right behind the plateau of the city
+   float eh=(.50+.30*texture(uNoise,vec2(s*.21+.13,.52)).r+.07*texture(uNoise,vec2(s*.9+.4,.3)).g)*smoothstep(.30,.75,s)*(1.-.55*smoothstep(1.5,2.8,s))-uLift*1.1/uRidge,ey=eh-P.y/uRidge,eon=smoothstep(-px*uR/uRidge,px*uR/uRidge,ey);
+   if(eon>.003){vec3 ec=mix(vec3(.30,.46,.36),vec3(.40,.56,.42),texture(uNoise,vec2(s*1.3,P.y/uRidge*1.6+.2)).g)*(.92+.2*smoothstep(.3,0.,ey));ec=mix(ec,vec3(.80,.88,.90),.34);
+    float ef=exp(-max(P.y,0.)/uRidge*3.4)*smoothstep(.2,.7,texture(uNoise,vec2(s*.2+uTime*.002,.77)).r+.2);c=mix(c,mix(ec,vec3(.955,.98,.99),clamp(ef,0.,.9)),eon);cover=max(cover,eon);}}
+  vec2 ab=textureLod(uAmba,vec2(u+uShift*(k-3.)*.012,(k+.5)/5.),0.).rg;
   float h=ab.r*uRidge-uLift*(.25+k*.3),y=(h-P.y)/uRidge,on=smoothstep(-px*uR/uRidge*.9,px*uR/uRidge*.9,y);if(on<.003)continue;
-  vec3 rc=mix(vec3(.58,.76,.78),vec3(.20,.50,.22),pow(t,.7)*.92+.04);
-  rc*=.84+.34*texture(uNoise,vec2(s*.9+k*.21,P.y/uRidge*.8+k*.37)).g;
-  // the sun lies on the flat tops; shade and faint upright cracks in the cliffs
-  rc+=vec3(.28,.27,.04)*smoothstep(.04,.0,y)*(.3+.7*t);
-  rc*=1.-.26*ab.g*t*smoothstep(0.,.05,y)*smoothstep(.42,.16,y);
+  vec3 rc=mix(vec3(.60,.76,.78),vec3(.29,.47,.31),pow(t,.7)*.92+.04);
+  // woods and fields, soft light towards the tops: no stripes and no bright edges
+  rc*=.86+.26*texture(uNoise,vec2(s*.9+k*.21,P.y/uRidge*.8+k*.37)).g+.08*smoothstep(.35,0.,y);
   float my=max(P.y,0.)/uRidge,mn=texture(uNoise,vec2(s*.16+uTime*.0016*(1.+t)+k*.31,my*.10+k*.17)).r;
   float fog=exp(-my*mix(2.6,9.,t))*smoothstep(.16,.70,mn+.18)*(1.-t*.55);rc=mix(rc,vec3(.955,.98,.99),clamp(fog*1.1,0.,.93));
   c=mix(c,rc,on);cover=max(cover,on);}}
@@ -69,9 +83,9 @@ float sg=sqrt(va+.0012);vec3 n=normalize(vec3(-sl.x,1.,-sl.y)),v=-d;float ct=max
 float F=.02+.98*pow(1.-ct,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));
 vec3 r=reflect(d,n);r.y=abs(r.y)+sg*.10;r=normalize(r);
 // clear water: turquoise where the eye looks down into it, deeper out at sea, with the sky lying on it and light and shade on the waves
-float P=d.x/max(-d.z,.12),sj=(P-uXJ)/uR,dn=clamp(-d.y*7.5,0.,1.);
+float P=d.x/max(-d.z,.12),sj=(P-uXJ)/uRJ,dn=clamp(-d.y*7.5,0.,1.);
 vec3 body=mix(vec3(.05,.47,.60),vec3(.24,.76,.78),dn)*(1.+.9*(a.x*.5-a.y+b.x*.4-b.y*.8));
-body=mix(body,vec3(.50,.90,.86),smoothstep(-2.4,1.5,sj)*exp(d.y*30.)*.7); // shallow water at the coast
+body=mix(body,vec3(.50,.90,.86),smoothstep(uJL-.4,uJL+3.6,sj)*exp(d.y*30.)*.7); // shallow water at the coast
 vec3 c=mix(body,air(r),F*.66);
 // the sun's road: which part of the sea is tilted just right to show us the sun
 vec3 h=normalize(uSun+v);vec2 sh=-h.xz/h.y-sl;float s2=va*.8+.0007,D=exp(-.5*dot(sh,sh)/s2)/(6.2832*s2);
@@ -79,9 +93,21 @@ c+=vec3(1.,.97,.88)*min((.55+2.*texture(uNoise,p/420.+.2).r*texture(uNoise,p/137
 c+=crest*vec3(.42,.50,.50)*uRing;
 c=mix(c,air(normalize(vec3(d.x,.002,d.z)))*vec3(.90,.96,.98),exp(d.y*75.)*.84);
 // morning mist lies on the water under the highland
-c=mix(c,vec3(.955,.98,.99),clamp(smoothstep(.35,1.5,P/uXA)*exp(d.y*24.)*(.5+.6*texture(uNoise,vec2(P*.6+uTime*.002,.4)).r),0.,.92));
+c=mix(c,vec3(.955,.98,.99),clamp(smoothstep(.35,1.5,1.+(uXA-P)/uWA)*exp(d.y*24.)*(.5+.6*texture(uNoise,vec2(P*.6+uTime*.002,.4)).r),0.,.92));
 // sea and mist grow lighter until they are the white of the page
 o=vec4(mix(dither(clamp(c,0.,1.)),vec3(1.),smoothstep(uLow.x,uLow.y,(uC.y-gl_FragCoord.y)/uUnit)),1.);}`;
+
+// A city: a drawing (public/scene/city-*.svg) standing on the far plane. uAt = where the zero point of the drawing stands (x, y), the size of one of its units, and how much morning air lies before it.
+// uBox = left, top, width and height of the drawing. uCut = the part of it that is shown: it ends in a gap between two buildings. uJet: King Fahd's Fountain, which rises from the sea in front of Jeddah (x in the drawing, height, 0 = none)
+const CITY = GLSL + RAY + `uniform sampler2D uPic,uNoise;uniform vec4 uAt,uBox;uniform vec2 uJet,uCut;uniform float uMist,uTime;
+void main(){vec3 d=ray();vec2 P=d.xy/max(-d.z,.12),g=vec2(P.x-uAt.x,uAt.y-P.y)/uAt.z,v=(g-uBox.xy)/uBox.zw;if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
+vec4 m=texture(uPic,v);m.rgb=mix(m.rgb,vec3(.90,.95,.97)*m.a,clamp(uAt.w+uMist*smoothstep(-26.,0.,g.y)*.6,0.,1.));m*=smoothstep(uCut.x,uCut.x+10.,g.x)*smoothstep(uCut.y,uCut.y-10.,g.x);
+if(uJet.y>0.){// a thin white jet, straight up; at its top the wind takes it and it falls as a veil of mist
+ float t=-g.y/uJet.y,x=g.x-uJet.x,n=texture(uNoise,vec2(x*.03+.2,t*.6-uTime*.06)).r;
+ float mid=-4.*t*t*t,jet=smoothstep(mix(1.6,3.4,t),.3,abs(x-mid))*smoothstep(1.03,.92,t)*step(0.,t);
+ float lee=-(x-mid)-(2.+8.*(1.-t)*smoothstep(1.,.35,t)),veil=.7*smoothstep(.25,.8,t)*smoothstep(1.03,.9,t)*exp(-lee*lee/(14.+70.*(1.-t)))*(.5+n)*step(0.,lee+5.);
+ float a=clamp(max(jet,veil),0.,1.);m=m*(1.-a)+vec4(mix(vec3(1.),vec3(.74,.83,.91),clamp(veil-jet+.55*smoothstep(-.3,.9,(x-mid)/mix(1.6,3.4,t))*jet,0.,1.)),1.)*a;}
+o=m;}`;
 
 /** Outlines of the highland, as in the night scene: rows of ambas (flat tops, steep cliffs, slopes of fallen rock). s = 1 at the city. red = height, green = cracks */
 function ambas(gl) {
@@ -94,10 +120,10 @@ function ambas(gl) {
       list.push({ at, half, top, run: run(), cliff: 0.24 + r() * 0.2, slope: 0.10 + r() * 0.12, run2: run(), tilt: (r() - 0.5) * 0.06 });
       if (at !== 1) list.push({ at: at + (r() - 0.5) * half, half: half * (1 + 0.5 * r()) + 0.03, top: top * (0.56 + 0.2 * r()), run: run(), cliff: 0.3 + r() * 0.2, slope: 0.12 + r() * 0.14, run2: run(), tilt: 0 });
     };
-    if (k === 3) put(1.0, 0.17, 1);
+    if (k === 3) put(1.0, 0.6, 1); // the wide plateau on which the city stands
     for (let s = 0.40 + r() * 0.1; s < 7.4;) {
       const half = (0.05 + 0.17 * r() * r()) * [1.7, 1.35, 1.1, 1, 1.3][k] * (s > 1.6 ? 1.4 : 1), at = s + half, step = r() < 0.55;
-      s = at + half + (step ? 0.012 * r() : 0.10 + 0.20 * r()); if (k === 3 && at > 0.6 && at < 1.4) continue;
+      s = at + half + (step ? 0.012 * r() : 0.10 + 0.20 * r()); if (k === 3 && at > 0.25 && at < 1.85) continue;
       put(at, half, 0.60 + 0.42 * r());
     }
     const big = bump(240), mid = bump(900), fine = bump(1900), crack = bump(620);
@@ -117,7 +143,7 @@ function ambas(gl) {
   return own;
 }
 
-/** Paints one part of the logo file on a 2D canvas, in its own colors: the plane (the group with id "plane"), or everything else. It knows groups, paths and rounded rects */
+/** Paints a drawing file on a 2D canvas, in its own colors. Of the logo file it paints one part: the plane (the group with id "plane"), or everything else. It knows groups, paths, rects, dashed lines and see-through fills */
 function paint(x, el, plane, top = true, st = {}) {
   for (const c of el.children) {
     if (top && (c.id === 'plane') !== plane) continue;
@@ -127,7 +153,8 @@ function paint(x, el, plane, top = true, st = {}) {
     if (c.tagName === 'g') paint(x, c, plane, false, k);
     else {
       const p = new Path2D(a('d') || ''); if (c.tagName === 'rect') { const r = ['x', 'y', 'width', 'height', 'rx'].map((n) => +a(n)); p.roundRect ? p.roundRect(...r) : p.rect(...r); }
-      if (k.fill !== 'none') { x.fillStyle = k.fill || '#000'; x.fill(p); } if (k.stroke) { x.strokeStyle = k.stroke; x.lineWidth = +k.w || 1; x.lineCap = 'round'; x.stroke(p); }
+      if (k.fill !== 'none') { x.globalAlpha = +(a('fill-opacity') ?? 1); x.fillStyle = k.fill || '#000'; x.fill(p); x.globalAlpha = 1; }
+      if (k.stroke) { x.strokeStyle = k.stroke; x.lineWidth = +k.w || 1; x.lineCap = a('stroke-linecap') || 'butt'; x.setLineDash((a('stroke-dasharray') || '').split(' ').filter(Boolean).map(Number)); x.stroke(p); }
     }
     x.restore();
   }
@@ -152,6 +179,17 @@ async function logoMaker(gl, url) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       }
     } };
+}
+
+/** A city drawing as a picture, big enough to stay sharp when the land comes closer during the flight. box = left, top, width, height of the drawing */
+async function cityMaker(gl, url) {
+  const doc = new DOMParser().parseFromString(await (await fetch(url)).text(), 'image/svg+xml'), box = doc.documentElement.getAttribute('viewBox').split(' ').map(Number), tex = gl.createTexture(); let size = 0;
+  return { tex, box, fit(pxPerUnit) {
+    const w = clamp(Math.ceil(box[2] * pxPerUnit), 64, 2048); if (Math.abs(w - size) < size * 0.2) return; size = w;
+    const c = document.createElement('canvas'), k = w / box[2]; c.width = w; c.height = Math.ceil(box[3] * k); const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, -box[0] * k, -box[1] * k); paint(x, doc.documentElement, false);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  } };
 }
 
 /** The plane of the logo in light 3D, built from its drawing: a white rounded body with a thin teal edge and cockpit glass, wings and tail of separate dark feathers, four small engines.
@@ -203,14 +241,14 @@ o=vec4(mix(vec3(1.),vec3(.74,.82,.90),smoothstep(.2,-.9,x)*.62)*al,al);}`, ['a']
 }
 
 /** options.bare: leave the logo out (for the still pictures: the page lays the logo file over them) */
-export const createDayScene = (canvas, options) => createStage(canvas, { logo: '/scene/logo-day.svg', open: false, ...options }, setup);
+export const createDayScene = (canvas, options) => createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, ...options }, setup);
 
 async function setup(gl, s) {
-  const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), amba = ambas(gl), logo = await logoMaker(gl, o.logo), home = logo.home;
-  const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}');
+  const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), amba = ambas(gl), [logo, addis, jeddah] = await Promise.all([logoMaker(gl, o.logo), ...o.cities.map((u) => cityMaker(gl, u))]), home = logo.home;
+  const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), city = program(gl, FULL, CITY), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}');
 
   let cam, G, eyeSea = [0, 0, 0], view = {};
-  const layout = () => { const { x, y, r: rad, wide } = s.frame, k = wide ? SHAPE.wide : SHAPE.tall; G = { ...k, wide, unit: rad * s.dpr, x: x * s.dpr, y: y * s.dpr, R: 1 / k.focal }; logo.fit(G.unit); };
+  const layout = () => { const { x, y, r: rad, wide } = s.frame, k = wide ? SHAPE.wide : SHAPE.tall; G = { ...k, wide, unit: (rad / k.globe) * s.dpr, x: x * s.dpr, y: y * s.dpr, R: 1 / k.focal }; logo.fit(G.unit * k.globe); addis.fit(k.addis[1] * G.unit * k.fly.za); jeddah.fit(k.jeddah[1] * G.unit * k.fly.zj); };
   const curve = (t, l, rr, y0, H) => [mix(l, rr, t), mix(y0, 0.004, t) + H * (0.5 - 0.5 * Math.cos(6.28318 * t))];
 
   return {
@@ -219,57 +257,67 @@ async function setup(gl, s) {
     /** where things are on the page right now, in page pixels */
     anchors: () => view,
     draw() {
-      // the camera and the aircraft move as at night, but the camera comes less close and looks a little higher: the dark wings must never pass behind the words of the menu
-      const k = s.fly, fly = s.phase === 'fly', T = s.time, { wide, R } = G, globeY = G.drop * R, back = fly ? 0 : ease(0, 0.8, s.rest);
+      // The journey. The logo stands in the sky like the moon: it hardly grows (8 % at most) and only moves aside a little. Under it the land slides past, as on a long flight:
+      // Addis Ababa comes close and leaves on one side, then there is only open sea, then Jeddah comes in on the other side. The camera never turns, so no building is ever pulled out of shape.
+      const k = s.fly, fly = s.phase === 'fly', T = s.time, { wide, R } = G, F = G.fly, globeY = G.drop * R, back = fly ? 0 : ease(0, 0.8, s.rest);
       const flown = (keys, home) => (fly ? track(keys, k) : mix(keys[keys.length - 1][1], home, back));
-      const close = wide ? 1.12 : 1.95, near = flown([[0, 1], [0.24, close], [0.95, close]], 1), l = -G.from * R * near, rr = G.to * R * near, tall = R * mix(1, G.rise, (near - 1) / (close - 1));
-      const height = flown([[0, 2.4], [0.25, 4.5], [0.55, 7.5], [1, 3.4]], 2.4), lift = Math.max(0, height - 2.4) * 0.0016, y0 = (TOWN + 0.02) * tall - lift * 1.15;
       const glide = (kk) => { const x = clamp((kk - 0.19) / 0.77); return x < 0.12 ? (x * x) / 0.2232 : x > 0.86 ? 1 - ((1 - x) * (1 - x)) / 0.2604 : 0.06451613 + ((x - 0.12) * 0.86021505) / 0.74; };
-      const u = fly ? clamp(glide(k)) : 1, X = mix(l, rr, u), H = globeY - R * 0.4; // how high the route arcs: through the lower part of the globe
-      const zoom = flown([[0, 1], [0.24, 1.2], [0.6, wide ? 1.26 : 1.25], [1, 1.14]], 1);
-      const lead = fly ? (wide ? mix(0.03, -0.05, ease(0.2, 0.9, k)) : mix(0.05, -0.06, ease(0.2, 0.9, k))) : 0;
-      const pan = fly ? Math.atan(mix(0, Math.min(X * 0.94 + lead, wide ? 0.035 * ease(0.5, 1, k) - 0.01 : 9), ease(0, 0.17, k))) : Math.atan(mix(wide ? 0.025 : rr * 0.94 - 0.06, 0, back)), sway = s.yaw * (wide ? 0.2 : 0.14);
-      const travel = fly ? 620 * ease(0.1, 1.05, k) : 620 + 14 * back, centre = flown([[0, 0], [0.2, 1], [0.75, 1], [1, 0.8]], 0);
-      const fx = mix(G.x, s.w * (wide ? (s.rtl ? 0.33 : 0.67) : 0.5), centre), hy = G.y + G.drop * G.unit + centre * G.unit * (wide ? 0.3 : 0.05) + s.pitch * G.unit * 0.5;
-      cam = camera({ yaw: pan - sway * (s.rtl ? -1 : 1), mirror: s.rtl, f: G.focal * G.unit * zoom, cx: fx, cy: s.h - hy, w: s.w, h: s.h, near: 1, far: 5000 });
+      const u = fly ? clamp(glide(k)) : 1, H = F.arc * R; // how far the plane is on its route, and how high the route arcs
+      // where everything is at the moment kk of the flight, counted in radii from the globe: x = the plane (before the take-off: Addis Ababa), d = how far apart the cities are
+      const trip = (kk) => { const t = clamp(glide(kk)), d = mix(G.from + G.to, F.far, ease(0, 0.22, kk)), x = kk < 0.19 ? mix(-G.from, F.a, ease(0, 0.19, kk)) : mix(F.a, F.j, ease(0.19, 0.97, kk));
+        return { at: path([[0, F.at[0]], [0.22, F.at[1]], [0.6, F.at[2]], [0.92, F.at[3]], [1, F.at[3]]], kk)[0], a: x - t * d, j: x + (1 - t) * d, za: mix(1, F.za, ease(0, 0.2, kk)), zj: mix(1, F.zj, ease(0.55, 0.9, kk)) }; };
+      // after the landing everything goes calmly home: both cities small and far apart again, the sea between them under the logo
+      const J = trip(fly ? k : 1); if (!fly) { const home = { at: F.at[0], a: -G.from, j: G.to, za: 1, zj: 1 }; for (const n in home) J[n] = mix(J[n], home[n], back); }
+      const l = J.a * R, rr = J.j * R, tall = R * J.za;
+      const height = flown([[0, 2.4], [0.25, 4.5], [0.55, 7.5], [1, 3.4]], 2.4), lift = Math.max(0, height - 2.4) * 0.0016, y0 = (TOWN + 0.02) * tall - lift * 1.15;
+      const zoom = flown([[0, 1], [0.24, 1.06], [0.6, 1.08], [1, 1.05]], 1), sway = s.yaw * (wide ? 0.2 : 0.14);
+      const travel = fly ? 620 * ease(0.1, 1.05, k) : 620 + 14 * back;
+      const fx = G.x + (J.at - F.at[0]) * s.w * (s.rtl ? -1 : 1), hy = G.y + G.drop * G.unit + s.pitch * G.unit * 0.5;
+      cam = camera({ yaw: -sway * (s.rtl ? -1 : 1), mirror: s.rtl, f: G.focal * G.unit * zoom, cx: fx, cy: s.h - hy, w: s.w, h: s.h, near: 1, far: 5000 });
       const disc = cam.project([0, globeY * FAR, -FAR]), f = s.fade; eyeSea = [travel, height, -T * 0.25];
       // the plane of the logo is on the globe only at rest. In between it is the plane that flies: the same one
       const landed = !fly && s.rest >= 0.8;
-      const U = { ...cam.u, uSun: V.norm([0, globeY + 4.7 * R, -1]), uMir: s.rtl ? -1 : 1, uXA: l, uXJ: rr, uR: R, uNoise: noise, uTime: T, uLift: lift, uRidge: tall };
+      const U = { ...cam.u, uSun: V.norm([0, globeY + 4.7 * R, -1]), uMir: s.rtl ? -1 : 1, uXA: l, uXJ: rr, uR: R, uWA: G.land[0] * tall, uRJ: R * J.zj, uJL: G.land[1], uNoise: noise, uTime: T, uLift: lift, uRidge: tall, uGlobe: R * G.globe };
       wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
       gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: landed ? 1 : 0 }); full();
       const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age * 0.85) * Math.min(1, age * 6)], i * 4); });
       gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit }); full(); gl.disable(gl.SCISSOR_TEST);
       {
         // The plane is drawn once, wherever it is. Places are on the far plane, like the route; mir: the logo is never mirrored, the world of a right-to-left page is
-        const mir = s.rtl ? -1 : 1, at = [mir * home.x * R, globeY + home.y * R], nose = [mir * home.nose[0], home.nose[1]], big = FAR * R * home.len, flat = [0, 0, 1], level = [0, 1, 0.42];
+        const mir = s.rtl ? -1 : 1, gr = R * G.globe, at = [mir * home.x * gr, globeY + home.y * gr], nose = [mir * home.nose[0], home.nose[1]], big = FAR * gr * home.len, flat = [0, 0, 1], level = [0, 1, 0.42];
         const bend = (a, c, b, q) => [0, 1].map((j) => (1 - q) * (1 - q) * a[j] + 2 * q * (1 - q) * c[j] + q * q * b[j]), way = (a, c, b, q) => { const m = bend(a, c, b, Math.min(1, q + 0.01)), n = bend(a, c, b, Math.max(0, q - 0.01)); return V.norm([m[0] - n[0], m[1] - n[1], 0]); };
         const along = (kk) => curve(clamp(glide(kk)), l, rr, y0, H);
         let pose = null, head = 0;
         if (fly && k < 0.175) {
           // it lifts off the globe, straight ahead at first, and flies away to the highland, where the journey starts: smaller and smaller, until it is gone there
-          const q = ease(0.02, 0.175, k), c = [at[0] + nose[0] * R * 0.5, at[1] + nose[1] * R * 0.5], d = way(at, c, [l, y0], q), p = bend(at, c, [l, y0], q);
+          const q = ease(0.02, 0.175, k), c = [at[0] + nose[0] * gr * 0.5, at[1] + nose[1] * gr * 0.5], d = way(at, c, [l, y0], q), p = bend(at, c, [l, y0], q);
           pose = { p, fwd: [d[0], d[1], -0.5 * ease(0.1, 0.9, q)], up: V.mix(flat, level, ease(0, 0.6, q)), size: big * (1 - ease(0.25, 1, q)), lit: ease(0, 0.5, q) };
         } else if (fly) {
-          // the route. It comes up small from the highland and grows small again towards the far coast. 40 % smaller than the airliner of step 2
+          // the route. It comes up small from behind the towers of Addis Ababa and grows small again towards Jeddah. Small, so it reads as a real plane far away and not as a drawing
           const p0 = along(k), p1 = along(Math.min(1, k + 0.01)), pm = along(Math.max(0.19, k - 0.01)), dx = p1[0] - pm[0] || 1e-4, slope = (p1[1] - pm[1]) / dx, dy = slope > 0 ? Math.min(slope, 0.36) : mix(Math.max(slope * 0.32, -0.12), 0.05, ease(0.82, 0.93, k)); // planes come down almost level
-          const size = FAR * R * (wide ? 1.29 : 1.05) * mix(0.42, 1, ease(0.17, 0.40, k)) * mix(1, wide ? 0.2 : 0.28, ease(0.5, 0.97, k)) * ease(0.175, 0.26, k) * (1 - ease(0.9, 0.985, k));
+          const size = FAR * R * G.plane * mix(0.42, 1, ease(0.17, 0.40, k)) * mix(1, wide ? 0.2 : 0.28, ease(0.5, 0.97, k)) * ease(0.175, 0.26, k) * (1 - ease(0.9, 0.985, k));
           pose = { p: [p0[0], p0[1] + 0.004], fwd: [1, dy, mix(-0.5, 0.32, ease(0.2, 0.9, k))], up: level, bank: mix(0.16, -0.12, ease(0.2, 0.8, k)), size, lit: 1 };
           head = u - (size * 0.42) / FAR / (rr - l);
         } else if (!landed) {
           // after the landing it comes home from the far coast and settles on the globe, exactly where the drawing is
-          const q = ease(0.08, 0.76, s.rest), from = [rr, 0.004], c = [at[0] - nose[0] * R * 1.1, at[1] - nose[1] * R * 1.1], d = way(from, c, at, q), p = bend(from, c, at, q);
+          const q = ease(0.08, 0.76, s.rest), from = [rr, 0.004], c = [at[0] - nose[0] * gr * 1.1, at[1] - nose[1] * gr * 1.1], d = way(from, c, at, q), p = bend(from, c, at, q);
           pose = { p, fwd: [d[0], d[1], 0.5 * (1 - ease(0.1, 0.9, q))], up: V.mix(level, flat, ease(0.4, 1, q)), size: big * ease(0, 0.85, q), lit: 1 - ease(0.5, 1, q) };
         }
         // the smoke behind it on the route. After the landing it spreads and fades away completely: at rest there is nothing in the sky
         const gone = fly ? 0 : ease(0, 0.6, s.rest);
-        if ((fly && k > 0.19) || (!fly && gone < 1)) trail.draw(cam, { uXA: l, uXJ: rr, uArc: H, uY0: y0, uY1: 0.004, uB: fly ? Math.max(0.001, head) : 1, uW: (wide ? 0.085 : 0.1) * G.unit, uGrow: gone * 1.2, uFade: 1 - gone, uNoise: noise, uTime: T });
+        if ((fly && k > 0.19) || (!fly && gone < 1)) trail.draw(cam, { uXA: l, uXJ: rr, uArc: H, uY0: y0, uY1: 0.004, uB: fly ? Math.max(0.001, head) : 1, uW: 0.066 * G.plane * G.unit, uGrow: gone * 1.2, uFade: 1 - gone, uNoise: noise, uTime: T });
         if (pose && pose.size > FAR * R * 0.01) plane.draw(cam, { ...pose, pos: [pose.p[0] * FAR, pose.p[1] * FAR, -FAR], up: V.norm(pose.up) });
+        // The two cities stand in front of the plane and its smoke: it starts behind the towers of Addis Ababa and comes down behind those of Jeddah, never through a building.
+        // Each city grows exactly as its own land does, so every house and tree keeps standing on it
+        const ua = G.addis[1] * tall, uj = G.jeddah[1] * R * J.zj;
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, hz, s.w, s.h - hz);
+        city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: addis.tex, uBox: addis.box, uAt: [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], uCut: G.addis.slice(2), uMist: 1, uJet: [0, 0] }); full();
+        city.set({ uPic: jeddah.tex, uBox: jeddah.box, uAt: [rr - G.jeddah[0] * uj, 0, uj, 0.12], uCut: G.jeddah.slice(2), uMist: 0, uJet: [98, 128] }); full(); gl.disable(gl.SCISSOR_TEST);
       }
       if (f < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); veil.set({ uA: 1 - f }); full(); }
       gl.disable(gl.BLEND);
       const on = (x, y) => { const q = cam.project([x * FAR, y * FAR, -FAR]); return [q[0] / s.dpr, (s.h - q[1]) / s.dpr]; }, m = on(0, globeY);
-      view = { from: on(l, 0), to: on(rr, 0), moon: [m[0], m[1], (R * cam.f) / s.dpr], sharp: f > 0.98 && landed && s.rest > 0.9, near: fly ? (k < 0.42 ? 'from' : k > 0.7 ? 'to' : '') : back > 0.5 ? 'both' : 'to' };
+      view = { from: on(l, 0), to: on(rr, 0), moon: [m[0], m[1], (R * G.globe * cam.f) / s.dpr], sharp: f > 0.98 && landed && s.rest > 0.9, near: fly ? (k < 0.38 ? 'from' : k > 0.76 ? 'to' : '') : back > 0.5 ? 'both' : 'to' };
     },
   };
 }

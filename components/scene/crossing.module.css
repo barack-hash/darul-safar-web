@@ -1,5 +1,6 @@
 /* The hero: a bright morning that turns into the white page under it, with no lower edge. Phones: picture above, words below. Wide screens: words on the start side, picture on the other.
-   --r is the radius of the globe (the class is still called moon, from the night scene), --mx and --my its middle, --hy the line where sea and sky meet. The live scene measures .moon and follows it. */
+   --r is the measure of the picture (the radius the moon has at night), --g the radius of the globe by day, a little smaller, --mx and --my its middle, --hy the line where sea and sky meet.
+   The live scene measures .moon (the globe; the class is still called moon) and follows it. */
 .hero {
   position: relative;
   isolation: isolate;
@@ -25,8 +26,9 @@
 .logo,
 .city {
   --r: min(13.8cqw, (100cqh - 7.25rem) / 4.05);
+  --g: calc(0.9 * var(--r));
   --hy: calc(100cqh - 3rem);
-  --my: calc(var(--hy) - 2 * var(--r));
+  --my: calc(var(--hy) - 1.95 * var(--r));
   --mx: 50cqw;
   --from: 3;
   --to: 3;
@@ -41,10 +43,10 @@
 
 .moon {
   position: absolute;
-  left: calc(var(--mx) - var(--r));
-  top: calc(var(--my) - var(--r));
-  width: calc(2 * var(--r));
-  height: calc(2 * var(--r));
+  left: calc(var(--mx) - var(--g));
+  top: calc(var(--my) - var(--g));
+  width: calc(2 * var(--g));
+  height: calc(2 * var(--g));
   visibility: hidden;
 }
 
@@ -62,10 +64,10 @@
 /* The logo file is 706 x 366 with the globe (radius 108.4) at 356.39, 235.98: the plane on the globe reaches 14 above the old top of the file */
 .logo {
   position: absolute;
-  left: calc(var(--mx) - 3.28773 * var(--r));
-  top: calc(var(--my) - 2.17694 * var(--r));
-  width: calc(6.51292 * var(--r));
-  height: calc(3.37638 * var(--r));
+  left: calc(var(--mx) - 3.28773 * var(--g));
+  top: calc(var(--my) - 2.17694 * var(--g));
+  width: calc(6.51292 * var(--g));
+  height: calc(3.37638 * var(--g));
   max-width: none;
   transform-origin: 50.48017% 64.4754%;
   transition: opacity 0.16s linear;
@@ -81,9 +83,12 @@
   transition: opacity 0.45s ease;
 }
 
-/* City names: small white signs that hang under the shore */
+/* City names: small white signs that hang under the shore. Beside the name a small plane: taking off in Addis Ababa, landing in Jeddah */
 .city {
   position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   top: calc(var(--hy) + 0.625rem);
   padding: 0.125rem 0.625rem;
   border-radius: 99px;
@@ -297,11 +302,12 @@
   .logo,
   .city {
     --r: min(6.3cqw, (100cqh - 31.5rem) / 3.95);
+    --g: calc(0.85 * var(--r));
     --hy: calc(100cqh - 27rem);
     --my: calc(var(--hy) - 1.9 * var(--r));
     --mx: 73cqw;
-    --from: 5.2;
-    --to: 3.1;
+    --from: 10.3;
+    --to: 3.5;
   }
 
   :global([dir="rtl"]) .frame,
@@ -320,11 +326,11 @@
   }
 
   .from {
-    inset-inline-start: calc(73% - var(--from) * var(--r) - 3rem);
+    inset-inline-start: max(0.75rem, calc(73% - var(--from) * var(--r) - 3.5rem));
   }
 
   .to {
-    inset-inline-end: calc(27% - var(--to) * var(--r) - 2rem);
+    inset-inline-end: max(0.75rem, calc(27% - var(--to) * var(--r) - 2.5rem));
   }
 
   .shade {
