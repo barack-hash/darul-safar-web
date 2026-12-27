@@ -52,14 +52,14 @@ export default function HomePage() {
       <Crossing labels={text.scene}>
         <div className="wrap relative pb-6 pt-2 lg:pb-10">
           <h1 className="h-hero max-w-[19ch] text-balance">{text.title}</h1>
-          <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{text.sub}</p>
+          <p className="mt-3 max-w-xl lg:text-lg">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href={whatsappUrl(t.say.hello)} target="_blank" rel="noopener noreferrer" className="btn btn-white">
+            <a href={whatsappUrl(t.say.hello)} target="_blank" rel="noopener noreferrer" className="btn btn-green">
               <WhatsAppIcon className="h-6 w-6 shrink-0" />
               {t.contact.whatsapp}
             </a>
-            <a href={telHref} className="btn btn-glass">
-              <Phone className="h-5 w-5 shrink-0" aria-hidden />
+            <a href={telHref} className="btn btn-line">
+              <Phone className="h-5 w-5 shrink-0 text-green" aria-hidden />
               {t.contact.call}
             </a>
           </div>

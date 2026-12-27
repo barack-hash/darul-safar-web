@@ -14,9 +14,13 @@ export type CrossingProps = {
 
 type Step = 'still' | 'ready' | 'flying' | 'landed';
 
+/** The flight starts by itself only once for each load of the website, not again when the visitor comes back from another page. */
+let flownOnce = false;
+
 /**
- * The top of the home page. Everybody sees the still picture and the logo at once; the live scene comes later and takes its place without a jump.
- * The style sheet decides where the moon stands (--mx, --my, --r). The live scene reads that place, so both always match.
+ * The top of the home page: a bright morning that turns into the white page below it. Everybody sees the still picture and the logo at once; the live scene comes later and takes its place without a jump.
+ * The style sheet decides where the globe stands (--mx, --my, --r; the class is still called moon, from the night scene). The live scene reads that place, so both always match.
+ * When the live scene is ready, the flight from Addis Ababa to Jeddah starts by itself.
  */
 export default function Crossing({ labels, className = '', children }: CrossingProps) {
   const hero = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), moon = useRef<HTMLSpanElement>(null), logo = useRef<HTMLImageElement>(null);
@@ -25,7 +29,7 @@ export default function Crossing({ labels, className = '', children }: CrossingP
   const [looked, setLooked] = useState(false);
 
   useQuietStart(hero, async (alive) => {
-    const { createScene } = await import('./engine/scene');
+    const { createDayScene } = await import('./engine/day');
     if (!alive()) return () => {};
     const host = hero.current!, box = stage.current!, canvas = document.createElement('canvas');
     canvas.className = css.canvas;
@@ -52,8 +56,8 @@ export default function Crossing({ labels, className = '', children }: CrossingP
       setTimeout(() => { api?.destroy(); canvas.remove(); }, 450);
     };
     try {
-      api = createScene(canvas, {
-        host, rtl, open: scrollY < 40,
+      api = createDayScene(canvas, {
+        host, rtl,
         frame: () => {
           const a = moon.current!.getBoundingClientRect(), b = canvas.getBoundingClientRect();
           return { x: a.left + a.width / 2 - b.left, y: a.top + a.height / 2 - b.top, r: a.width / 2, wide: getComputedStyle(box).getPropertyValue('--wide').trim() === '1' };
@@ -71,7 +75,11 @@ export default function Crossing({ labels, className = '', children }: CrossingP
       el.style.opacity = shown ? '1' : '0';
       el.dataset.hot = hot ? '1' : '';
     };
-    api.on('ready', () => { canvas.style.opacity = '1'; host.dataset.live = '1'; setStep('ready'); });
+    api.on('ready', () => {
+      canvas.style.opacity = '1'; host.dataset.live = '1'; setStep('ready');
+      // a moment to see the morning, then the flight. Not for a visitor who has already gone down the page
+      if (!flownOnce) setTimeout(() => { if (!gone && !flownOnce && scrollY < 40) { flownOnce = true; api.play(); } }, 900);
+    });
     api.on('frame', (v: any) => {
       const home = api.state.frame, [x, y, big] = v.moon;
       if (logo.current) {
@@ -93,20 +101,20 @@ export default function Crossing({ labels, className = '', children }: CrossingP
 
   const flying = step === 'flying';
   return (
-    <section ref={hero} className={`on-dark ${css.hero} ${className}`}>
+    <section ref={hero} data-scene className={`${css.hero} ${className}`}>
       <div ref={stage} className={css.stage}>
         <div className={css.frame}>
           <picture>
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/crossing-wide.avif" />
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/crossing-wide.webp" />
-            <source type="image/avif" srcSet="/scene/crossing-tall.avif" />
-            <img src="/scene/crossing-tall.webp" alt="" fetchPriority="high" className={css.still} />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/day-wide.avif" />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/day-wide.webp" />
+            <source type="image/avif" srcSet="/scene/day-tall.avif" />
+            <img src="/scene/day-tall.webp" alt="" fetchPriority="high" className={css.still} />
           </picture>
           <span ref={moon} aria-hidden className={css.moon} />
         </div>
         {/* the canvas of the live scene is placed here */}
         <div ref={shade} aria-hidden className={css.shade} />
-        <img ref={logo} src="/scene/logo.svg" alt="" width={706} height={352} className={css.logo} />
+        <img ref={logo} src="/scene/logo-day.svg" alt="" width={706} height={352} className={css.logo} />
         {labels.from ? <span ref={from} className={`${css.city} ${css.from}`}>{labels.from}</span> : null}
         {labels.to ? <span ref={to} className={`${css.city} ${css.to}`}>{labels.to}</span> : null}
       </div>

@@ -10,13 +10,13 @@ import { SHELL_TEXTS } from './shell-texts';
 
 type HeaderProps = {
   current: PageKey | null;
-  /** Over a dark picture: white letters, no background. */
+  /** Over the picture at the top of a page: no background. White letters on the dark pictures, dark letters on the light morning sky of the home page. */
   over: boolean;
   menuOpen: boolean;
   onMenu: () => void;
   /** The main button: "Book Now", or on a page with its own form "Ask for a price". */
   word: string;
-  /** Only an outline while the page shows another main button: the white one on the top picture, or the one of the form. */
+  /** Only an outline while the page shows another main button: the one on the top picture, or the one of the form. */
   quiet: boolean;
   onPress: () => void;
 };
@@ -24,13 +24,16 @@ type HeaderProps = {
 export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }: HeaderProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
+  // The home page starts with a light sky; the other pages with a dark picture.
+  const sky = over && current === 'home', dark = over && !sky;
+  const hover = sky ? 'hover:bg-white/60' : dark ? 'hover:bg-white/15' : 'hover:bg-sunk';
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${over ? 'on-dark text-white' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${dark ? 'on-dark text-white' : sky ? 'text-ink' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
     >
-      {over ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#04231c]/75 to-transparent lg:h-36 lg:from-[#04231c]/85" /> : null}
+      {dark ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#04231c]/75 to-transparent lg:h-36 lg:from-[#04231c]/85" /> : null}
       <div className="wrap relative flex h-16 items-center justify-between gap-3 max-[359px]:gap-1 lg:h-20">
-        <Link href="/" className={`flex min-h-11 items-center ${over ? 'text-white' : 'text-green'}`} aria-label="Darul Safar">
+        <Link href="/" className={`flex min-h-11 items-center ${dark ? 'text-white' : 'text-green'}`} aria-label="Darul Safar">
           <LogoLockup size={36} planeColor={over ? 'var(--color-gold)' : undefined} className="h-9 w-auto max-[359px]:h-7 lg:h-11" />
         </Link>
 
@@ -41,7 +44,7 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
                 <Link
                   href={href}
                   aria-current={current === key ? 'page' : undefined}
-                  className={`relative flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors ${over ? 'hover:bg-white/15' : 'hover:bg-sunk'} ${current === key ? `after:absolute after:inset-x-4 after:bottom-1 after:h-[3px] after:rounded-full ${over ? 'after:bg-gold' : 'text-green-deep after:bg-green'}` : ''}`}
+                  className={`relative flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors ${hover} ${current === key ? `after:absolute after:inset-x-4 after:bottom-1 after:h-[3px] after:rounded-full ${dark ? 'after:bg-gold' : 'text-green-deep after:bg-green'}` : ''}`}
                 >
                   {t.nav[key]}
                 </Link>
@@ -51,8 +54,8 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
         </nav>
 
         <div className="flex items-center gap-1 lg:gap-3">
-          <LanguagePicker light={over} />
-          <button type="button" onClick={onPress} className={`btn btn-sm !hidden lg:!inline-flex ${over ? 'btn-glass' : quiet ? 'btn-line' : 'btn-green'}`}>
+          <LanguagePicker light={dark} />
+          <button type="button" onClick={onPress} className={`btn btn-sm !hidden lg:!inline-flex ${dark ? 'btn-glass' : quiet ? 'btn-line' : 'btn-green'}`}>
             {word}
           </button>
           <button
@@ -62,7 +65,7 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? 'site-menu' : undefined}
             aria-label={menuOpen ? text.closeMenu : text.openMenu}
-            className={`-me-2 grid h-12 w-12 place-items-center rounded-full lg:hidden ${over ? 'hover:bg-white/15' : 'hover:bg-sunk'}`}
+            className={`-me-2 grid h-12 w-12 place-items-center rounded-full lg:hidden ${hover}`}
           >
             {menuOpen ? <X className="h-7 w-7" aria-hidden /> : <Menu className="h-7 w-7" aria-hidden />}
           </button>

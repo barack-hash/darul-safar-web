@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import HomePage from '@/components/home/HomePage';
 import OfficeJsonLd from '@/components/seo/OfficeJsonLd';
 
@@ -27,6 +27,9 @@ export const metadata: Metadata = {
     images: ['https://www.darulsafar.com/og-image.png']
   }
 };
+
+// The home page starts with a light morning sky: the browser bar of a phone takes the color of its top. The other pages keep the dark one (app/layout.tsx).
+export const viewport: Viewport = { themeColor: '#8cc3e3' };
 
 export default function Page() {
   return (
