@@ -6,24 +6,24 @@
 @source '../context/**/*.{ts,tsx}';
 
 @theme {
-  /* Brand: greens, with gold as the accent light. The same values as the staff portal. */
-  --color-night: #04231c;
-  --color-deep: #06382b;
-  --color-green: #047857;
-  --color-green-deep: #065f46;
-  --color-green-soft: #e2f3eb;
-  --color-mint: #9ae6c8;
+  /* Brand: white and ocean teal. The names say "green" from before; the values are teal. Gold is only for the plane, its flight line and the city lights. */
+  --color-night: #043440;
+  --color-deep: #043440;
+  --color-green: #00788a;
+  --color-green-deep: #006575;
+  --color-green-soft: #e9f7f9;
+  --color-mint: #c4e4e9;
   --color-gold: #d4af37;
   --color-gold-light: #f0d98a;
   --color-gold-ink: #7a5408;
   --color-gold-soft: #fbf2d8;
-  --color-ink: #0f172a;
-  --color-ink-2: #3f4d60;
-  --color-muted: #566377;
-  --color-line: #e6e9ed;
-  --color-line-strong: #c3cad2;
+  --color-ink: #043440;
+  --color-ink-2: #2f5a64;
+  --color-muted: #2f5a64;
+  --color-line: #c4e4e9;
+  --color-line-strong: #c4e4e9;
   --color-field: #7d8794;
-  --color-sunk: #f7f8fa;
+  --color-sunk: #e9f7f9;
   --color-red: #b91c1c;
   --color-red-soft: #fdeceb;
 
@@ -31,17 +31,17 @@
   --font-text: var(--ds-font-text);
   --font-code: var(--ds-font-code);
 
-  --shadow-card: 0 1px 3px rgb(15 23 42 / 5%), 0 12px 32px -12px rgb(15 23 42 / 12%);
+  --shadow-card: 0 1px 3px rgb(4 52 64 / 5%), 0 12px 32px -12px rgb(4 52 64 / 12%);
 
   /* Old names, still used by older parts. New work uses the names above. */
-  --color-navy: #0f172a;
-  --color-emerald-brand: #047857;
+  --color-navy: #043440;
+  --color-emerald-brand: #00788a;
   --color-surface: #ffffff;
-  --color-surface-container-low: #f7f8fa;
-  --color-surface-container-high: #e6e9ed;
-  --color-on-surface: #0f172a;
-  --color-on-surface-variant: #3f4d60;
-  --color-outline-variant: #c3cad2;
+  --color-surface-container-low: #e9f7f9;
+  --color-surface-container-high: #c4e4e9;
+  --color-on-surface: #043440;
+  --color-on-surface-variant: #2f5a64;
+  --color-outline-variant: #c4e4e9;
   --font-headline: var(--ds-font-text);
   --font-body: var(--ds-font-text);
   --font-label: var(--ds-font-text);
@@ -83,7 +83,7 @@
 
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--color-gold-light);
+    outline-color: #fff;
   }
 }
 
@@ -197,6 +197,15 @@
     background: var(--color-gold-light);
   }
 
+  .btn-white {
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  .btn-white:hover {
+    background: var(--color-green-soft);
+  }
+
   .btn-line {
     border-color: var(--color-line-strong);
     background: #fff;
@@ -209,12 +218,12 @@
 
   .btn-glass {
     border-color: rgb(255 255 255 / 45%);
-    background: rgb(4 35 28 / 45%);
+    background: rgb(4 52 64 / 45%);
     color: #fff;
   }
 
   .btn-glass:hover {
-    background: rgb(4 35 28 / 70%);
+    background: rgb(4 52 64 / 70%);
   }
 
   .card {

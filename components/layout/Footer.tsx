@@ -12,9 +12,9 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 
 const STAFF_PORTAL_URL = process.env.NEXT_PUBLIC_STAFF_PORTAL_URL ?? 'https://dar-al-safar.eiqora.com/login';
 
-const way = 'flex min-h-16 items-center gap-4 rounded-2xl border border-white/15 px-4 py-3 transition-colors hover:border-gold';
+const way = 'flex min-h-16 items-center gap-4 rounded-2xl border border-white/15 px-4 py-3 transition-colors hover:border-white';
 // Equal boxes, so the words of the three lines start at the same place.
-const icon = 'grid w-7 shrink-0 place-items-center text-gold';
+const icon = 'grid w-7 shrink-0 place-items-center text-white';
 
 /** The three ways to reach the office, when it is open, every page, and the staff sign-in. */
 export function Footer() {
@@ -78,11 +78,11 @@ export function Footer() {
 
         <nav className="mt-10 flex flex-wrap gap-x-7 border-t border-white/15 pt-4">
           {PAGES.map(({ key, href }) => (
-            <Link key={key} href={href} className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-gold-light">
+            <Link key={key} href={href} className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-white">
               {t.nav[key]}
             </Link>
           ))}
-          <Link href="/privacy" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-gold-light">
+          <Link href="/privacy" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-white">
             {text.privacy}
           </Link>
         </nav>

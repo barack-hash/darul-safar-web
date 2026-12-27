@@ -16,7 +16,7 @@ type HeaderProps = {
   onMenu: () => void;
   /** The main button: "Book Now", or on a page with its own form "Ask for a price". */
   word: string;
-  /** Only an outline while the page shows another main button: the gold one on the top picture, or the one of the form. */
+  /** Only an outline while the page shows another main button: the white one on the top picture, or the one of the form. */
   quiet: boolean;
   onPress: () => void;
 };
@@ -28,9 +28,9 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${over ? 'on-dark text-white' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
     >
-      {over ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-night/75 to-transparent lg:h-36 lg:from-night/85" /> : null}
+      {over ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#04231c]/75 to-transparent lg:h-36 lg:from-[#04231c]/85" /> : null}
       <div className="wrap relative flex h-16 items-center justify-between gap-3 max-[359px]:gap-1 lg:h-20">
-        <Link href="/" className={`flex min-h-11 items-center ${over ? 'text-white' : 'text-green-deep'}`} aria-label="Darul Safar">
+        <Link href="/" className={`flex min-h-11 items-center ${over ? 'text-white' : 'text-green'}`} aria-label="Darul Safar">
           <LogoLockup size={36} planeColor={over ? 'var(--color-gold)' : undefined} className="h-9 w-auto max-[359px]:h-7 lg:h-11" />
         </Link>
 

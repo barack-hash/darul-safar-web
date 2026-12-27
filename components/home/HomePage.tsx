@@ -54,7 +54,7 @@ export default function HomePage() {
           <h1 className="h-hero max-w-[19ch] text-balance">{text.title}</h1>
           <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href={whatsappUrl(t.say.hello)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
+            <a href={whatsappUrl(t.say.hello)} target="_blank" rel="noopener noreferrer" className="btn btn-white">
               <WhatsAppIcon className="h-6 w-6 shrink-0" />
               {t.contact.whatsapp}
             </a>
@@ -77,7 +77,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-line">
+      <section className="bg-green-soft">
         <div className="wrap section">
           <h2 className="h-section">{text.how.title}</h2>
           <p className="mt-2 max-w-xl text-ink-2">{text.how.sub}</p>
@@ -94,8 +94,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* The office: a drawn map, with the address and the way there on it */}
-      <section className="border-t border-line lg:relative">
+      {/* The office, on the same quiet colour as the steps above: a drawn map, with the address and the way there on it */}
+      <section className="bg-green-soft lg:relative">
         <div className="relative">
           <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[37rem]" />
           <p className="absolute end-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[13px] text-ink-2 lg:bottom-4 lg:end-6 lg:top-auto">{text.office.scale}</p>
