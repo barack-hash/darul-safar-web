@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
     return [
       // The browser always asks for the newest version of the offline helper.
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      // The words of a language: their address changes when a word changes (app/layout.tsx).
+      { source: '/words/:lang', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }, { key: 'X-Robots-Tag', value: 'noindex' }] },
       {
         source: '/:path*',
         headers: [

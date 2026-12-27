@@ -122,7 +122,8 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     // clip, not hidden: hidden would make this a scroll box and break anything sticky inside.
     <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <a href="#main" className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
+      {/* The menu covers the page and keeps the keyboard, so it closes first. */}
+      <a href="#main" onClick={() => setMenuOpen(false)} className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
         {SHELL_TEXTS[lang].skip}
       </a>
       <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />

@@ -294,10 +294,10 @@
 }
 
 /* Another language was chosen and its words are still on the way (app/layout.tsx): only colors and pictures, so nothing jumps.
-   The moon on the home page stands where the words leave room, so it waits with them (data-moves). */
+   The moon on the home page keeps its place for that: crossing.module.css, .words. */
 html[data-words='wait'] main * {
   visibility: hidden;
 }
-html[data-words='wait'] main :is(.on-dark, .on-dark picture:not([data-moves]), .on-dark picture:not([data-moves]) *) {
+html[data-words='wait'] main :is(.on-dark, .on-dark picture, .on-dark picture *) {
   visibility: visible;
 }

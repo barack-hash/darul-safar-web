@@ -145,9 +145,38 @@
   pointer-events: none;
 }
 
+/* The same room for the words in every language, so the moon stands still while the words of another language are on the way.
+   The numbers are the tallest of the four languages at each width: measure again when the words change. */
 .words {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   width: 100%;
+  min-height: 23.625rem;
+}
+
+@media (min-width: 380px) {
+  .words {
+    min-height: 22rem;
+  }
+}
+
+@media (min-width: 430px) {
+  .words {
+    min-height: 20.125rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .words {
+    min-height: 17rem;
+  }
+}
+
+/* Words that are still hidden take exactly that room, however tall they are */
+:global(html[data-words="wait"]) .words {
+  height: 0;
 }
 
 /* The calm dark strip with the round button */
@@ -267,6 +296,11 @@
     --wide: 1;
     position: absolute;
     inset: 0;
+  }
+
+  /* Here the moon stands beside the words and does not mind how many there are. */
+  .words {
+    min-height: 0;
   }
 
   .frame,

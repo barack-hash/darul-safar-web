@@ -32,9 +32,17 @@ function savedLang(): Exclude<Lang, 'en'> | null {
   }
 }
 
-// Asked for as soon as this file runs, so the words are there earlier.
+declare global {
+  interface Window {
+    /** Asked for by the head of the page (app/layout.tsx), long before this file runs. */
+    dsWords?: { lang: Lang; words: Promise<Translations> };
+  }
+}
+
+// The head of the page has asked for the words already. If that failed, they come the other way.
 const early = typeof window === 'undefined' ? null : savedLang();
-const earlyWords = early ? loadTranslations(early) : null;
+const asked = early && window.dsWords?.lang === early ? window.dsWords.words : null;
+const earlyWords = early ? (asked ?? Promise.reject(new Error('not asked for'))).catch(() => loadTranslations(early)) : null;
 earlyWords?.catch(() => undefined);
 
 function turnPage(lang: Lang) {
@@ -59,20 +67,20 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [state, setState] = useState<{ lang: Lang; t: Translations }>({ lang: 'en', t: en });
 
   /** Counts what was asked for, so words that arrive late never replace a newer choice. */
-  const asked = useRef(0);
+  const turn = useRef(0);
   /** False while the page still has the English words it came with. */
   const changed = useRef(false);
 
   const show = useCallback((lang: Lang, words: Promise<Translations>, failed: () => void) => {
-    const mine = ++asked.current;
+    const mine = ++turn.current;
     words
       .then((t) => {
-        if (mine !== asked.current) return;
+        if (mine !== turn.current) return;
         changed.current = true;
         setState({ lang, t });
       })
       .catch(() => {
-        if (mine === asked.current) failed();
+        if (mine === turn.current) failed();
       });
   }, []);
 
