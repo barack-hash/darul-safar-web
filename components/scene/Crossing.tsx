@@ -20,7 +20,7 @@ let flownOnce = false;
 /**
  * The top of the home page: a bright morning that turns into the white page below it. Everybody sees the still picture and the logo at once; the live scene comes later and takes its place without a jump.
  * The style sheet decides where the globe stands (--mx, --my, --r; the class is still called moon, from the night scene). The live scene reads that place, so both always match.
- * When the live scene is ready, the flight from Addis Ababa to Jeddah starts by itself.
+ * When the live scene is ready, the flight from Addis Ababa to Jeddah starts by itself: the plane leaves the globe, flies the route with white smoke behind it, and comes back to the globe.
  */
 export default function Crossing({ labels, className = '', children }: CrossingProps) {
   const hero = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), moon = useRef<HTMLSpanElement>(null), logo = useRef<HTMLImageElement>(null);
@@ -105,16 +105,16 @@ export default function Crossing({ labels, className = '', children }: CrossingP
       <div ref={stage} className={css.stage}>
         <div className={css.frame}>
           <picture>
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/day-wide.avif" />
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/day-wide.webp" />
-            <source type="image/avif" srcSet="/scene/day-tall.avif" />
-            <img src="/scene/day-tall.webp" alt="" fetchPriority="high" className={css.still} />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/morning-wide.avif" />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/morning-wide.webp" />
+            <source type="image/avif" srcSet="/scene/morning-tall.avif" />
+            <img src="/scene/morning-tall.webp" alt="" fetchPriority="high" className={css.still} />
           </picture>
           <span ref={moon} aria-hidden className={css.moon} />
         </div>
         {/* the canvas of the live scene is placed here */}
         <div ref={shade} aria-hidden className={css.shade} />
-        <img ref={logo} src="/scene/logo-day.svg" alt="" width={706} height={352} className={css.logo} />
+        <img ref={logo} src="/scene/logo-day.svg" alt="" width={706} height={366} className={css.logo} />
         {labels.from ? <span ref={from} className={`${css.city} ${css.from}`}>{labels.from}</span> : null}
         {labels.to ? <span ref={to} className={`${css.city} ${css.to}`}>{labels.to}</span> : null}
       </div>

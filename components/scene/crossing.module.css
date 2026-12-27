@@ -59,15 +59,15 @@
   max-width: none;
 }
 
-/* The logo file is 706 x 352 with the globe (radius 108.4) at 356.39, 221.98 */
+/* The logo file is 706 x 366 with the globe (radius 108.4) at 356.39, 235.98: the plane on the globe reaches 14 above the old top of the file */
 .logo {
   position: absolute;
   left: calc(var(--mx) - 3.28773 * var(--r));
-  top: calc(var(--my) - 2.04779 * var(--r));
+  top: calc(var(--my) - 2.17694 * var(--r));
   width: calc(6.51292 * var(--r));
-  height: calc(3.24723 * var(--r));
+  height: calc(3.37638 * var(--r));
   max-width: none;
-  transform-origin: 50.48017% 63.0625%;
+  transform-origin: 50.48017% 64.4754%;
   transition: opacity 0.16s linear;
   pointer-events: none;
 }
@@ -252,7 +252,7 @@
   width: calc(var(--done, 0) * 100%);
   height: 2px;
   border-radius: 2px;
-  background: #c9941a;
+  background: #00788a;
 }
 
 .line::after {
@@ -261,7 +261,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #c9941a;
+  background: #00788a;
 }
 
 .look {

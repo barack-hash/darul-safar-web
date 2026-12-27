@@ -26,7 +26,7 @@ export function Footer() {
       <div className="wrap pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-12 lg:pb-10 lg:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
-            <LogoMark size={88} title="Darul Safar" planeColor="var(--color-gold)" className="h-[88px] w-auto" />
+            <LogoMark size={88} title="Darul Safar" className="h-[88px] w-auto" />
             <p className="mt-4 text-xl font-bold">Darul Safar</p>
             <p className="mt-1 max-w-sm text-white/75">{text.tagline}</p>
           </div>
