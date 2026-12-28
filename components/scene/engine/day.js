@@ -72,7 +72,7 @@ if(uInk>0.&&abs(q.x)<3.5&&q.y<2.2&&q.y>-1.4){vec2 v=vec2(q.x*uMir*${LOGO.r}+${LO
  vec4 m=texture(uMark,v)*k;c=c*(1.-m.a)+m.rgb;m=texture(uMarkP,v)*k*uPlaneOn;c=c*(1.-m.a)+m.rgb;}}
 o=vec4(dither(c),1.);}`;
 
-const SEA = (half) => GLSL + RAY + AIR + seaRead(half) + `uniform sampler2D uSea,uNoise;uniform float uTime,uUnit,uRing;uniform vec2 uLow;uniform vec4 uRip[4];
+const SEA = (half) => GLSL + RAY + AIR + seaRead(half) + `uniform sampler2D uSea,uNoise;uniform float uTime,uUnit,uRing,uJoin;uniform vec2 uLow;uniform vec4 uRip[4];
 void main(){vec3 d=ray();d.y=min(d.y,-1e-4);float t=uEye.y/-d.y;vec2 p=uEye.xz+d.xz*t;
 vec4 a=sea(uSea,mat2(.94,.34,-.34,.94)*p/61.),b=sea(uSea,mat2(.8,.6,-.6,.8)*p/17.3+.3),c1=sea(uSea,mat2(.6,-.8,.8,.6)*p/4.7+.7);
 vec2 sl=a.xy*mat2(.94,.34,-.34,.94)*.60+b.xy*mat2(.8,.6,-.6,.8)*.95+c1.xy*mat2(.6,-.8,.8,.6)*1.15;
@@ -94,8 +94,8 @@ c+=crest*vec3(.42,.50,.50)*uRing;
 c=mix(c,air(normalize(vec3(d.x,.002,d.z)))*vec3(.90,.96,.98),exp(d.y*75.)*.84);
 // morning mist lies on the water under the highland
 c=mix(c,vec3(.955,.98,.99),clamp(smoothstep(.35,1.5,1.+(uXA-P)/uWA)*exp(d.y*24.)*(.5+.6*texture(uNoise,vec2(P*.6+uTime*.002,.4)).r),0.,.92));
-// sea and mist grow lighter until they are the white of the page
-o=vec4(mix(dither(clamp(c,0.,1.)),vec3(1.),smoothstep(uLow.x,uLow.y,(uC.y-gl_FragCoord.y)/uUnit)),1.);}`;
+// sea and mist grow lighter until they are the white of the page. With the water of the page (uJoin, water.js) they do not turn white: they keep a little of their colour and their waves, and the page lets that water show through
+o=vec4(mix(dither(clamp(c,0.,1.)),mix(vec3(1.),vec3(.81,.92,.937),uJoin),smoothstep(uLow.x,uLow.y,(uC.y-gl_FragCoord.y)/uUnit)*(1.-.3*uJoin)),1.);}`;
 
 // A city: a drawing (public/scene/city-*.svg) standing on the far plane. uAt = where the zero point of the drawing stands (x, y), the size of one of its units, and how much morning air lies before it.
 // uBox = left, top, width and height of the drawing. uCut = the part of it that is shown: it ends in a gap between two buildings. uJet: King Fahd's Fountain, which rises from the sea in front of Jeddah (x in the drawing, height, 0 = none)
@@ -285,14 +285,14 @@ async function setup(gl, s) {
       const travel = fly ? 620 * ease(0.1, 1.05, k) : mix(calm ? calm.travel : 620, 634, back);
       const fx = G.x + (J.at - F.at[0]) * s.w * (s.rtl ? -1 : 1), hy = G.y + G.drop * G.unit + s.pitch * G.unit * 0.5;
       cam = camera({ yaw: -sway * (s.rtl ? -1 : 1), mirror: s.rtl, f: G.focal * G.unit * zoom, cx: fx, cy: s.h - hy, w: s.w, h: s.h, near: 1, far: 5000 });
-      const disc = cam.project([0, globeY * FAR, -FAR]), f = s.fade; eyeSea = [travel, height, -T * 0.25];
+      const disc = cam.project([0, globeY * FAR, -FAR]), f = s.fade; eyeSea = [travel, height, -T * 0.25 - ((s.stream || 0) * G.focal * 2.4 * s.dpr) / (G.low[1] * G.low[1] * G.unit)]; // s.stream: the water of the page (water.js) streams when the visitor scrolls, and the sea with it: as fast as that water where the sea turns white, slower further out
       // the plane of the logo is on the globe only at rest. In between it is the plane that flies: the same one
       const landed = !fly && !calm && s.rest >= 0.8;
       const U = { ...cam.u, uSun: V.norm([0, globeY + 4.7 * R, -1]), uMir: s.rtl ? -1 : 1, uXA: l, uXJ: rr, uR: R, uWA: G.land[0] * tall, uRJ: R * J.zj, uJL: G.land[1], uNoise: noise, uTime: T, uLift: lift, uRidge: tall, uGlobe: R * G.globe };
       wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
       gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: !away && (landed || calm) ? 1 : 0 }); full(); // when the plane comes back while a cut-short flight is still calming down, it sits on the globe at once
       const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age * 0.85) * Math.min(1, age * 6)], i * 4); });
-      gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit }); full(); gl.disable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit, uJoin: s.join || 0 }); full(); gl.disable(gl.SCISSOR_TEST);
       {
         // The plane is drawn once, wherever it is. Places are on the far plane, like the route; mir: the logo is never mirrored, the world of a right-to-left page is
         const mir = s.rtl ? -1 : 1, gr = R * G.globe, at = [mir * home.x * gr, globeY + home.y * gr], nose = [mir * home.nose[0], home.nose[1]], big = FAR * gr * home.len, flat = [0, 0, 1], level = [0, 1, 0.42];

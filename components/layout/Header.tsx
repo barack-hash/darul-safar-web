@@ -26,10 +26,11 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
   const text = SHELL_TEXTS[lang];
   // The home page starts with a light sky; the other pages with a dark picture.
   const sky = over && current === 'home', dark = over && !sky;
+  // On the home page the white bar comes in at once, not softly: the dark wings of the logo in the picture must never show through behind the menu words. It still leaves softly at the top.
   const hover = sky ? 'hover:bg-white/60' : dark ? 'hover:bg-white/15' : 'hover:bg-sunk';
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${dark ? 'on-dark text-white' : sky ? 'text-ink' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors ${current === 'home' && !over ? 'duration-0' : 'duration-300'} ${dark ? 'on-dark text-white' : sky ? 'text-ink' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
     >
       {dark ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#04231c]/75 to-transparent lg:h-36 lg:from-[#04231c]/85" /> : null}
       <div className="wrap relative flex h-16 items-center justify-between gap-3 max-[359px]:gap-1 lg:h-20">

@@ -1,0 +1,27 @@
+/* The water of the home page (Water.tsx): one fixed picture behind everything, drawn small and enlarged (engine/water.js). It catches no click and no tap.
+   It is as tall as the screen can ever be, so a phone bar that slides away leaves no gap. */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.layer:empty {
+  display: none;
+}
+
+.layer canvas {
+  display: block;
+  max-width: none;
+}
+
+/* While the water runs (<html data-water>), it paints the quiet colour of this area itself, with a soft waterline at its top. Without the water the area keeps its plain colour. */
+:global(html[data-water]) .pool {
+  background: transparent;
+}

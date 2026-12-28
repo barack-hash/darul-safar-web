@@ -5,6 +5,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Crossing from '@/components/scene/Crossing';
 import Guide from '@/components/scene/Guide';
+import Water from '@/components/scene/Water';
+import water from '@/components/scene/water.module.css';
 import type { PictureName } from '@/components/scene/contracts';
 import OfficeHours from '@/components/ui/OfficeHours';
 import Photo from '@/components/ui/Photo';
@@ -50,6 +52,7 @@ export default function HomePage() {
 
   return (
     <>
+      <Water />
       <Guide />
       <Crossing labels={text.scene}>
         <div className="wrap relative pb-6 pt-2 lg:pb-10">
@@ -79,7 +82,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-green-soft">
+      {/* With the water of the page (Water.tsx) this quiet area is the water itself; without it, it keeps its plain colour */}
+      <section data-water="pool" className={`bg-green-soft ${water.pool}`}>
         <div className="wrap section">
           <h2 className="h-section">{text.how.title}</h2>
           <p className="mt-2 max-w-read text-lead text-ink-2">{text.how.sub}</p>
@@ -97,7 +101,7 @@ export default function HomePage() {
       </section>
 
       {/* The office, on the same quiet colour as the steps above: a drawn map, with the address and the way there on it */}
-      <section className="bg-green-soft lg:relative">
+      <section data-water="pool" className={`bg-green-soft lg:relative ${water.pool}`}>
         {/* data-pin: where the pin is in each drawing of the map (across, down, height of the pin), for the plane that comes down at it (Guide) */}
         <div className="relative" data-guide="pin" data-pin-wide="0.6406 0.5347 0.0944" data-pin-phone="0.5 0.5303 0.103">
           <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[37rem]" />

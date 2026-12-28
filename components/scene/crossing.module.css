@@ -9,6 +9,7 @@
   justify-content: flex-end;
   overflow: hidden;
   min-height: min(100svh, 47.5rem);
+  --words: 23.6875rem;
   background: #fff;
   color: #043440;
   touch-action: pan-y pinch-zoom;
@@ -24,7 +25,9 @@
 
 .frame,
 .logo,
-.city {
+.city,
+.shade,
+.canvas {
   --r: min(13.8cqw, (100cqh - 7.25rem) / 4.05);
   --g: calc(0.9 * var(--r));
   --hy: calc(100cqh - 3rem);
@@ -141,6 +144,26 @@
   pointer-events: none;
 }
 
+/* With the water of the page (Water.tsx) the sea has no end. While the water runs, the hero has data-join, and --join goes from 0 to 1 as the water comes in (engine/water.js):
+   the lower part of the picture becomes clear, step by step, and the water behind the page shows through; the white veil ends softly above the row with the round button.
+   At 0 every mask here is solid, so nothing jumps when it begins. Without the water none of this applies: the picture is exactly as it was. */
+.hero[data-join] {
+  background: rgb(255 255 255 / calc(1 - var(--join, 0)));
+}
+
+.hero[data-join] .canvas {
+  mask-image: linear-gradient(to bottom, #000 calc(var(--hy) + 1.2 * var(--r)), rgb(0 0 0 / calc(1 - var(--join, 0))) calc(100% - 5rem));
+}
+
+/* the still picture under the live one ends where the live one begins to become clear */
+.hero[data-join] .still {
+  mask-image: linear-gradient(to bottom, #000 calc(6.65 * var(--r)), rgb(0 0 0 / calc(1 - var(--join, 0))) calc(7.65 * var(--r)));
+}
+
+.hero[data-join] .shade {
+  mask-image: linear-gradient(to bottom, #000 calc(var(--words) - 5.5rem), rgb(0 0 0 / calc(1 - var(--join, 0))) calc(var(--words) + 4rem));
+}
+
 /* The same room for the words in every language, so the moon stands still while the words of another language are on the way.
    The numbers are the tallest of the four languages at each width: measure again when the words change. */
 .words {
@@ -149,24 +172,24 @@
   flex-direction: column;
   justify-content: flex-end;
   width: 100%;
-  min-height: 23.6875rem;
+  min-height: var(--words);
 }
 
 @media (min-width: 390px) {
-  .words {
-    min-height: 22rem;
+  .hero {
+    --words: 22rem;
   }
 }
 
 @media (min-width: 445px) {
-  .words {
-    min-height: 20.125rem;
+  .hero {
+    --words: 20.125rem;
   }
 }
 
 @media (min-width: 640px) {
-  .words {
-    min-height: 17rem;
+  .hero {
+    --words: 17rem;
   }
 }
 
@@ -300,7 +323,9 @@
 
   .frame,
   .logo,
-  .city {
+  .city,
+  .shade,
+  .canvas {
     --r: min(6.3cqw, (100cqh - 31.5rem) / 3.95);
     --g: calc(0.85 * var(--r));
     --hy: calc(100cqh - 27rem);
@@ -344,6 +369,19 @@
   :global([dir="rtl"]) .shade {
     transform: scaleX(-1);
   }
+
+  /* here the still picture fills the whole hero, with the colours behind it: with the water both end where the live picture begins to become clear */
+  .hero[data-join] .frame {
+    mask-image: linear-gradient(to bottom, #000 calc(var(--hy) + 0.2 * var(--r)), rgb(0 0 0 / calc(1 - var(--join, 0))) calc(var(--hy) + 1.2 * var(--r)));
+  }
+
+  .hero[data-join] .still {
+    mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  }
+
+  .hero[data-join] .shade {
+    mask-image: linear-gradient(to bottom, transparent, #000 4.5rem, #000 calc(100% - 11rem), rgb(0 0 0 / calc(1 - var(--join, 0))) calc(100% - 4.5rem));
+  }
 }
 
 /* Telephones held sideways */
@@ -357,7 +395,9 @@
   }
 
   .frame,
-  .logo {
+  .logo,
+  .shade,
+  .canvas {
     --r: min(4cqw, (58cqh - 4.75rem) / 3.95);
     --hy: 58cqh;
     --mx: 83cqw;
