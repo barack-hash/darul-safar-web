@@ -32,7 +32,7 @@ export function Footer() {
           </div>
           <ul className="grid gap-3">
             <li>
-              <a href={whatsappUrl('Salam Darul Safar, I have a question.')} target="_blank" rel="noopener noreferrer" className={way}>
+              <a href={whatsappUrl('Salam Darul Safar, I have a question.')} target="_blank" rel="noopener noreferrer" data-guide="land" className={way}>
                 <span className={icon}>
                   <WhatsAppIcon className="h-7 w-7" />
                 </span>

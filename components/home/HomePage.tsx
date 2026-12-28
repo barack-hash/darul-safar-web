@@ -98,7 +98,8 @@ export default function HomePage() {
 
       {/* The office, on the same quiet colour as the steps above: a drawn map, with the address and the way there on it */}
       <section className="bg-green-soft lg:relative">
-        <div className="relative">
+        {/* data-pin: where the pin is in each drawing of the map (across, down, height of the pin), for the plane that comes down at it (Guide) */}
+        <div className="relative" data-guide="pin" data-pin-wide="0.6406 0.5347 0.0944" data-pin-phone="0.5 0.5303 0.103">
           <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[37rem]" />
           <p className="absolute end-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[13px] text-ink-2 lg:bottom-4 lg:end-6 lg:top-auto">{text.office.scale}</p>
         </div>
@@ -128,7 +129,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="wrap grid gap-4 py-14 lg:grid-cols-[1fr_1.55fr] lg:gap-12 lg:py-24">
+      <section data-guide="tools" className="wrap grid gap-4 py-14 lg:grid-cols-[1fr_1.55fr] lg:gap-12 lg:py-24">
         <h2 className="h-section">{text.tools.title}</h2>
         <div className="border-t border-line">
           <ToolLink href="/tools?tool=flight" icon={<Plane className="h-6 w-6" aria-hidden />}>

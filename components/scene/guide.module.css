@@ -16,9 +16,44 @@
   will-change: transform;
 }
 
-/* While it waits it floats a very little. Everything else comes from the scroll. */
-.layer canvas[data-waits] {
+/* While it waits it floats a very little. Everything else comes from the scroll. When it has landed at the bottom of the page it lies still. */
+.layer canvas[data-waits='1'] {
   animation: float 3.4s ease-in-out infinite;
+}
+
+/* The one soft ring of the pin on the map, when the plane comes down beside it. The script puts it on the tip of the pin. */
+.layer i {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.layer i::after {
+  content: '';
+  position: absolute;
+  top: -1.75rem;
+  left: -1.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid #00788a;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.layer i[data-on]::after {
+  animation: ring 1.4s ease-out;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.6;
+    transform: scale(0.35);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
 }
 
 @keyframes float {
