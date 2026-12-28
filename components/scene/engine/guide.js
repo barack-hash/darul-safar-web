@@ -6,6 +6,13 @@ import { camera } from './parts';
 import { logoPlane, planeDrawing } from './day';
 
 const MAX = 48; // points of the smoke trail
+/** Where the plane waits on the pictures of the three services, in their order: the calm, empty place of each photo. [across, down, width : height of the file], across and down as parts of the whole photo.
+    A new photo needs its new place here. They are the same in Arabic, because these photos are not turned round. */
+const WAIT = [
+  { wide: [0.76, 0.37, 1.5], phone: [0.79, 0.3, 4 / 3] }, // Umrah: the sky in the wide arch
+  { wide: [0.42, 0.29, 1.5] }, // Air tickets: the sky over the tip of the wing
+  { wide: [0.715, 0.55, 1.5] }, // Visas: the table beside the papers
+];
 
 /** canvas: a square. draw() takes everything in page pixels, counted from the middle of the square. */
 export async function createGuide(canvas, url = '/scene/logo-day.svg') {
@@ -84,7 +91,12 @@ export async function startGuide(scene, layer) {
     const stops = [{ x: hero.left + home.x, y: hero.top + sy + home.y, s: 0 }];
     // The three services, in their order. On each it waits on the picture, in sight, for a good piece of the scrolling; the way from one to the next is short
     cards = [...main.querySelectorAll('[data-guide="need"]')]; pics = [box(document.querySelector('[data-scene]'))];
-    const spots = cards.map((c) => { const r = box(c.querySelector('picture')?.parentElement || c), w = r[2] - r[0]; pics.push(r); return { x: mix(r[0], r[2], w < 220 ? 0.5 : rtl ? 0.28 : 0.72), y: mix(r[1], r[3], 0.5) }; }), n = spots.length;
+    const spots = cards.map((c, i) => {
+      const e = c.querySelector('picture')?.parentElement || c, r = box(e), w = r[2] - r[0], h = r[3] - r[1], img = c.querySelector('img'); pics.push(r); if (!img || !WAIT[i]) return { x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2 };
+      // from the place in the whole photo to the place on this screen, as the photo is cut here (known before the photo has loaded)
+      const [fx, fy, shape] = (!matchMedia('(min-width: 768px)').matches && WAIT[i].phone) || WAIT[i].wide, k = Math.max(w / shape, h), cut = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100), edge = Math.min(len * 0.55, w / 2, h / 2);
+      return { x: Math.min(r[2] - edge, Math.max(r[0] + edge, r[0] + (w - k * shape) * cut[0] + fx * k * shape)), y: Math.min(r[3] - edge, Math.max(r[1] + edge, r[1] + (h - k) * cut[1] + fy * k)) };
+    }), n = spots.length;
     if (n) { const ys = spots.map((p) => p.y), a = Math.max(spots[0].y - lowSafe, Math.min(...ys) - vh * 0.62), b = Math.max(a + n * 90, Math.min(spots[n - 1].y - topSafe, Math.max(...ys) - vh * 0.38)), each = (b - a) / n, hurry = Math.min(80, each * 0.3);
       spots.forEach((p, i) => { const come = sight(p.y, a + i * each + (i ? hurry / 2 : 0)), go = Math.max(come + 20, sight(p.y, a + (i + 1) * each - (i < n - 1 ? hurry / 2 : 0))); stops.push({ ...p, s: come, card: i }, { ...p, s: go, stay: true }); }); }
     // along the step line, from the first circle to the last. A line that lies across the page comes up the screen while the plane flies along it

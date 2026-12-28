@@ -41,11 +41,11 @@ const list = {
   'service-umrah': {
     phone: new URL('../pictures/service-umrah-phone.jpg', import.meta.url),
     wide: new URL('../pictures/service-umrah-wide.jpg', import.meta.url),
-    focus: ['50% 60%', '50% 52%'],
-    tint: '#a08a68',
+    focus: ['50% 55%', '72% 70%'],
+    tint: '#b4bac0',
   },
-  'service-flights': { wide: new URL('../pictures/service-flights.jpg', import.meta.url), focus: ['49% 50%', '50% 48%'], tint: '#9aa08c' },
-  'service-visas': { wide: new URL('../pictures/service-visas.jpg', import.meta.url), focus: ['55% 50%', '50% 46%'], tint: '#a5713c' },
+  'service-flights': { wide: new URL('../pictures/service-flights.jpg', import.meta.url), focus: ['72% 50%', '58% 48%'], tint: '#9abddb' },
+  'service-visas': { wide: new URL('../pictures/service-visas.jpg', import.meta.url), focus: ['62% 50%', '62% 78%'], tint: '#b2b6ba' },
   'office-map': {
     phone: new URL('../pictures/office-map-phone.svg', import.meta.url),
     wide: new URL('../pictures/office-map-wide.svg', import.meta.url),
