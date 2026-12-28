@@ -25,6 +25,12 @@ const list = {
     focus: ['50% 0%', '100% 42%'],
     tint: '#04231c',
   },
+  'ticketing-day': {
+    phone: new URL('../pictures/ticketing-day-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/ticketing-day-wide.jpg', import.meta.url),
+    focus: ['100% 0%', '100% 0%'],
+    tint: '#d9ebf7',
+  },
   'visas-hero': {
     phone: new URL('../pictures/visas-hero-phone.jpg', import.meta.url),
     wide: new URL('../pictures/visas-hero-wide.jpg', import.meta.url),

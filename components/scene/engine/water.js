@@ -47,15 +47,15 @@ export function startWater(scene, layer) {
   const n = navigator, phone = matchMedia('(pointer: coarse)').matches;
   // on a weak phone it rests whenever the page stands still
   let lazy = phone && ((n.deviceMemory || 8) <= 4 || (n.hardwareConcurrency || 8) <= 4);
-  let full, art, px = 3, H = 1, top = [0, 0, 0, 0], map = [0, 0], calm = [], flow = 0, drift = 0, vel = 0, time = 0, on = 0, sy = scrollY, last = 0, raf = 0, timer = 0, dead = false, slow = 0, count = 0, shown = false;
+  let full, art, px = 3, H = 1, cw = 1, ch = 1, top = [0, 0, 0, 0], map = [0, 0], calm = [], flow = 0, drift = 0, vel = 0, time = 0, on = 0, sy = scrollY, last = 0, raf = 0, timer = 0, dead = false, slow = 0, count = 0, shown = false;
   try { full = fullscreen(gl); art = program(gl, FULL, WATER); } catch { return () => {}; }
-  layer.append(canvas); hero.setAttribute('data-join', '');
+  canvas.style.visibility = 'hidden'; layer.append(canvas); hero.setAttribute('data-join', ''); // never seen empty: hidden until a finished picture is on it
 
   /** where the parts of the page are, and where the words are */
   function measure() {
     if (dead) return;
     const y = scrollY, W = layer.clientWidth, box = (e) => { const r = e.getBoundingClientRect(); return [r.top + y, r.bottom + y]; }; H = layer.clientHeight; px = W < 760 ? 2 : 2.5;
-    const w = Math.ceil(W / px), h = Math.ceil(H / px); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; canvas.style.width = `${w * px}px`; canvas.style.height = `${h * px}px`; }
+    cw = Math.ceil(W / px); ch = Math.ceil(H / px); // the canvas itself gets this size together with its next picture (see frame), never before: a canvas with a new size is empty
     const pic = main.querySelector('[data-guide="pin"]');
     top = [box(hero)[1], box(pools[0])[0], box(pools[pools.length - 1])[1], box(foot)[0]]; map = pic ? box(pic) : [1e6, 1e6];
     // the words that lie on the water itself. Words on a card or a button of their own do not count
@@ -82,10 +82,11 @@ export function startWater(scene, layer) {
       const c = new Float32Array(CALM * 4).fill(-1e5), far = px < 2.4 ? 44 : 84; let i = 0;
       for (const r of calm) if (i < CALM && r[3] > y - far && r[1] < y + H + far) c.set([r[0], r[1] - y, r[2], r[3] - y], 4 * i++);
       try {
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        art.set({ uRes: [canvas.width, canvas.height, px], uGo: [flow + drift, time, k], uTop: top.map((t) => t - y), uLow: [map[0] - y, map[1] - y, 2, 1], uCalm: c, uSoft: px < 2.4 ? [far, 0.28, (map[1] - map[0]) * 0.4] : [far, 0.18, 0] }); full();
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; canvas.style.width = `${cw * px}px`; canvas.style.height = `${ch * px}px`; }
+        gl.viewport(0, 0, cw, ch);
+        art.set({ uRes: [cw, ch, px], uGo: [flow + drift, time, k], uTop: top.map((t) => t - y), uLow: [map[0] - y, map[1] - y, 2, 1], uCalm: c, uSoft: px < 2.4 ? [far, 0.28, (map[1] - map[0]) * 0.4] : [far, 0.18, 0] }); full();
       } catch { return stop(); }
-      shown = seen;
+      canvas.style.visibility = ''; shown = seen;
       if (!root.dataset.water) { root.dataset.water = '1'; foot.style.background = 'linear-gradient(to bottom, transparent, #043440 2.5rem)'; } // the bottom of the page has no straight upper edge: the deep ocean of the water lies behind it
     }
     // it goes on while there is water on the screen and something moves; else it waits for the next scroll

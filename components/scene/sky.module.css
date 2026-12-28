@@ -1,0 +1,40 @@
+/* The live sky (Sky.tsx): one fixed picture behind everything, drawn small and enlarged (engine/sky.js). It catches no click and no tap.
+   It is as tall as the screen can ever be, so a phone bar that slides away leaves no gap. */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.layer canvas {
+  display: block;
+  max-width: none;
+}
+
+/* While the sky runs (<html data-sky>), a white box lets it shine through a little. Fields, buttons and lists inside keep their own solid white.
+   On phones the form has no box: there the sky itself is almost white behind it. */
+@media (min-width: 1024px) {
+  .glass {
+    transition: background-color 1.2s ease;
+  }
+
+  :global(html[data-sky]) .glass {
+    background-color: rgb(255 255 255 / 88%);
+  }
+}
+
+/* The boxes of the airlines stand on the page itself; with the live sky they get a white that shines through as much. The logos keep their own colours. */
+:global(html[data-sky]) .box {
+  background-color: rgb(255 255 255 / 88%);
+}
+
+/* The quiet area at the end of the page ("Would you rather talk?"). */
+:global(html[data-sky]) .talk > section {
+  background-color: rgb(233 247 249 / 88%);
+}

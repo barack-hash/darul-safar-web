@@ -69,3 +69,63 @@
     height: clamp(6.5rem, 18vh, 11rem);
   }
 }
+
+/* The light top: the box has the shape of the picture, so the wing keeps its place on every width. The mask lets it melt into the white page, and ::after puts a little haze behind the menu and the words. */
+.day {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 98.3vw;
+  max-height: 34rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 52%) 52%, rgb(0 0 0 / 38%) 74%, transparent 98%);
+}
+
+.day::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 84%), rgb(255 255 255 / 80%) 3rem, rgb(255 255 255 / 56%) 4.75rem, rgb(255 255 255 / 24%) 7rem, rgb(255 255 255 / 0%) 10rem);
+}
+
+@media (min-width: 768px) {
+  .day {
+    height: 49.28vw;
+    max-height: 42rem;
+    mask-image: linear-gradient(to bottom, #000 52%, rgb(0 0 0 / 50%) 76%, transparent 98%);
+  }
+}
+
+/* With the live sky (engine/sky.js) behind the page: the photo's own sky becomes clear step by step (--join goes from 0 to 1) and only its wing stays, as a still picture with a soft edge.
+   The two outlines are the wing of `ticketing-day`, in the points of the phone picture and of the wide one. The wing rises and sinks a very little. */
+.day[data-sky] {
+  mask-image: none;
+}
+
+.day[data-sky] img {
+  --rest: calc(1 - var(--join, 0));
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 776 763'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M62.7 124.3L82 126L92 131.7L102 143.3L118.7 161.7L132 175L147 190L160.3 200L175.3 207.3L188.7 212.7L432 237L532 245L632 255.7L712 265.7L776 269L776 359.1L766 358L694 344L678 344L662 341L658 337L646 334L510 307L498 306L478 303L474 299L398 284L362 276L350 275L346 273L334 271L298 264L282 259L262 256L230 247L214 244L202 240L194 239L182 235L166 232L162 229L158 229L150 226L134 223L127 222.7L115.3 220L107 216L102.7 206.7L97 196.7L82 165L67 133.3Z'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, rgb(0 0 0 / var(--rest)) 34%, rgb(0 0 0 / calc(0.52 * var(--rest))) 52%, rgb(0 0 0 / calc(0.38 * var(--rest))) 74%, transparent 98%);
+  mask-position: top;
+  mask-repeat: no-repeat;
+  mask-size: 100% auto, 100% 100%;
+}
+
+.day[data-sky='on'] img {
+  animation: wing 9s ease-in-out infinite alternate;
+}
+
+@keyframes wing {
+  to {
+    translate: 0 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .day[data-sky] img {
+    mask-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 690'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M825.3 102.3L842.7 104.3L852.7 110L862.7 121.7L879.3 140L896 156.7L911 171.7L926 180.7L942.7 186.7L960 192L1000 196L1100 208L1200 217L1300 225L1380 232L1400 234L1400 310.1L1390 309L1270 285L1258 284L1238 281L1234 277L1230 276L1166 264L1102 250L1090 249L1038 237L1022 234L1014 231L998 228L990 225L974 222L898 201L883.3 195.7L876 191.7L867.7 184L864.3 178.3L859.3 171.7L846 145L829.3 110Z'/%3E%3C/svg%3E"),
+      linear-gradient(to bottom, rgb(0 0 0 / var(--rest)) 52%, rgb(0 0 0 / calc(0.5 * var(--rest))) 76%, transparent 98%);
+  }
+}

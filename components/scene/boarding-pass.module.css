@@ -43,7 +43,7 @@
   position: absolute;
   inset: 40% 5% -1.1rem;
   border-radius: 50%;
-  background: rgb(4 35 28 / 38%);
+  background: rgb(4 52 64 / 26%);
   filter: blur(22px);
   transform: translateX(calc(var(--ry, 0) * -10px));
 }
@@ -51,16 +51,16 @@
 .pass {
   border-radius: 1.25rem;
   background:
-    radial-gradient(120% 90% at 100% 0, rgb(4 120 87 / 7%), transparent 60%),
-    repeating-radial-gradient(circle at 50% 160%, transparent 0 9px, rgb(4 120 87 / 5%) 9px 10px),
-    #fffdf8;
-  color: #0f172a;
+    radial-gradient(120% 90% at 100% 0, rgb(0 120 138 / 7%), transparent 60%),
+    repeating-radial-gradient(circle at 50% 160%, transparent 0 9px, rgb(0 120 138 / 5%) 9px 10px),
+    #fff;
+  color: #043440;
   /* thickness of the card, on the side that turns away from the light */
   box-shadow:
-    calc(var(--side) * 1px) 1px 0 #e9e2d0,
-    calc(var(--side) * 2px) 2px 0 #ddd4bd,
-    calc(var(--side) * 3px) 3px 0 #cfc5aa,
-    0 18px 34px -14px rgb(4 35 28 / 40%);
+    calc(var(--side) * 1px) 1px 0 #dcecef,
+    calc(var(--side) * 2px) 2px 0 #cee3e7,
+    calc(var(--side) * 3px) 3px 0 #bdd7dc,
+    0 18px 34px -14px rgb(4 52 64 / 40%);
 }
 
 .head {
@@ -70,8 +70,8 @@
   gap: 0.25rem 0.5rem;
   padding: 0.75rem 1rem;
   border-radius: 1.25rem 1.25rem 0 0;
-  border-bottom: 2px solid #d4af37;
-  background: linear-gradient(100deg, #04231c, #0a4a39);
+  border-bottom: 2px solid #00788a;
+  background: linear-gradient(100deg, #043440, #07495a);
   color: #fff;
 }
 
@@ -84,9 +84,9 @@
 .example {
   margin-inline-start: auto;
   padding: 0.0625rem 0.5rem;
-  border: 1px solid rgb(240 217 138 / 65%);
+  border: 1px solid rgb(196 228 233 / 70%);
   border-radius: 99px;
-  color: #f0d98a;
+  color: #fff;
   font-size: 0.8125rem;
   line-height: 1.5;
 }
@@ -117,7 +117,7 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  color: #566377;
+  color: #2f5a64;
   font-size: 0.8125rem;
   line-height: 1.4;
 }
@@ -126,13 +126,13 @@
   width: 1rem;
   height: 1rem;
   flex: none;
-  color: #047857;
+  color: #00788a;
 }
 
 .code {
   display: inline-flex;
   margin-block: 0.125rem;
-  color: #04231c;
+  color: #043440;
   direction: ltr;
   font-size: 2.125rem;
   font-weight: 700;
@@ -143,7 +143,7 @@
 .code[data-empty],
 .city[data-empty],
 .value[data-empty] {
-  color: #566377;
+  color: #2f5a64;
   font-weight: 400;
 }
 
@@ -161,7 +161,7 @@
 }
 
 .big {
-  color: #04231c;
+  color: #043440;
   font-family: var(--font-head);
   font-size: 1.25rem;
   font-weight: 700;
@@ -170,7 +170,7 @@
 }
 
 .city {
-  color: #3f4d60;
+  color: #2f5a64;
   font-size: 0.9375rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -192,7 +192,7 @@
 
 .plan {
   fill: none;
-  stroke: #c3cad2;
+  stroke: #b3cfd5;
   stroke-dasharray: 1 6;
   stroke-linecap: round;
   stroke-width: 2.5;
@@ -200,7 +200,7 @@
 
 .drawn {
   fill: none;
-  stroke: #d4af37;
+  stroke: #00788a;
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
   stroke-linecap: butt;
@@ -220,15 +220,15 @@
 
 .start,
 .end {
-  fill: #fffdf8;
-  stroke: #7d8794;
+  fill: #fff;
+  stroke: #7a9ba3;
   stroke-width: 2.5;
 }
 
 .start[data-on],
 .arc[data-on] .end {
-  fill: #047857;
-  stroke: #047857;
+  fill: #00788a;
+  stroke: #00788a;
 }
 
 .arc[data-on] .end {
@@ -237,13 +237,13 @@
 
 @keyframes arrive {
   from {
-    fill: #fffdf8;
-    stroke: #7d8794;
+    fill: #fff;
+    stroke: #7a9ba3;
   }
 }
 
 .fly {
-  fill: #065f46;
+  fill: #00788a;
   transform: rotate(-40deg);
   transform-origin: 80px 106.7px;
 }
@@ -270,8 +270,8 @@
   width: 8px;
   height: 13px;
   background:
-    radial-gradient(circle at 50% 3px, #047857 2.6px, transparent 3px),
-    radial-gradient(ellipse 4px 6.5px at 50% 13px, #047857 94%, transparent);
+    radial-gradient(circle at 50% 3px, #00788a 2.6px, transparent 3px),
+    radial-gradient(ellipse 4px 6.5px at 50% 13px, #00788a 94%, transparent);
   animation: write 0.3s ease-out backwards;
 }
 
@@ -283,8 +283,8 @@
   top: -0.5rem;
   width: 0.5rem;
   height: 0.9375rem;
-  background: rgb(4 35 28 / 30%);
-  box-shadow: inset 0 3px 4px rgb(4 35 28 / 35%);
+  background: #d3e4e8;
+  box-shadow: inset 0 2px 3px rgb(4 52 64 / 22%);
 }
 
 .foot::before {
@@ -304,7 +304,7 @@
   gap: 0.75rem 0.5rem;
   margin: 0;
   padding: 0.875rem 1.125rem 1.125rem;
-  border-top: 2px dashed #c9c0a6;
+  border-top: 2px dashed #b9d8de;
   transform: translateZ(8px);
 }
 
@@ -359,9 +359,9 @@
   gap: 0.5rem;
   padding: 0.4375rem 0.875rem;
   border-radius: 1rem 1rem 0 0;
-  background: linear-gradient(to bottom, #fbf2d8, #e9dcb4);
-  box-shadow: 0 10px 24px -8px rgb(4 35 28 / 45%);
-  color: #04231c;
+  background: linear-gradient(to bottom, #f3fafb, #d6eaee);
+  box-shadow: 0 10px 24px -8px rgb(4 52 64 / 45%);
+  color: #043440;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.35;
@@ -373,6 +373,11 @@
 .second[data-on] {
   opacity: 1;
   transform: translate3d(0, 0, -16px);
+}
+
+/* with the live sky behind the page (engine/sky.js), the second sheet lets it shine through a little */
+:global(html[data-sky]) .second {
+  background: linear-gradient(to bottom, rgb(243 250 251 / 88%), rgb(214 234 238 / 88%));
 }
 
 .second .icon {
@@ -479,13 +484,181 @@
   }
 }
 
+/* Phones and tablets: the slim pass. It comes out from under the menu (the header lies above it) and never moves the page. */
+.slim {
+  position: fixed;
+  z-index: 1;
+  top: 4rem;
+  left: max(0.75rem, 50vw - 17rem);
+  right: max(0.75rem, 50vw - 17rem);
+  display: flex;
+  height: 3.25rem;
+  align-items: center;
+  gap: 0.625rem;
+  overflow: hidden;
+  padding-inline-end: 0.75rem;
+  border: 1px solid #cee3e7;
+  border-top: 0;
+  border-radius: 0 0 1rem 1rem;
+  background: #fff;
+  box-shadow: 0 10px 20px -10px rgb(4 52 64 / 32%);
+  color: #043440;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: transform 0.26s ease, opacity 0.26s ease, visibility 0s 0.26s;
+}
+
+.slim[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.stub {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: center;
+  padding-inline: 0.5rem;
+  border-inline-end: 2px solid #00788a;
+  background: linear-gradient(100deg, #043440, #07495a);
+  color: #fff;
+}
+
+.trip {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.slim .code {
+  flex: none;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line {
+  min-width: 1.75rem;
+  max-width: 9rem;
+  height: 1.25rem;
+  flex: 1 1 3rem;
+  overflow: visible;
+}
+
+.scene[dir="rtl"] ~ .slim .line {
+  transform: scaleX(-1);
+}
+
+.line .drawn {
+  stroke-width: 2.5;
+}
+
+.line[data-on] .drawn {
+  stroke-dashoffset: 0;
+  animation: draw 0.9s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
+.line[data-on] .end {
+  fill: #00788a;
+  stroke: #00788a;
+}
+
+.glide {
+  fill: #00788a;
+  transform: translateX(-22px);
+}
+
+.line[data-on] .glide {
+  transform: none;
+  animation: glide 0.9s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
+@keyframes glide {
+  from {
+    transform: translateX(-22px);
+  }
+}
+
+.days {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  white-space: nowrap;
+}
+
+.day[data-empty] {
+  color: #2f5a64;
+  font-weight: 400;
+}
+
+.slim .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+@media (max-width: 359px) {
+  .stub {
+    display: none;
+  }
+
+  .slim {
+    padding-inline-start: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .slim {
+    display: none;
+  }
+}
+
+/* A jump to a question leaves room for the slim pass (the room for the menu is in globals.css). */
+@media (max-width: 1023px) {
+  .form :is([data-question], input, button) {
+    scroll-margin-top: 3rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sway,
   .letter,
   .fill,
   .arc[data-on] .drawn,
   .arc[data-on] .end,
-  .arc[data-on] .fly {
+  .arc[data-on] .fly,
+  .line[data-on] .drawn,
+  .line[data-on] .glide {
     animation: none;
   }
 
