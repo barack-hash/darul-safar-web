@@ -10,7 +10,7 @@ import { SHELL_TEXTS } from './shell-texts';
 
 type HeaderProps = {
   current: PageKey | null;
-  /** Over the picture at the top of a page: no background. White letters on the dark pictures, dark letters on the light morning sky of the home page. */
+  /** Over the picture at the top of a page: no background. White letters on the dark pictures, dark letters on the light morning of the home page and of the Umrah page. */
   over: boolean;
   menuOpen: boolean;
   onMenu: () => void;
@@ -24,8 +24,8 @@ type HeaderProps = {
 export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }: HeaderProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
-  // The home page starts with a light sky; the other pages with a dark picture.
-  const sky = over && current === 'home', dark = over && !sky;
+  // The home page and the Umrah page start with a light morning; the other pages with a dark picture.
+  const sky = over && (current === 'home' || current === 'pilgrimage'), dark = over && !sky;
   // On the home page the white bar comes in at once, not softly: the dark wings of the logo in the picture must never show through behind the menu words. It still leaves softly at the top.
   const hover = sky ? 'hover:bg-white/60' : dark ? 'hover:bg-white/15' : 'hover:bg-sunk';
   return (

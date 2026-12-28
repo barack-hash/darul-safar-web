@@ -7,8 +7,8 @@
   justify-content: flex-end;
   overflow: hidden;
   min-height: min(100svh, 45rem);
-  background: #050d0b;
-  color: #fff;
+  background: #fff;
+  color: #043440;
 }
 
 .stage {
@@ -33,7 +33,7 @@
   height: 0;
 }
 
-/* The picture reaches 6 units to both sides, 6 up and 9 down. Its lower edge melts into the color of .court */
+/* The picture reaches 6 units to both sides, 6 up and 9 down. Its lower part lies under the white of .court::after */
 .still {
   position: absolute;
   left: calc(var(--mx) - 6 * var(--u));
@@ -52,20 +52,31 @@
   transition: opacity 0.9s ease;
 }
 
-/* dark behind the site header (::after) and behind the words (.shade), never over the arch */
+/* The floor turns into the white of the page, so the picture has no lower edge. It lies over the still picture and the live one alike */
+.court::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 17rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0%), rgb(255 255 255 / 14%) 25%, rgb(255 255 255 / 60%) 55%, rgb(255 255 255 / 94%) 82%, #fff 95%);
+  pointer-events: none;
+}
+
+/* a little more light behind the site header (::after) and behind the words (.shade), never over the arch */
 .stage::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 7rem;
-  background: linear-gradient(to bottom, rgb(5 13 11 / 58%), rgb(5 13 11 / 0%));
+  height: 9rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 86%), rgb(255 255 255 / 80%) 4.5rem, rgb(255 255 255 / 0%));
 }
 
 .shade {
   position: absolute;
   inset: calc(100cqh - 2rem) 0 auto;
   height: 50rem;
-  background: linear-gradient(to bottom, rgb(5 13 11 / 0%), rgb(5 13 11 / 68%) 3.5rem, rgb(5 13 11 / 80%) 16rem);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0%), rgb(255 255 255 / 25%) 5rem, rgb(255 255 255 / 50%) 14rem);
   pointer-events: none;
 }
 
@@ -107,8 +118,8 @@
   .shade {
     inset: auto 0 0;
     height: 22.5rem;
-    background: linear-gradient(to right, rgb(5 13 11 / 86%), rgb(5 13 11 / 76%) max(42%, 34rem), rgb(5 13 11 / 0%) max(68%, 52rem));
-    mask-image: linear-gradient(to bottom, transparent, #000 4.5rem);
+    background: linear-gradient(to right, rgb(255 255 255 / 55%), rgb(255 255 255 / 48%) max(34%, 28rem), rgb(255 255 255 / 0%) max(62%, 50rem));
+    mask-image: linear-gradient(to bottom, transparent, #000 7rem);
   }
 
   :global([dir="rtl"]) .shade {

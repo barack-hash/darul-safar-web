@@ -25,14 +25,14 @@ export default function PilgrimagePage() {
       <LightCourt>
         <div className="wrap relative pb-10 pt-2 lg:pb-16">
           <h1 className="h-hero max-w-[16ch]">{text.title}</h1>
-          <p className="mt-3 max-w-md text-lead text-white/90">{text.sub}</p>
+          <p className="mt-3 max-w-md text-lead">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href={whatsappUrl(t.say.umrah)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
+            <a href={whatsappUrl(t.say.umrah)} target="_blank" rel="noopener noreferrer" className="btn btn-green">
               <WhatsAppIcon className="h-6 w-6 shrink-0" />
               {t.contact.whatsapp}
             </a>
-            <a href={telHref} className="btn btn-glass">
-              <Phone className="h-5 w-5 shrink-0" aria-hidden />
+            <a href={telHref} className="btn btn-line">
+              <Phone className="h-5 w-5 shrink-0 text-green" aria-hidden />
               {t.contact.call}
             </a>
           </div>
@@ -60,7 +60,7 @@ export default function PilgrimagePage() {
                     <span>
                       <span className="text-green-deep">{i + 1}.</span> {title}
                     </span>
-                    {count ? <span className="rounded-full bg-gold-soft px-3 py-1 text-small font-semibold text-gold-ink">{count}</span> : null}
+                    {count ? <span className="rounded-full bg-green-soft px-3 py-1 text-small font-semibold text-green-deep">{count}</span> : null}
                   </h3>
                   <p className="mt-2 text-ink-2">{words}</p>
                 </div>

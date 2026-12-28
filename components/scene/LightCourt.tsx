@@ -11,7 +11,7 @@ export type LightCourtProps = {
 };
 
 /**
- * The top of the pilgrimage page: morning light comes slowly through arches and stone screens into a quiet hall.
+ * The top of the pilgrimage page: a bright morning. The sun comes through arches and stone screens into a quiet hall of pale stone.
  * The place is made up and holds nothing sacred. There is nothing to play with here, on purpose.
  */
 export default function LightCourt({ className = '', children }: LightCourtProps) {
@@ -56,13 +56,13 @@ export default function LightCourt({ className = '', children }: LightCourtProps
   });
 
   return (
-    <section ref={hero} className={`on-dark ${css.court} ${className}`}>
+    <section ref={hero} data-scene className={`${css.court} ${className}`}>
       <div ref={stage} className={css.stage}>
         <picture>
-          <source media="(min-width: 700px)" type="image/avif" srcSet="/scene/court-wide.avif" />
-          <source media="(min-width: 700px)" type="image/webp" srcSet="/scene/court-wide.webp" />
-          <source type="image/avif" srcSet="/scene/court-tall.avif" />
-          <img src="/scene/court-tall.webp" alt="" fetchPriority="high" className={css.still} />
+          <source media="(min-width: 700px)" type="image/avif" srcSet="/scene/court-morning-wide.avif" />
+          <source media="(min-width: 700px)" type="image/webp" srcSet="/scene/court-morning-wide.webp" />
+          <source type="image/avif" srcSet="/scene/court-morning-tall.avif" />
+          <img src="/scene/court-morning-tall.webp" alt="" fetchPriority="high" className={css.still} />
         </picture>
         <span ref={foot} aria-hidden className={css.foot} />
         {/* the canvas of the live scene is placed here */}
