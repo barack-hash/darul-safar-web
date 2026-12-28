@@ -37,7 +37,7 @@ export default function MoneyTool() {
       <div className="min-h-24 sm:min-h-29 lg:col-start-2">
         {failed ? (
           <div role="alert">
-            <p className="text-lg font-semibold leading-snug">{text.error}</p>
+            <p className="text-lead font-bold">{text.error}</p>
             <button type="button" onClick={() => void load()} className="btn btn-line mt-3">
               <RotateCcw className="h-5 w-5 text-green" aria-hidden />
               {text.again}
@@ -52,7 +52,7 @@ export default function MoneyTool() {
             <span dir="ltr" className="block text-ink-2 rtl:text-right">
               {money(Number(amount) || 0)} {from} =
             </span>
-            <span dir="ltr" className="mt-1 block break-words text-[clamp(2.25rem,11vw,4rem)] font-bold leading-tight tracking-tight text-green-deep rtl:text-right">
+            <span dir="ltr" className="mt-1 block break-words text-number-money font-bold text-green-deep rtl:text-right">
               {answer === null ? '–' : money(answer)} <span className="text-[0.5em]">{to}</span>
             </span>
           </p>
@@ -64,7 +64,7 @@ export default function MoneyTool() {
           <label htmlFor="money-amount" className="label">
             {text.amount}
           </label>
-          <input id="money-amount" type="text" inputMode="decimal" dir="ltr" autoComplete="off" value={amount} onChange={(event) => setAmount(cleanAmount(event.target.value))} className="field !text-2xl font-bold rtl:text-right" />
+          <input id="money-amount" type="text" inputMode="decimal" dir="ltr" autoComplete="off" value={amount} onChange={(event) => setAmount(cleanAmount(event.target.value))} className="field !text-title font-bold rtl:text-right" />
         </div>
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4">
           <div className="min-w-0">
@@ -100,7 +100,7 @@ export default function MoneyTool() {
             {text.updated}. {day || !ready ? `${text.last.replace('{day}', showDay(day || '2027-02-02', lang))}. ` : ''}
             {text.guide}
           </p>
-          <h3 className="mt-8 font-semibold">{text.common}</h3>
+          <h3 className="mt-8 text-lead font-bold">{text.common}</h3>
           <ul className="mt-2 border-t border-line">
             {(['USD', 'SAR', 'AED'] as const).map((code) => {
               const birr = convert(1, code, 'ETB');

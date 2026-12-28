@@ -22,9 +22,9 @@ export function CardPage({ scene, title, text, action, children }: CardPageProps
         <header className="on-dark bg-[linear-gradient(#03110f,var(--color-night))] text-center text-white">
           {scene}
           <div className="px-5 pb-8 pt-4">
-            <p className="text-[15px] font-semibold text-gold-light">{COMPANY_NAME}</p>
-            <h1 className="h-hero mt-2 text-balance !text-[2.125rem]">{title}</h1>
-            <p className="mx-auto mt-2 max-w-sm text-balance text-lg leading-snug text-white/90">{text}</p>
+            <p className="text-small font-semibold text-gold-light">{COMPANY_NAME}</p>
+            <h1 className="h-hero mt-2 !text-(length:--hero-phone)">{title}</h1>
+            <p className="mx-auto mt-2 max-w-sm text-balance text-lead text-white/90">{text}</p>
             <div className="mt-6">{action}</div>
           </div>
         </header>
@@ -45,8 +45,8 @@ export function CardRow({ href, icon: Icon, title, note }: CardRowProps) {
           <Icon className="h-6 w-6" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[1.0625rem] font-semibold leading-snug [overflow-wrap:anywhere]">{title}</span>
-          {note ? <span className="block text-[15px] leading-snug text-ink-2">{note}</span> : null}
+          <span className="block font-semibold [overflow-wrap:anywhere]">{title}</span>
+          {note ? <span className="block text-small text-ink-2">{note}</span> : null}
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-green transition-transform group-hover:translate-x-0.5" aria-hidden />
       </a>

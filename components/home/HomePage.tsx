@@ -25,7 +25,7 @@ function Door({ href, picture, title, text, big = false }: { href: string; pictu
       />
       <span className={`block min-w-0 ${big ? 'pt-4' : 'lg:pt-4'}`}>
         <span className="flex items-center gap-2.5">
-          <span className={`transition-colors duration-500 group-data-[near]:text-green ${big ? 'h-section' : 'h-card text-xl'}`}>{title}</span>
+          <span className={`transition-colors duration-500 group-data-[near]:text-green h-card`}>{title}</span>
           <ArrowRight className="h-5 w-5 shrink-0 text-green transition-transform duration-500 group-hover:translate-x-1 group-data-[near]:translate-x-1.5 rtl:rotate-180 rtl:group-hover:-translate-x-1 rtl:group-data-[near]:-translate-x-1.5" aria-hidden />
         </span>
         <span className="mt-1 block text-ink-2">{text}</span>
@@ -36,7 +36,7 @@ function Door({ href, picture, title, text, big = false }: { href: string; pictu
 
 function ToolLink({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <Link href={href} className="group flex min-h-16 items-center gap-4 border-b border-line py-3 text-lg font-semibold transition-colors hover:text-green-deep">
+    <Link href={href} className="group flex min-h-16 items-center gap-4 border-b border-line py-3 text-lead font-bold transition-colors hover:text-green-deep">
       <span className="text-green">{icon}</span>
       <span className="min-w-0 flex-1">{children}</span>
       <ArrowRight className="h-5 w-5 shrink-0 text-green transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
@@ -53,8 +53,8 @@ export default function HomePage() {
       <Guide />
       <Crossing labels={text.scene}>
         <div className="wrap relative pb-6 pt-2 lg:pb-10">
-          <h1 className="h-hero max-w-[19ch] text-balance">{text.title}</h1>
-          <p className="mt-3 max-w-xl lg:text-lg">{text.sub}</p>
+          <h1 className="h-hero max-w-[21ch]">{text.title}</h1>
+          <p className="mt-3 max-w-read text-lead">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a href={whatsappUrl(t.say.hello)} target="_blank" rel="noopener noreferrer" className="btn btn-green">
               <WhatsAppIcon className="h-6 w-6 shrink-0" />
@@ -82,7 +82,7 @@ export default function HomePage() {
       <section className="bg-green-soft">
         <div className="wrap section">
           <h2 className="h-section">{text.how.title}</h2>
-          <p className="mt-2 max-w-xl text-ink-2">{text.how.sub}</p>
+          <p className="mt-2 max-w-read text-lead text-ink-2">{text.how.sub}</p>
           <div className="mt-10 lg:mt-14">
             <RouteSteps
               steps={[
@@ -101,12 +101,12 @@ export default function HomePage() {
         {/* data-pin: where the pin is in each drawing of the map (across, down, height of the pin), for the plane that comes down at it (Guide) */}
         <div className="relative" data-guide="pin" data-pin-wide="0.6406 0.5347 0.0944" data-pin-phone="0.5 0.5303 0.103">
           <Photo name="office-map" alt={text.office.drawing} sizes="100vw" className="h-64 max-lg:[mask-image:linear-gradient(#000_55%,transparent)] sm:h-80 lg:h-[37rem]" />
-          <p className="absolute end-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[13px] text-ink-2 lg:bottom-4 lg:end-6 lg:top-auto">{text.office.scale}</p>
+          <p className="absolute end-3 top-3 rounded-full bg-white/90 px-3 py-1 text-small text-ink-2 lg:bottom-4 lg:end-6 lg:top-auto">{text.office.scale}</p>
         </div>
         <div className="wrap lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-center">
           <div className="pointer-events-auto relative -mt-16 rounded-3xl bg-white p-6 shadow-card ring-1 ring-line sm:p-8 lg:mt-0 lg:w-[26rem]">
-            <h2 className="h-section">{text.office.title}</h2>
-            <p className="mt-3 text-lg leading-snug text-ink-2">
+            <h2 className="h-card">{text.office.title}</h2>
+            <p className="mt-3 text-lead text-ink-2">
               {t.contact.address}
             </p>
             <OfficeHours />

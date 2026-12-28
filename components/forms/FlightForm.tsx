@@ -112,9 +112,9 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
         aria-describedby={error ? `flight-${which}-error` : undefined}
         className="block min-h-[4.5rem] w-full rounded-2xl py-2.5 pe-16 ps-12 text-start transition-colors hover:bg-sunk data-[invalid=true]:bg-red-soft"
       >
-        <span className="block text-[15px] font-medium text-ink-2">{text[which]}</span>
+        <span className="block text-small text-ink-2">{text[which]}</span>
         <span className="flex items-baseline gap-2.5">
-          <span className={`line-clamp-2 min-w-0 text-lg leading-snug [overflow-wrap:anywhere] ${city ? 'font-bold' : 'text-muted'}`}>{city ?? text.choose}</span>
+          <span className={`line-clamp-2 min-w-0 text-lead [overflow-wrap:anywhere] ${city ? 'font-bold' : 'text-muted'}`}>{city ?? text.choose}</span>
           {isAirport(draft[which]) ? <span className="code text-green-deep">{draft[which]}</span> : null}
         </span>
       </button>
@@ -168,7 +168,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
           return (
             <label
               key={String(oneWay)}
-              className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-2 py-1.5 text-center font-semibold leading-tight transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-green ${draft.oneWay === oneWay ? 'bg-white text-green-deep shadow-card' : 'text-ink-2'}`}
+              className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-2 py-1.5 text-center font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-green ${draft.oneWay === oneWay ? 'bg-white text-green-deep shadow-card' : 'text-ink-2'}`}
             >
               <input type="radio" name="kind" className="sr-only" checked={draft.oneWay === oneWay} onChange={() => change({ oneWay })} />
               <Icon className="h-5 w-5 shrink-0 rtl:rotate-180" aria-hidden />
@@ -196,7 +196,7 @@ export default function FlightForm({ draft, change, forget, clear }: Props) {
       </div>
 
       <div data-question className="-scroll-mt-4 border-t border-line pt-6">
-        <h3 className="h-card">{text.you}</h3>
+        <h3 className="text-lead font-bold">{text.you}</h3>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <NameField id="flight-name" label={t.form.name} icon={UserRound} value={draft.name} onChange={(name) => change({ name })} error={nameError} />
           <PhoneField id="flight-phone" label={t.form.phone} icon={Phone} value={draft.phone} onChange={(phone) => change({ phone })} error={phoneError} />

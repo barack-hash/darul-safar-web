@@ -33,11 +33,11 @@ export default function ClockTool() {
         const Icon = light ? Sun : Moon;
         return (
           <li key={id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 bg-white p-6 md:block md:p-8">
-            <h3 className="flex items-center gap-2.5 text-lg font-semibold">
+            <h3 className="flex items-center gap-2.5 text-lead font-bold">
               <Icon className={`h-6 w-6 shrink-0 ${light ? 'text-gold-ink' : 'text-green'}`} aria-hidden />
               {text[id]}
             </h3>
-            <p dir="ltr" className="row-span-2 font-bold tracking-tight text-[clamp(1.75rem,8vw,3.25rem)] leading-tight text-ink md:mt-4 rtl:text-right">
+            <p dir="ltr" className="row-span-2 text-number-clock font-bold text-ink md:mt-4 rtl:text-right">
               {show(zone, { hour: 'numeric', minute: '2-digit', hour12: true }) || '–'}
             </p>
             <p className="mt-1 text-ink-2">

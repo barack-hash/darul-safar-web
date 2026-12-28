@@ -39,7 +39,7 @@ export function LanguagePicker({ light }: { light: boolean }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`${SHELL_TEXTS[lang].language}: ${LANG_NAMES.find(([code]) => code === lang)?.[1]}`}
-        className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] max-[359px]:px-1.5 font-semibold transition-colors ${light ? 'hover:bg-white/15' : 'hover:bg-sunk'}`}
+        className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 max-[359px]:px-1.5 font-semibold transition-colors ${light ? 'hover:bg-white/15' : 'hover:bg-sunk'}`}
       >
         <Globe className="h-5 w-5 shrink-0" aria-hidden />
         <span>{short}</span>
@@ -57,7 +57,7 @@ export function LanguagePicker({ light }: { light: boolean }) {
                   setOpen(false);
                   button.current?.focus({ preventScroll: true });
                 }}
-                className={`flex min-h-12 w-full items-center justify-between rounded-xl px-3.5 text-start text-base font-semibold ${lang === code ? 'bg-green-soft text-green-deep' : 'hover:bg-sunk'}`}
+                className={`flex min-h-12 w-full items-center justify-between rounded-xl px-3.5 text-start font-semibold ${lang === code ? 'bg-green-soft text-green-deep' : 'hover:bg-sunk'}`}
               >
                 {name}
                 {lang === code ? <Check className="h-5 w-5" aria-hidden /> : null}
@@ -82,7 +82,7 @@ export function LanguageRow() {
           lang={code}
           aria-pressed={lang === code}
           onClick={() => setLang(code)}
-          className={`min-h-11 rounded-xl px-2 text-base font-semibold ${lang === code ? 'bg-white text-green-deep shadow-[inset_0_-3px_0_var(--color-green)]' : 'text-ink-2'}`}
+          className={`min-h-11 rounded-xl px-2 font-semibold ${lang === code ? 'bg-white text-green-deep shadow-[inset_0_-3px_0_var(--color-green)]' : 'text-ink-2'}`}
         >
           {name}
         </button>

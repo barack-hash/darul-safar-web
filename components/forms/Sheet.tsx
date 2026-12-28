@@ -49,7 +49,7 @@ export function Sheet({ title, tall = false, onClose, children }: { title: strin
     >
       <div className="flex h-full max-h-[92dvh] flex-col">
         <div className="flex items-center justify-between gap-4 px-5 pb-2 pt-4 sm:px-6 sm:pt-5">
-          <h2 id={titleId} className="h-section">
+          <h2 id={titleId} className="h-card">
             {title}
           </h2>
           <button type="button" onClick={onClose} aria-label={t.form.close} className="-me-2 grid h-12 w-12 shrink-0 place-items-center rounded-full hover:bg-sunk">

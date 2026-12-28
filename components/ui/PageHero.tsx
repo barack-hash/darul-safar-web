@@ -40,8 +40,8 @@ export default function PageHero({ picture, alt, title, subtitle, whatsappMessag
       <div aria-hidden className={`shrink-0 md:h-52 lg:h-36 ${low ? css.low : 'h-44'}`} />
       <div className={css.words}>
         <div className={`wrap lg:pb-16 ${low ? 'pb-5 md:pb-10' : 'pb-10'}`}>
-          <h1 className={`h-hero max-w-3xl ${css.title}`}>{title}</h1>
-          {subtitle ? <p className="mt-3 max-w-xl text-white/90 lg:text-lg">{subtitle}</p> : null}
+          <h1 className="h-hero max-w-3xl">{title}</h1>
+          {subtitle ? <p className="mt-3 max-w-read text-lead text-white/90">{subtitle}</p> : null}
           {children ?? (
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={whatsappUrl(whatsappMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">

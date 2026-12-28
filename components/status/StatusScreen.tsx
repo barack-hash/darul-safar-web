@@ -24,7 +24,7 @@ export function StatusScreen({ title, text, children }: { title: string; text: s
       <div className="wrap pb-16 pt-10 lg:pb-24 lg:pt-14">
         <div role="alert">
           <h1 className="h-section max-w-2xl">{title}</h1>
-          <p className="mt-2 max-w-xl text-ink-2 lg:text-lg">{text}</p>
+          <p className="mt-2 max-w-read text-lead text-ink-2">{text}</p>
         </div>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {children}

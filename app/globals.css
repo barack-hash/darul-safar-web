@@ -31,7 +31,59 @@
   --font-text: var(--ds-font-text);
   --font-code: var(--ds-font-code);
 
+  /* Six sizes, each with one job. They grow from a phone (390 px) to a computer (1440 px). Tailwind's own sizes, weights and spacings are
+     switched off, so only these names work: text-hero, text-section, text-title, text-lead, text-body, text-small. */
+  --text-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* The one main title of a page */
+  --text-hero: clamp(var(--hero-phone), 1.521rem + 2.476vw, 3.75rem);
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -0.028em;
+  --text-hero--font-weight: 700;
+  /* Title of a section */
+  --text-section: clamp(1.625rem, 1.393rem + 0.952vw, 2.25rem);
+  --text-section--line-height: 1.2;
+  --text-section--letter-spacing: -0.022em;
+  --text-section--font-weight: 700;
+  /* The three services, cards and panels */
+  --text-title: clamp(1.25rem, 1.157rem + 0.381vw, 1.5rem);
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 700;
+  /* First sentence under a title; with font-bold a small title, such as a step */
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.45;
+  --text-lead--letter-spacing: 0;
+  /* Everything people read; with font-semibold buttons, menu and links. Never under 16 px: an iPhone zooms the page when a smaller field is tapped */
+  --text-body: clamp(1rem, 0.977rem + 0.095vw, 1.0625rem);
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: 0;
+  /* Notes, labels, dates */
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-small--letter-spacing: 0;
+
+  /* Only for the big numbers in the tools: money, the clock, and the flight (code and hour) */
+  --text-number-money: clamp(2.25rem, 11vw, 4rem);
+  --text-number-money--line-height: 1.25;
+  --text-number-clock: clamp(1.75rem, 8vw, 3.25rem);
+  --text-number-clock--line-height: 1.25;
+  --text-number-code: clamp(2.25rem, 1.8rem + 1.9vw, 3rem);
+  --text-number-code--line-height: 1;
+  --text-number-hour: clamp(1.875rem, 1.65rem + 0.95vw, 2.25rem);
+  --text-number-hour--line-height: 1.25;
+
   --shadow-card: 0 1px 3px rgb(4 52 64 / 5%), 0 12px 32px -12px rgb(4 52 64 / 12%);
+
+  /* Lines of text: about 68 letters at most. In em, so it fits every size. Set it on the text itself */
+  --container-read: 31em;
 
   /* Old names, still used by older parts. New work uses the names above. */
   --color-navy: #043440;
@@ -42,13 +94,38 @@
   --color-on-surface: #043440;
   --color-on-surface-variant: #2f5a64;
   --color-outline-variant: #c4e4e9;
-  --font-headline: var(--ds-font-text);
-  --font-body: var(--ds-font-text);
-  --font-label: var(--ds-font-text);
-  --font-serif: var(--ds-font-head);
 }
 
 @layer base {
+  :root {
+    --hero-phone: 2.125rem;
+  }
+
+  /* Amharic and Afaan Oromo words are longer: a little smaller Hero, 30 to 52 px. */
+  :is(:lang(am), :lang(om)) {
+    --hero-phone: 1.875rem;
+    --text-hero: clamp(var(--hero-phone), 1.364rem + 2.095vw, 3.25rem);
+  }
+
+  /* The letters of Amharic and Arabic must never be pushed together, and they need more height. */
+  :is(:lang(am), :lang(ar)) {
+    --text-hero--letter-spacing: 0;
+    --text-section--letter-spacing: 0;
+    --text-title--letter-spacing: 0;
+  }
+
+  :lang(am) {
+    --text-hero--line-height: 1.25;
+    --text-section--line-height: 1.3;
+    --text-title--line-height: 1.3;
+  }
+
+  :lang(ar) {
+    --text-hero--line-height: 1.35;
+    --text-section--line-height: 1.35;
+    --text-title--line-height: 1.35;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5.5rem;
@@ -66,14 +143,8 @@
     background: #fff;
     color: var(--color-ink);
     font-family: var(--ds-font-text);
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-
-  @media (min-width: 1024px) {
-    body {
-      font-size: 1.0625rem;
-    }
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
 
   :focus-visible {
@@ -88,40 +159,32 @@
 }
 
 @layer components {
-  /* Headlines. Amharic and Afaan Oromo words are longer, so they get a little less size. */
+  /* Titles: Hero, Section and Title. The sizes are at the top of this file. */
   .h-hero {
     font-family: var(--ds-font-head);
-    font-size: clamp(2.125rem, 1.2rem + 3.7vw, 3.75rem);
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.015em;
+    font-size: var(--text-hero);
+    font-weight: var(--text-hero--font-weight);
+    line-height: var(--text-hero--line-height);
+    letter-spacing: var(--text-hero--letter-spacing);
     text-wrap: balance;
   }
 
   .h-section {
     font-family: var(--ds-font-head);
-    font-size: clamp(1.5rem, 1.25rem + 1.05vw, 2.125rem);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-size: var(--text-section);
+    font-weight: var(--text-section--font-weight);
+    line-height: var(--text-section--line-height);
+    letter-spacing: var(--text-section--letter-spacing);
     text-wrap: balance;
   }
 
   .h-card {
-    font-family: var(--ds-font-text);
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  :is(:lang(am), :lang(om)) .h-hero {
-    font-size: clamp(1.875rem, 1.1rem + 3.2vw, 3.25rem);
-    line-height: 1.22;
-  }
-
-  :lang(ar) :is(.h-hero, .h-section) {
-    letter-spacing: 0;
-    line-height: 1.35;
+    font-family: var(--ds-font-head);
+    font-size: var(--text-title);
+    font-weight: var(--text-title--font-weight);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    text-wrap: balance;
   }
 
   .wrap {
@@ -157,9 +220,9 @@
     padding: 0.5rem 1.5rem;
     border: 1.5px solid transparent;
     border-radius: 999px;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--text-body--line-height);
     text-align: center;
     cursor: pointer;
     transition:
@@ -175,7 +238,6 @@
   .btn-sm {
     min-height: 2.75rem;
     padding: 0.25rem 1.125rem;
-    font-size: 1rem;
   }
 
   .btn-green {
@@ -232,7 +294,7 @@
     border-radius: 0.875rem;
     background: #fff;
     color: var(--color-ink);
-    font-size: 1rem;
+    font-size: var(--text-body);
   }
 
   .field:focus {
@@ -248,7 +310,7 @@
   .label {
     display: block;
     margin-bottom: 0.375rem;
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 600;
   }
 
@@ -256,7 +318,6 @@
   .code {
     font-family: var(--ds-font-code);
     font-weight: 600;
-    letter-spacing: 0.02em;
   }
 }
 
@@ -270,15 +331,6 @@
 
 .sheet-in {
   animation: sheet-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Phones: form text under 16px makes iOS zoom the page when a field is tapped. */
-@media (max-width: 767px) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
 }
 
 /* Respect the phone's "reduce motion" setting. */

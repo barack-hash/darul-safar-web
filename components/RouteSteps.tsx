@@ -20,7 +20,7 @@ export default function RouteSteps({ steps, down = false }: { steps: RouteStep[]
             <Icon className={down ? 'h-6 w-6' : 'h-7 w-7'} aria-hidden />
           </span>
           <div className={styles.words}>
-            <h3 className="h-card">
+            <h3 className="text-lead font-bold">
               <span className="text-green-deep">{i + 1}.</span> {title}
             </h3>
             <p className="mt-1 text-ink-2">{text}</p>

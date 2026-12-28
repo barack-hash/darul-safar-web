@@ -36,7 +36,7 @@ export default async function PersonPage({ params }: Props) {
       title={`${card.firstName} ${card.lastName}`}
       text={card.jobTitle}
       action={
-        <a href={`/card/${person}/contact.vcf`} className="btn btn-gold w-full !min-h-14 text-lg">
+        <a href={`/card/${person}/contact.vcf`} className="btn btn-gold w-full !min-h-14">
           <UserPlus className="h-6 w-6 shrink-0" aria-hidden />
           Save contact
         </a>

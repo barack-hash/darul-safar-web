@@ -28,17 +28,17 @@ export function visaStage(draft: VisaDraft): 0 | 1 | 2 | 3 {
 }
 
 const choice = (on: boolean) =>
-  `rounded-2xl border-[1.5px] text-start font-semibold leading-snug transition-colors ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong bg-white hover:border-green'}`;
+  `rounded-2xl border-[1.5px] text-start font-semibold transition-colors ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong bg-white hover:border-green'}`;
 
 function Step({ n, title, open, done, action, note, children }: { n: number; title: string; open: boolean; done: boolean; action?: ReactNode; note?: ReactNode; children?: ReactNode }) {
   const { t } = useLanguage();
   return (
     <section data-question aria-labelledby={`visa-step-${n}`} className="-scroll-mt-4 border-t border-line py-6 first:scroll-mt-0 first:border-0 first:pt-0 last:pb-0">
       <div className="flex min-h-11 items-center gap-4">
-        <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-lg font-bold ${done ? 'border-green bg-green text-white' : open ? 'border-green text-green' : 'border-line-strong text-muted'}`}>
+        <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-lead font-bold ${done ? 'border-green bg-green text-white' : open ? 'border-green text-green' : 'border-line-strong text-muted'}`}>
           {done ? <Check className="h-6 w-6" /> : n}
         </span>
-        <h3 id={`visa-step-${n}`} tabIndex={-1} className={`h-card min-w-0 flex-1 outline-none ${open || done ? '' : 'text-muted'}`}>
+        <h3 id={`visa-step-${n}`} tabIndex={-1} className={`text-lead font-bold min-w-0 flex-1 outline-none ${open || done ? '' : 'text-muted'}`}>
           <span className="sr-only">{t.visas.step.replace('{n}', String(n))}: </span>
           {title}
         </h3>
@@ -157,7 +157,7 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
           }
           note={
             choosing || !placeName ? null : (
-              <button type="button" onClick={showPapers} className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-green-soft px-4 py-2 text-start font-semibold leading-snug text-green-deep transition-colors hover:bg-[#d3ebdf]">
+              <button type="button" onClick={showPapers} className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-green-soft px-4 py-2 text-start font-semibold text-green-deep transition-colors hover:bg-[#d3ebdf]">
                 <FileText className="h-6 w-6 shrink-0 text-green" strokeWidth={1.75} aria-hidden />
                 <span className="min-w-0 flex-1">{countText}</span>
                 <ArrowDown className="h-5 w-5 shrink-0 text-green" aria-hidden />
@@ -168,8 +168,8 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
           <ul className="grid grid-cols-2 gap-2.5">
             {QUICK_VISA_PLACES.map((code) => (
               <li key={code}>
-                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-1.5 px-2 py-2 text-[15px] min-[380px]:gap-2 min-[380px]:px-2.5 min-[380px]:text-base sm:gap-3 sm:px-3`}>
-                  <span aria-hidden className="code grid h-9 w-9 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-[13px] text-green sm:h-11 sm:w-11 sm:text-[15px]">
+                <button type="button" aria-pressed={draft.place === code} onClick={() => pickPlace(code)} className={`${choice(draft.place === code)} flex min-h-16 w-full items-center gap-1.5 px-2 py-2 min-[380px]:gap-2 min-[380px]:px-2.5 sm:gap-3 sm:px-3`}>
+                  <span aria-hidden className="code grid h-9 w-9 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-green/40 text-small text-green sm:h-11 sm:w-11">
                     {code}
                   </span>
                   <span className="min-w-0 [overflow-wrap:anywhere]">{t.visaPlaces[code]}</span>
@@ -177,7 +177,7 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-1.5 px-2 py-2 text-[15px] min-[380px]:gap-2 min-[380px]:px-2.5 min-[380px]:text-base sm:gap-3 sm:px-3`}>
+              <button type="button" onClick={() => setSearching(true)} aria-haspopup="dialog" className={`${choice(false)} flex min-h-16 w-full items-center gap-1.5 px-2 py-2 min-[380px]:gap-2 min-[380px]:px-2.5 sm:gap-3 sm:px-3`}>
                 <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green sm:h-11 sm:w-11">
                   <Search className="h-5 w-5" />
                 </span>
@@ -227,7 +227,7 @@ export default function VisaForm({ papers, draft, change, clear, sending }: Prop
           <div className="mt-6">
             <SendButton busy={false}>{text.send}</SendButton>
           </div>
-          <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{text.decides}</p>
+          <p className="mt-3 text-small text-ink-2">{text.decides}</p>
         </Step>
       </form>
 

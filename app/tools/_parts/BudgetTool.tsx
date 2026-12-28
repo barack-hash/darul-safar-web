@@ -56,7 +56,7 @@ export default function BudgetTool() {
       <div>
         <p role="status">
           <span className="block text-ink-2">{text.total}</span>
-          <span dir="ltr" className="mt-1 block break-words font-bold tracking-tight text-[clamp(2.25rem,11vw,4rem)] leading-tight text-green-deep rtl:text-right">
+          <span dir="ltr" className="mt-1 block break-words text-number-money font-bold text-green-deep rtl:text-right">
             {money(total)} <span className="text-[0.5em]">{budget.currency}</span>
           </span>
           {birr === null ? null : (

@@ -28,7 +28,7 @@ export function SentPanel({ state, message, onRetry, onChange }: Props) {
           {saved ? <CircleCheck className="h-8 w-8" aria-hidden /> : state === 'failed' ? <MessageCircleWarning className="h-8 w-8" aria-hidden /> : <Loader2 className="h-8 w-8 animate-spin" aria-hidden />}
         </span>
         <div>
-          <h3 className="h-section">{text.title}</h3>
+          <h3 className="h-card">{text.title}</h3>
           <p className="mt-2 max-w-md text-ink-2">{text.text}</p>
         </div>
       </div>

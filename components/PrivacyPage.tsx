@@ -24,14 +24,14 @@ export default function PrivacyPage() {
 
   return (
     <article className="wrap pb-20 pt-8 lg:pb-32 lg:pt-16">
-      <h1 className="h-hero max-w-[18ch] text-balance">{text.title}</h1>
-      <p className="mt-4 max-w-2xl text-lg text-ink-2">{text.intro}</p>
+      <h1 className="h-hero max-w-[18ch]">{text.title}</h1>
+      <p className="mt-4 max-w-read text-lead text-ink-2">{text.intro}</p>
 
       <div className="mt-10 max-w-4xl lg:mt-16">
         {parts.map(({ title, words }) => (
           <section key={title} className="grid gap-x-10 gap-y-2 border-t border-line py-7 md:grid-cols-[14rem_1fr]">
             <h2 className="h-card">{title}</h2>
-            <div className="grid gap-3 text-ink-2">
+            <div className="grid max-w-read gap-3 text-ink-2">
               {words.map((word) => (
                 <p key={word}>{word}</p>
               ))}
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <section className="grid gap-x-10 gap-y-2 border-y border-line py-7 md:grid-cols-[14rem_1fr]">
           <h2 className="h-card">{text.remove.title}</h2>
           <div>
-            <p className="text-ink-2">{text.remove.text}</p>
+            <p className="max-w-read text-ink-2">{text.remove.text}</p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <a href={whatsappUrl(text.remove.message)} target="_blank" rel="noopener noreferrer" className="btn btn-green">
                 <WhatsAppIcon className="h-6 w-6 shrink-0" />

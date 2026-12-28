@@ -36,7 +36,7 @@ export default function TicketingPage() {
 
   const next = (
     <>
-      <h2 className="h-card mb-6 text-xl">{text.next.title}</h2>
+      <h2 className="h-card mb-6">{text.next.title}</h2>
       <RouteSteps
         down
         steps={[

@@ -33,7 +33,7 @@ export default function PackageTable() {
             type="button"
             aria-pressed={kind === which}
             onClick={() => setKind(which)}
-            className={`min-h-13 rounded-xl px-2 py-2 font-semibold leading-tight transition-colors ${kind === which ? 'bg-white text-green-deep shadow-card' : 'text-ink-2'}`}
+            className={`min-h-13 rounded-xl px-2 py-2 font-semibold transition-colors ${kind === which ? 'bg-white text-green-deep shadow-card' : 'text-ink-2'}`}
           >
             {text[which]}
           </button>
@@ -49,7 +49,7 @@ export default function PackageTable() {
             </th>
             {(['economy', 'premium'] as const).map((which) => (
               <th key={which} scope="col" className={`pb-5 pe-6 text-start font-normal lg:w-[37.5%] ${column(which)}`}>
-                <span className="h-section block">{text[which]}</span>
+                <span className="h-card block">{text[which]}</span>
                 <span className="mt-1 block text-ink-2">{text[`${which}Text`]}</span>
               </th>
             ))}
@@ -82,7 +82,7 @@ export default function PackageTable() {
           </a>
         ))}
       </div>
-      <p className="mt-6 max-w-2xl text-ink-2">{text.note}</p>
+      <p className="mt-6 max-w-read text-ink-2">{text.note}</p>
     </div>
   );
 }

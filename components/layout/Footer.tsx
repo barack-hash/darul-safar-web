@@ -27,7 +27,7 @@ export function Footer() {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
             <LogoMark size={88} title="Darul Safar" className="h-[88px] w-auto" />
-            <p className="mt-4 text-xl font-bold">Darul Safar</p>
+            <p className="mt-4 h-card">Darul Safar</p>
             <p className="mt-1 max-w-sm text-white/75">{text.tagline}</p>
           </div>
           <ul className="grid gap-3">
@@ -59,7 +59,7 @@ export function Footer() {
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold">{text.map}</span>
-                  <span className="block text-[15px] leading-snug text-white/75">{t.contact.address}</span>
+                  <span className="block text-white/75">{t.contact.address}</span>
                 </span>
               </a>
             </li>
@@ -69,8 +69,8 @@ export function Footer() {
               </span>
               <span className="min-w-0">
                 <span className="block font-semibold">{hours.times}</span>
-                <span className="block text-[15px] leading-snug text-white/75">{hours.days}</span>
-                <span className="block text-[15px] leading-snug text-white/75">{hours.closed}</span>
+                <span className="block text-white/75">{hours.days}</span>
+                <span className="block text-white/75">{hours.closed}</span>
               </span>
             </li>
           </ul>
@@ -86,7 +86,7 @@ export function Footer() {
             {text.privacy}
           </Link>
         </nav>
-        <div className="flex flex-col text-[15px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col text-small text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <span>{t.footer.copyright}</span>
           <a href={STAFF_PORTAL_URL} className="inline-flex min-h-11 min-w-11 items-center hover:text-white">
             {t.nav.staffSignIn}

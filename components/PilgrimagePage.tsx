@@ -24,8 +24,8 @@ export default function PilgrimagePage() {
     <>
       <LightCourt>
         <div className="wrap relative pb-10 pt-2 lg:pb-16">
-          <h1 className="h-hero max-w-[16ch] text-balance">{text.title}</h1>
-          <p className="mt-3 max-w-md text-white/90 lg:text-lg">{text.sub}</p>
+          <h1 className="h-hero max-w-[16ch]">{text.title}</h1>
+          <p className="mt-3 max-w-md text-lead text-white/90">{text.sub}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a href={whatsappUrl(t.say.umrah)} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
               <WhatsAppIcon className="h-6 w-6 shrink-0" />
@@ -41,7 +41,7 @@ export default function PilgrimagePage() {
 
       <section className="wrap section">
         <h2 className="h-section">{text.packages.title}</h2>
-        <p className="mt-2 text-ink-2">{text.packages.sub}</p>
+        <p className="mt-2 max-w-read text-lead text-ink-2">{text.packages.sub}</p>
         <div className="mt-7 lg:mt-12">
           <PackageTable />
         </div>
@@ -50,17 +50,17 @@ export default function PilgrimagePage() {
       <section className="border-t border-line">
         <div className="wrap section">
           <h2 className="h-section">{text.guide.title}</h2>
-          <p className="mt-2 text-ink-2">{text.guide.sub}</p>
+          <p className="mt-2 max-w-read text-lead text-ink-2">{text.guide.sub}</p>
           <ol className="mt-8 grid gap-10 md:grid-cols-2 md:gap-x-16 md:gap-y-14 lg:mt-14">
             {guide.map(({ title, text: words, count, Drawing }, i) => (
               <li key={title} className="grid grid-cols-[5rem_1fr] gap-5 sm:grid-cols-[7rem_1fr] sm:gap-8">
                 <Drawing className="h-auto w-full text-green" />
                 <div className="min-w-0">
-                  <h3 className="h-card flex flex-wrap items-center gap-x-3 gap-y-1 text-xl">
+                  <h3 className="h-card flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span>
                       <span className="text-green-deep">{i + 1}.</span> {title}
                     </span>
-                    {count ? <span className="rounded-full bg-gold-soft px-3 py-1 text-base font-semibold text-gold-ink">{count}</span> : null}
+                    {count ? <span className="rounded-full bg-gold-soft px-3 py-1 text-small font-semibold text-gold-ink">{count}</span> : null}
                   </h3>
                   <p className="mt-2 text-ink-2">{words}</p>
                 </div>
@@ -73,7 +73,7 @@ export default function PilgrimagePage() {
       <section id="packing" className="scroll-mt-20 border-t border-line">
         <div className="wrap section">
           <h2 className="h-section">{text.packing.title}</h2>
-          <p className="mb-6 mt-2 text-ink-2">{text.packing.sub}</p>
+          <p className="mb-6 mt-2 max-w-read text-lead text-ink-2">{text.packing.sub}</p>
           <PackingList />
         </div>
       </section>

@@ -43,10 +43,10 @@ export function PlaceSheet({ title, options, quick, chosen, showCode = false, on
         className={`flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-start transition-colors hover:bg-sunk ${option.value === chosen ? 'bg-green-soft' : ''}`}
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold leading-snug">{option.name}</span>
-          {option.detail ? <span className="block text-[15px] leading-snug text-muted">{option.detail}</span> : null}
+          <span className="block font-semibold">{option.name}</span>
+          {option.detail ? <span className="block text-small text-muted">{option.detail}</span> : null}
         </span>
-        {showCode ? <span className="code text-lg text-green-deep">{option.value}</span> : null}
+        {showCode ? <span className="code text-lead text-green-deep">{option.value}</span> : null}
       </button>
     </li>
   );
@@ -84,9 +84,9 @@ export function PlaceSheet({ title, options, quick, chosen, showCode = false, on
           </>
         ) : (
           <>
-            <p className="px-3 pb-1 pt-3 text-[15px] font-semibold text-muted">{t.form.quick}</p>
+            <p className="px-3 pb-1 pt-3 text-small font-semibold text-muted">{t.form.quick}</p>
             <ul>{options.filter((option) => quick.includes(option.value)).map(row)}</ul>
-            <p className="px-3 pb-1 pt-5 text-[15px] font-semibold text-muted">{t.form.all}</p>
+            <p className="px-3 pb-1 pt-5 text-small font-semibold text-muted">{t.form.all}</p>
             <ul>{options.filter((option) => !quick.includes(option.value)).map(row)}</ul>
           </>
         )}

@@ -44,7 +44,7 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
                 <Link
                   href={href}
                   aria-current={current === key ? 'page' : undefined}
-                  className={`relative flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors ${hover} ${current === key ? `after:absolute after:inset-x-4 after:bottom-1 after:h-[3px] after:rounded-full ${dark ? 'after:bg-white' : 'text-green-deep after:bg-green'}` : ''}`}
+                  className={`relative flex min-h-11 items-center rounded-full px-4 text-body font-semibold transition-colors ${hover} ${current === key ? `after:absolute after:inset-x-4 after:bottom-1 after:h-[3px] after:rounded-full ${dark ? 'after:bg-white' : 'text-green-deep after:bg-green'}` : ''}`}
                 >
                   {t.nav[key]}
                 </Link>

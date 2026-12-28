@@ -78,16 +78,16 @@ export default function FlightTool() {
     return (
       <div className="row-span-5 grid min-w-0 grid-rows-subgrid">
         <h3 className="text-ink-2">{title}</h3>
-        <p className="code mt-1 text-4xl leading-none lg:text-5xl">{code || '–'}</p>
+        <p className="code mt-1 text-number-code">{code || '–'}</p>
         <p className="mt-1.5">{isAirport(code) ? t.cities[code] : '\u00a0'}</p>
         <div className="mt-3">
-          {anyMoved ? <p className="text-[15px] font-semibold leading-snug text-gold-ink">{other && !over ? text.expected : '\u00a0'}</p> : null}
-          <p dir="ltr" className="text-3xl font-bold leading-tight lg:text-4xl rtl:text-right">
+          {anyMoved ? <p className="text-small font-semibold text-gold-ink">{other && !over ? text.expected : '\u00a0'}</p> : null}
+          <p dir="ltr" className="text-number-hour font-bold rtl:text-right">
             {hours(time) ?? '–'}
           </p>
-          {other && day(estimated!) !== day(scheduled!) ? <p className="leading-snug">{showDay(day(estimated!), lang)}</p> : null}
+          {other && day(estimated!) !== day(scheduled!) ? <p>{showDay(day(estimated!), lang)}</p> : null}
           {other ? (
-            <p className="mt-1 text-[15px] leading-snug text-ink-2">
+            <p className="mt-1 text-small text-ink-2">
               {text.planned}{' '}
               <span dir="ltr" className="whitespace-nowrap">
                 {hours(scheduled)}
@@ -132,7 +132,7 @@ export default function FlightTool() {
             onChange={(event) => setNumber(event.target.value)}
             aria-invalid={wrong}
             aria-describedby={wrong ? 'flight-number-error' : undefined}
-            className="field code !text-2xl uppercase placeholder:font-text placeholder:font-normal placeholder:text-muted rtl:text-right"
+            className="field code !text-title uppercase placeholder:font-text placeholder:font-normal placeholder:text-muted rtl:text-right"
           />
         </div>
         <div role="alert" className="-mt-3 empty:hidden sm:order-last sm:col-span-2">
@@ -147,7 +147,7 @@ export default function FlightTool() {
       <div id="flight-answer" role="status" className="mt-6">
         {busy ? <p className="text-ink-2">{text.loading}</p> : null}
         {problem && !wrong ? (
-          <p className="flex items-start gap-2 text-lg font-semibold leading-snug">
+          <p className="flex items-start gap-2 text-lead font-bold">
             <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-red" aria-hidden />
             {text[problem]}
           </p>
@@ -161,7 +161,7 @@ export default function FlightTool() {
         {found ? (
           <div className="rounded-3xl p-5 ring-1 ring-line sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p dir="ltr" className="code text-xl">
+              <p dir="ltr" className="code text-title">
                 {found.number}
               </p>
               <p className={`rounded-full px-4 py-1.5 font-semibold ${calm ? 'bg-green-soft text-green-deep' : 'bg-gold-soft text-gold-ink'}`}>{statusText}</p>

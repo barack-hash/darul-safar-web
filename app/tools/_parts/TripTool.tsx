@@ -24,7 +24,7 @@ export default function TripTool() {
       <ol>
         {days.map((day, i) => (
           <li key={i} className="grid gap-x-5 gap-y-2 border-b border-line py-5 first:pt-0 sm:grid-cols-[6rem_1fr_1fr] sm:items-end">
-            <h3 className="h-card sm:self-center sm:pt-7">
+            <h3 className="text-lead font-bold sm:self-center sm:pt-7">
               {text.day} {i + 1}
             </h3>
             <div className="min-w-0">

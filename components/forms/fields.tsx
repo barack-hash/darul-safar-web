@@ -98,7 +98,7 @@ export function PeopleField({ id, label, icon, value, onChange, error }: Omit<In
           onChange={(event) => onChange(Number(event.target.value.replace(/\D/g, '').slice(0, 2)))}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="field !w-16 !px-0 text-center text-xl font-bold"
+          className="field !w-16 !px-0 text-center !text-lead font-bold"
         />
         <button type="button" onClick={() => onChange(Math.min(MAX_PEOPLE, value + 1))} disabled={value >= MAX_PEOPLE} aria-label={t.flights.more} className={round}>
           <Plus className="h-5 w-5" aria-hidden />
@@ -127,7 +127,7 @@ export function SendButton({ children, busy }: { children: ReactNode; busy: bool
         <WhatsAppIcon className="h-6 w-6 shrink-0" />
         {children}
       </button>
-      <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
+      <p className="mt-3 max-w-read text-small text-ink-2">
         {t.form.saves}{' '}
         <Link href="/privacy" className="py-3 font-semibold text-green-deep underline underline-offset-4">
           {t.form.savesMore}

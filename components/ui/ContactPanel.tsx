@@ -22,7 +22,7 @@ export default function ContactPanel({ title, text, message, quiet = false }: Co
       <div className="wrap grid gap-6 py-12 lg:grid-cols-[1fr_auto] lg:items-center lg:py-16">
         <div className="max-w-2xl">
           <h2 className="h-section">{title}</h2>
-          {text ? <p className="mt-2 text-ink-2">{text}</p> : null}
+          {text ? <p className="mt-2 max-w-read text-lead text-ink-2">{text}</p> : null}
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <a href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer" className={`btn ${quiet ? 'btn-line' : 'btn-green'}`}>

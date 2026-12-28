@@ -9,7 +9,7 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 
 type ThumbBarProps = { word: string; onPress: () => void; /** The form of the page is on the screen: it has its own button. */ away: boolean };
 
-const way = 'flex min-h-13 min-w-15 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-[13px] font-semibold leading-tight text-ink active:bg-sunk';
+const way = 'flex min-h-13 min-w-15 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-small font-semibold text-ink active:bg-sunk';
 
 /** On a phone, after the first screen: the main button, WhatsApp and call stay at the thumb. Away while somebody fills in a form. */
 export function ThumbBar({ word, onPress, away }: ThumbBarProps) {

@@ -84,7 +84,7 @@
   border-radius: 99px;
   background: rgb(3 17 18 / 74%);
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--text-small);
   font-weight: 600;
   white-space: nowrap;
   transform: translateX(-50%);

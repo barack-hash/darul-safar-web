@@ -69,7 +69,7 @@ export default function PackingList() {
       <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
         {GROUPS.map(([group, Icon]) => (
           <section key={group} aria-labelledby={`pack-${group}`}>
-            <h3 id={`pack-${group}`} className="h-card flex items-center gap-2.5">
+            <h3 id={`pack-${group}`} className="text-lead font-bold flex items-center gap-2.5">
               <Icon className="h-6 w-6 shrink-0 text-green" strokeWidth={1.75} aria-hidden />
               {text[group]}
             </h3>
@@ -86,7 +86,7 @@ export default function PackingList() {
                       >
                         {on ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
                       </span>
-                      <span className={`min-w-0 leading-snug ${on ? 'text-muted' : ''}`}>{text[item]}</span>
+                      <span className={`min-w-0 ${on ? 'text-muted' : ''}`}>{text[item]}</span>
                     </label>
                   </li>
                 );

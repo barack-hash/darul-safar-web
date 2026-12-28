@@ -43,8 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* The two Latin files every page needs. Amharic and Arabic letters are fetched only when a page shows them. */}
-        <link rel="preload" href="/fonts/ds-head-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* The Latin file every page needs. Amharic and Arabic letters are fetched only when a page shows them. */}
         <link rel="preload" href="/fonts/ds-text-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* The saved language and direction, before the page paints. Until its words are there, globals.css shows only
             the colors and pictures, so nothing jumps. */}

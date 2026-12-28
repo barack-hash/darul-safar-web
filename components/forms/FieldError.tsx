@@ -4,7 +4,7 @@ import { CircleAlert } from 'lucide-react';
 export function FieldError({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-[15px] font-medium leading-snug text-red">
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 font-semibold text-red">
       <CircleAlert className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden />
       {children}
     </p>

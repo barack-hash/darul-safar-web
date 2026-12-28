@@ -95,9 +95,9 @@
   background: #fff;
   box-shadow: 0 1px 4px rgb(4 52 64 / 16%);
   color: #043440;
-  font-size: 0.875rem;
+  font-size: var(--text-small);
   font-weight: 600;
-  line-height: 1.5;
+  line-height: var(--text-small--line-height);
   white-space: nowrap;
   transition: opacity 0.35s ease, color 0.35s ease;
 }
@@ -149,16 +149,16 @@
   flex-direction: column;
   justify-content: flex-end;
   width: 100%;
-  min-height: 23.625rem;
+  min-height: 23.6875rem;
 }
 
-@media (min-width: 380px) {
+@media (min-width: 390px) {
   .words {
     min-height: 22rem;
   }
 }
 
-@media (min-width: 430px) {
+@media (min-width: 445px) {
   .words {
     min-height: 20.125rem;
   }
@@ -272,8 +272,8 @@
 .look {
   max-width: 11rem;
   color: #2f5a64;
-  font-size: 0.875rem;
-  line-height: 1.35;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   margin-inline-start: auto;
   text-align: end;
 }

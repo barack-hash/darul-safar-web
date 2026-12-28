@@ -96,7 +96,7 @@ function OpenForm({ onClose, initialService }: Omit<BookNowModalProps, 'isOpen'>
                   return (
                     <label
                       key={service}
-                      className={`flex min-h-22 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-[1.5px] px-1 py-2.5 text-center text-[15px] font-semibold leading-tight transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-green ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong hover:border-green'}`}
+                      className={`flex min-h-22 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-[1.5px] px-1 py-2.5 text-center text-body font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-green ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong hover:border-green'}`}
                     >
                       <input type="radio" name="service" value={service} className="sr-only" checked={on} onChange={() => change({ service })} />
                       <Icon className="h-6 w-6 shrink-0 text-green" aria-hidden />

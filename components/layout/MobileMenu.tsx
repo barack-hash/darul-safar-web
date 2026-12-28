@@ -47,8 +47,8 @@ export function MobileMenu({ current, onClose, onEscape, word, onPress }: Mobile
                   <Icon className="h-6 w-6" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold leading-tight">{t.nav[key]}</span>
-                  {key === 'home' ? null : <span className="block text-[15px] leading-snug text-muted">{text.about[key]}</span>}
+                  <span className="block text-lead font-bold">{t.nav[key]}</span>
+                  {key === 'home' ? null : <span className="block text-small text-muted">{text.about[key]}</span>}
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-muted rtl:rotate-180" aria-hidden />
               </Link>
