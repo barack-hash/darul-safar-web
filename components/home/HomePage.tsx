@@ -4,6 +4,7 @@ import { ArrowLeftRight, ArrowRight, ListChecks, MapPin, MapPinCheck, Phone, Pla
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Crossing from '@/components/scene/Crossing';
+import Guide from '@/components/scene/Guide';
 import type { PictureName } from '@/components/scene/contracts';
 import OfficeHours from '@/components/ui/OfficeHours';
 import Photo from '@/components/ui/Photo';
@@ -12,10 +13,10 @@ import RouteSteps from '@/components/RouteSteps';
 import { useLanguage } from '@/context/LanguageContext';
 import { MAP_PATH, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 
-/** A way into one of the three services: a picture, and the words under or beside it (never on it). */
+/** A way into one of the three services: a picture, and the words under or beside it (never on it). When the plane of the logo is beside it (data-near, set by the guide), it answers softly: its title turns ocean teal and its arrow moves a little. */
 function Door({ href, picture, title, text, big = false }: { href: string; picture: PictureName; title: string; text: string; big?: boolean }) {
   return (
-    <Link href={href} className={`group block rounded-3xl ${big ? 'lg:flex lg:h-full lg:flex-col' : 'grid grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr] sm:gap-6 lg:grid-cols-1 lg:gap-0'}`}>
+    <Link href={href} data-guide="need" className={`group block rounded-3xl ${big ? 'lg:flex lg:h-full lg:flex-col' : 'grid grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr] sm:gap-6 lg:grid-cols-1 lg:gap-0'}`}>
       <Photo
         name={picture}
         alt=""
@@ -24,8 +25,8 @@ function Door({ href, picture, title, text, big = false }: { href: string; pictu
       />
       <span className={`block min-w-0 ${big ? 'pt-4' : 'lg:pt-4'}`}>
         <span className="flex items-center gap-2.5">
-          <span className={big ? 'h-section' : 'h-card text-xl'}>{title}</span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-green transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+          <span className={`transition-colors duration-500 group-data-[near]:text-green ${big ? 'h-section' : 'h-card text-xl'}`}>{title}</span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-green transition-transform duration-500 group-hover:translate-x-1 group-data-[near]:translate-x-1.5 rtl:rotate-180 rtl:group-hover:-translate-x-1 rtl:group-data-[near]:-translate-x-1.5" aria-hidden />
         </span>
         <span className="mt-1 block text-ink-2">{text}</span>
       </span>
@@ -49,6 +50,7 @@ export default function HomePage() {
 
   return (
     <>
+      <Guide />
       <Crossing labels={text.scene}>
         <div className="wrap relative pb-6 pt-2 lg:pb-10">
           <h1 className="h-hero max-w-[19ch] text-balance">{text.title}</h1>

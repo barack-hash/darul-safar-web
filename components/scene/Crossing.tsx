@@ -2,6 +2,7 @@
 
 import { PlaneLanding, PlaneTakeoff } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
+import { tellGuide } from './Guide';
 import { useQuietStart } from './load';
 import css from './crossing.module.css';
 
@@ -52,6 +53,7 @@ export default function Crossing({ labels, className = '', children }: CrossingP
       canvas.style.opacity = '0';
       for (const el of [logo.current, from.current, to.current]) el?.removeAttribute('style');
       delete host.dataset.live;
+      tellGuide(null);
       scene.current = null;
       setStep('still');
       setTimeout(() => { api?.destroy(); canvas.remove(); }, 450);
@@ -78,6 +80,8 @@ export default function Crossing({ labels, className = '', children }: CrossingP
     };
     api.on('ready', () => {
       canvas.style.opacity = '1'; host.dataset.live = '1'; setStep('ready');
+      // the plane may now leave the picture when the visitor scrolls, and guide them down the page
+      tellGuide(api);
       // a moment to see the morning, then the flight. Not for a visitor who has already gone down the page
       if (!flownOnce) setTimeout(() => { if (!gone && !flownOnce && scrollY < 40) { flownOnce = true; api.play(); } }, 900);
     });

@@ -139,3 +139,44 @@
     transform: scaleX(0);
   }
 }
+
+/* On the home page the plane of the logo flies along the line (components/scene/Guide.tsx sets data-guided). The plane is the tip of the line: --tip says how far it is, 0 to 1.
+   Each circle fills when the plane reaches it (data-reached). Everywhere else the line is as above. */
+.route[data-guided] .stop:nth-child(2) {
+  --i: 1;
+}
+
+.route[data-guided] .stop:nth-child(3) {
+  --i: 2;
+}
+
+.route[data-guided] .stop:nth-child(4) {
+  --i: 3;
+}
+
+.route[data-guided] .stop:not(:last-child)::after {
+  animation: none;
+  transform: scaleY(clamp(0, calc(var(--tip, 0) * (var(--stops) - 1) - var(--i, 0)), 1));
+}
+
+.route[data-guided] .mark {
+  transition:
+    background-color 300ms,
+    color 300ms;
+}
+
+.route[data-guided] .stop:last-child .mark {
+  background: #fff;
+  color: var(--color-green);
+}
+
+.route[data-guided] .stop[data-reached] .mark {
+  background: var(--color-green);
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .route[data-guided].across .stop:not(:last-child)::after {
+    transform: scaleX(clamp(0, calc(var(--tip, 0) * (var(--stops) - 1) - var(--i, 0)), 1));
+  }
+}

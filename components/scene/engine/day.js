@@ -160,17 +160,22 @@ function paint(x, el, plane, top = true, st = {}) {
   }
 }
 
+/** The plane in the logo file, as numbers.
+    home: the plane as it lies on the globe: its middle and its length in globe radii, and where its nose points on screen (x to the right, y up).
+    shape: one side of the plane, nose at 0 and tail at L: feathers as two curves each (upper edge to the tip, lower edge back), engines as [x, y, width, height], the outline of the body */
+function readPlane(doc) {
+  const g = doc.querySelector('#plane'), dark = [...g.querySelector('g').children], nums = (t) => t.match(/-?\d*\.?\d+/g).map(Number), [px, py, turn] = nums(g.getAttribute('transform')), body = nums(g.querySelector('path[stroke]').getAttribute('d')), L = body[15], a = (turn * Math.PI) / 180;
+  return { home: { x: (px - (L / 2) * Math.sin(a) - LOGO.x) / LOGO.r, y: (LOGO.y - py - (L / 2) * Math.cos(a)) / LOGO.r, len: L / LOGO.r, nose: [Math.sin(a), Math.cos(a)] },
+    shape: { L, body, feathers: dark.filter((c) => c.tagName === 'path').map((c) => nums(c.getAttribute('d'))), engines: dark.filter((c) => c.tagName === 'rect').map((c) => ['x', 'y', 'width', 'height'].map((n) => +c.getAttribute(n))) } };
+}
+/** For the plane that guides the visitor down the page (guide.js): the same drawing, read from the same file */
+export const planeDrawing = async (url) => readPlane(new DOMParser().parseFromString(await (await fetch(url)).text(), 'image/svg+xml'));
+
 /** The logo file as two pictures at exactly the size they have on screen, so the page's own logo lies exactly on them: wings and globe, and the plane.
-    Also the drawing of the plane as numbers, for the plane that flies: there is only one plane, the one in the file */
+    Also the drawing of the plane as numbers (readPlane), for the plane that flies: there is only one plane, the one in the file */
 async function logoMaker(gl, url) {
-  const doc = new DOMParser().parseFromString(await (await fetch(url)).text(), 'image/svg+xml'), g = doc.querySelector('#plane'), dark = [...g.querySelector('g').children];
-  const nums = (t) => t.match(/-?\d*\.?\d+/g).map(Number), [px, py, turn] = nums(g.getAttribute('transform')), body = nums(g.querySelector('path[stroke]').getAttribute('d')), L = body[15], a = (turn * Math.PI) / 180;
-  const mark = gl.createTexture(), markP = gl.createTexture(); let size = 0;
-  return { mark, markP,
-    /** the plane as it lies on the globe: its middle and its length in globe radii, and where its nose points on screen (x to the right, y up) */
-    home: { x: (px - (L / 2) * Math.sin(a) - LOGO.x) / LOGO.r, y: (LOGO.y - py - (L / 2) * Math.cos(a)) / LOGO.r, len: L / LOGO.r, nose: [Math.sin(a), Math.cos(a)] },
-    /** one side of the plane, nose at 0 and tail at L: feathers as two curves each (upper edge to the tip, lower edge back), engines as [x, y, width, height], the outline of the body */
-    shape: { L, body, feathers: dark.filter((c) => c.tagName === 'path').map((c) => nums(c.getAttribute('d'))), engines: dark.filter((c) => c.tagName === 'rect').map((c) => ['x', 'y', 'width', 'height'].map((n) => +c.getAttribute(n))) },
+  const doc = new DOMParser().parseFromString(await (await fetch(url)).text(), 'image/svg+xml'), mark = gl.createTexture(), markP = gl.createTexture(); let size = 0;
+  return { mark, markP, ...readPlane(doc),
     fit(radius) {
       const w = clamp(Math.ceil((LOGO.w / LOGO.r) * radius), 64, 2048); if (w === size) return; size = w;
       for (const [tex, plane] of [[mark, false], [markP, true]]) {
@@ -193,8 +198,9 @@ async function cityMaker(gl, url) {
 }
 
 /** The plane of the logo in light 3D, built from its drawing: a white rounded body with a thin teal edge and cockpit glass, wings and tail of separate dark feathers, four small engines.
-    Seen straight from above it is the drawing itself, so it can take the place of the plane on the globe. Length 1, nose at -z. (The airliner in parts.js belongs to the night scene.) */
-function logoPlane(gl, { L, body, feathers, engines }) {
+    Seen straight from above it is the drawing itself, so it can take the place of the plane on the globe. Length 1, nose at -z. (The airliner in parts.js belongs to the night scene.)
+    pale: its dark parts turn light, for dark ground (the bottom of the page). Also used by guide.js */
+export function logoPlane(gl, { L, body, feathers, engines }) {
   const P = [], N = [], M = [], I = [], push = (p, n, m) => { P.push(...p); N.push(...n); M.push(m); };
   const cub = (a, i, s) => { const t = 1 - s; return [0, 1].map((j) => t * t * t * a[i + j] + 3 * t * t * s * a[i + 2 + j] + 3 * t * s * s * a[i + 4 + j] + s * s * s * a[i + 6 + j]); };
   const tube = (rings, cx, cy, m, seg) => { const base = P.length / 3; rings.forEach(([z, r], i) => { const a = rings[Math.max(0, i - 1)], b = rings[Math.min(rings.length - 1, i + 1)], sl = -(b[1] - a[1]) / (b[0] - a[0] || 1); for (let j = 0; j <= seg; j++) { const t = (j / seg) * 6.28318, c = Math.cos(t), s = Math.sin(t); push([cx + c * r, cy + s * r, z], V.norm([c, s, sl]), m); } }); for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < seg; j++) { const a = base + i * (seg + 1) + j, b = a + seg + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } };
@@ -211,15 +217,15 @@ function logoPlane(gl, { L, body, feathers, engines }) {
   const m = mesh(gl, [[new Float32Array(P), 3], [new Float32Array(N), 3], [new Float32Array(M), 1]], new Uint16Array(I));
   const p = program(gl, `layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in float m;uniform mat4 uVP;uniform vec3 X,Y,Z,Pos;uniform float S,uLit;out vec3 vN,vL,vW;flat out float vM;
 void main(){vec3 q=a;if(m>1.5)q.y*=uLit;vec3 w=Pos+(X*q.x+Y*q.y+Z*q.z)*S;vN=X*n.x+Y*n.y+Z*n.z;vL=q;vW=w;vM=m;gl_Position=uVP*vec4(w,1.);}`,
-  `in vec3 vN,vL,vW;flat in float vM;uniform vec3 uEye;uniform float uLit;
-void main(){vec3 n=normalize(vN),e=normalize(uEye-vW);if(dot(n,e)<0.)n=-n;vec3 c=${INK}+vec3(.02,.05,.06)*clamp(n.y,0.,1.)*uLit;
+  `in vec3 vN,vL,vW;flat in float vM;uniform vec3 uEye;uniform float uLit,uPale;
+void main(){vec3 n=normalize(vN),e=normalize(uEye-vW),ink=mix(${INK},vec3(.84,.92,.95),uPale);if(dot(n,e)<0.)n=-n;vec3 c=ink+vec3(.02,.05,.06)*clamp(n.y,0.,1.)*uLit;
 if(vM<.5){// white body, a soft blue-grey shade on its lower side, glass over the nose, and the thin teal edge of the drawing where the body turns away from the eye
  c=mix(vec3(1.),vec3(.72,.80,.89),smoothstep(.2,-.8,n.y)*uLit);float gx=vL.x*${L.toFixed(1)},gy=(vL.z+.5)*${L.toFixed(1)};
- c=mix(c,${INK},step(9.7+gx*gx*.108,gy)*step(gy,13.3+gx*gx*.1)*step(abs(gx),4.4)*step(0.,vL.y));c=mix(c,${TEAL},smoothstep(.54,.42,dot(n,e)));}
+ c=mix(c,ink,step(9.7+gx*gx*.108,gy)*step(gy,13.3+gx*gx*.1)*step(abs(gx),4.4)*step(0.,vL.y));c=mix(c,${TEAL},smoothstep(.54,.42,dot(n,e)));}
 o=vec4(c,1.);}`, ['a', 'n', 'm']);
-  return { draw(cam, { pos, fwd, up, bank = 0, size, lit }) {
+  return { draw(cam, { pos, fwd, up, bank = 0, size, lit, pale = 0 }) {
     const Z = V.scale(V.norm(fwd), -1); let X = V.norm(V.cross(up, Z)), Y = V.cross(Z, X); if (bank) { const c = Math.cos(bank), s = Math.sin(bank), x = V.add(V.scale(X, c), Y, s); Y = V.add(V.scale(Y, c), X, -s); X = x; }
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); p.set({ ...cam.u, X, Y, Z, Pos: pos, S: size, uLit: lit }); m.draw(gl.TRIANGLES); gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); p.set({ ...cam.u, X, Y, Z, Pos: pos, S: size, uLit: lit, uPale: pale }); m.draw(gl.TRIANGLES); gl.disable(gl.DEPTH_TEST);
   } };
 }
 
@@ -241,13 +247,17 @@ o=vec4(mix(vec3(1.),vec3(.74,.82,.90),smoothstep(.2,-.9,x)*.62)*al,al);}`, ['a']
 }
 
 /** options.bare: leave the logo out (for the still pictures: the page lays the logo file over them) */
-export const createDayScene = (canvas, options) => createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, ...options }, setup);
+export const createDayScene = (canvas, options) => { const link = {}; return (link.api = createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, ...options, link }, setup)); };
 
 async function setup(gl, s) {
   const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), amba = ambas(gl), [logo, addis, jeddah] = await Promise.all([logoMaker(gl, o.logo), ...o.cities.map((u) => cityMaker(gl, u))]), home = logo.home;
   const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), city = program(gl, FULL, CITY), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}');
 
   let cam, G, eyeSea = [0, 0, 0], view = {};
+  // The plane can leave the picture: when the visitor scrolls, it guides them down the page (components/scene/Guide.tsx). While it is away, this scene draws no plane at all, so there is never a second one.
+  // give() says where the plane is on the canvas at this moment and lets it go; a flight that is on its way ends calmly (the land goes home, the smoke fades). take() puts the plane back on the globe.
+  let away = false, calm = null, last = null;
+  s.plane = { give() { const p = view.plane?.now || view.plane?.home; if (s.phase === 'fly' && last) { calm = { ...last, t: s.time }; o.link.api.skip(); } away = true; return p; }, take() { away = false; }, get away() { return away; } };
   const layout = () => { const { x, y, r: rad, wide } = s.frame, k = wide ? SHAPE.wide : SHAPE.tall; G = { ...k, wide, unit: (rad / k.globe) * s.dpr, x: x * s.dpr, y: y * s.dpr, R: 1 / k.focal }; logo.fit(G.unit * k.globe); addis.fit(k.addis[1] * G.unit * k.fly.za); jeddah.fit(k.jeddah[1] * G.unit * k.fly.zj); };
   const curve = (t, l, rr, y0, H) => [mix(l, rr, t), mix(y0, 0.004, t) + H * (0.5 - 0.5 * Math.cos(6.28318 * t))];
 
@@ -259,27 +269,28 @@ async function setup(gl, s) {
     draw() {
       // The journey. The logo stands in the sky like the moon: it hardly grows (8 % at most) and only moves aside a little. Under it the land slides past, as on a long flight:
       // Addis Ababa comes close and leaves on one side, then there is only open sea, then Jeddah comes in on the other side. The camera never turns, so no building is ever pulled out of shape.
-      const k = s.fly, fly = s.phase === 'fly', T = s.time, { wide, R } = G, F = G.fly, globeY = G.drop * R, back = fly ? 0 : ease(0, 0.8, s.rest);
-      const flown = (keys, home) => (fly ? track(keys, k) : mix(keys[keys.length - 1][1], home, back));
+      if (calm && s.phase !== 'fly' && s.time - calm.t > 1.6) calm = null;
+      const k = s.fly, fly = s.phase === 'fly' && !calm, T = s.time, { wide, R } = G, F = G.fly, globeY = G.drop * R, back = fly ? 0 : calm ? ease(0, 1.6, T - calm.t) : ease(0, 0.8, s.rest);
+      const flown = (keys, home, n) => (fly ? track(keys, k) : mix(calm ? calm[n] : keys[keys.length - 1][1], home, back));
       const glide = (kk) => { const x = clamp((kk - 0.19) / 0.77); return x < 0.12 ? (x * x) / 0.2232 : x > 0.86 ? 1 - ((1 - x) * (1 - x)) / 0.2604 : 0.06451613 + ((x - 0.12) * 0.86021505) / 0.74; };
       const u = fly ? clamp(glide(k)) : 1, H = F.arc * R; // how far the plane is on its route, and how high the route arcs
       // where everything is at the moment kk of the flight, counted in radii from the globe: x = the plane (before the take-off: Addis Ababa), d = how far apart the cities are
       const trip = (kk) => { const t = clamp(glide(kk)), d = mix(G.from + G.to, F.far, ease(0, 0.22, kk)), x = kk < 0.19 ? mix(-G.from, F.a, ease(0, 0.19, kk)) : mix(F.a, F.j, ease(0.19, 0.97, kk));
         return { at: path([[0, F.at[0]], [0.22, F.at[1]], [0.6, F.at[2]], [0.92, F.at[3]], [1, F.at[3]]], kk)[0], a: x - t * d, j: x + (1 - t) * d, za: mix(1, F.za, ease(0, 0.2, kk)), zj: mix(1, F.zj, ease(0.55, 0.9, kk)) }; };
       // after the landing everything goes calmly home: both cities small and far apart again, the sea between them under the logo
-      const J = trip(fly ? k : 1); if (!fly) { const home = { at: F.at[0], a: -G.from, j: G.to, za: 1, zj: 1 }; for (const n in home) J[n] = mix(J[n], home[n], back); }
+      const J = calm ? { ...calm.J } : trip(fly ? k : 1); if (!fly) { const home = { at: F.at[0], a: -G.from, j: G.to, za: 1, zj: 1 }; for (const n in home) J[n] = mix(J[n], home[n], back); }
       const l = J.a * R, rr = J.j * R, tall = R * J.za;
-      const height = flown([[0, 2.4], [0.25, 4.5], [0.55, 7.5], [1, 3.4]], 2.4), lift = Math.max(0, height - 2.4) * 0.0016, y0 = (TOWN + 0.02) * tall - lift * 1.15;
-      const zoom = flown([[0, 1], [0.24, 1.06], [0.6, 1.08], [1, 1.05]], 1), sway = s.yaw * (wide ? 0.2 : 0.14);
-      const travel = fly ? 620 * ease(0.1, 1.05, k) : 620 + 14 * back;
+      const height = flown([[0, 2.4], [0.25, 4.5], [0.55, 7.5], [1, 3.4]], 2.4, 'height'), lift = Math.max(0, height - 2.4) * 0.0016, y0 = (TOWN + 0.02) * tall - lift * 1.15;
+      const zoom = flown([[0, 1], [0.24, 1.06], [0.6, 1.08], [1, 1.05]], 1, 'zoom'), sway = s.yaw * (wide ? 0.2 : 0.14);
+      const travel = fly ? 620 * ease(0.1, 1.05, k) : mix(calm ? calm.travel : 620, 634, back);
       const fx = G.x + (J.at - F.at[0]) * s.w * (s.rtl ? -1 : 1), hy = G.y + G.drop * G.unit + s.pitch * G.unit * 0.5;
       cam = camera({ yaw: -sway * (s.rtl ? -1 : 1), mirror: s.rtl, f: G.focal * G.unit * zoom, cx: fx, cy: s.h - hy, w: s.w, h: s.h, near: 1, far: 5000 });
       const disc = cam.project([0, globeY * FAR, -FAR]), f = s.fade; eyeSea = [travel, height, -T * 0.25];
       // the plane of the logo is on the globe only at rest. In between it is the plane that flies: the same one
-      const landed = !fly && s.rest >= 0.8;
+      const landed = !fly && !calm && s.rest >= 0.8;
       const U = { ...cam.u, uSun: V.norm([0, globeY + 4.7 * R, -1]), uMir: s.rtl ? -1 : 1, uXA: l, uXJ: rr, uR: R, uWA: G.land[0] * tall, uRJ: R * J.zj, uJL: G.land[1], uNoise: noise, uTime: T, uLift: lift, uRidge: tall, uGlobe: R * G.globe };
       wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
-      gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: landed ? 1 : 0 }); full();
+      gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: !away && (landed || calm) ? 1 : 0 }); full(); // when the plane comes back while a cut-short flight is still calming down, it sits on the globe at once
       const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age * 0.85) * Math.min(1, age * 6)], i * 4); });
       gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit }); full(); gl.disable(gl.SCISSOR_TEST);
       {
@@ -298,15 +309,20 @@ async function setup(gl, s) {
           const size = FAR * R * G.plane * mix(0.42, 1, ease(0.17, 0.40, k)) * mix(1, wide ? 0.2 : 0.28, ease(0.5, 0.97, k)) * ease(0.175, 0.26, k) * (1 - ease(0.9, 0.985, k));
           pose = { p: [p0[0], p0[1] + 0.004], fwd: [1, dy, mix(-0.5, 0.32, ease(0.2, 0.9, k))], up: level, bank: mix(0.16, -0.12, ease(0.2, 0.8, k)), size, lit: 1 };
           head = u - (size * 0.42) / FAR / (rr - l);
-        } else if (!landed) {
+        } else if (!landed && !calm) {
           // after the landing it comes home from the far coast and settles on the globe, exactly where the drawing is
           const q = ease(0.08, 0.76, s.rest), from = [rr, 0.004], c = [at[0] - nose[0] * gr * 1.1, at[1] - nose[1] * gr * 1.1], d = way(from, c, at, q), p = bend(from, c, at, q);
           pose = { p, fwd: [d[0], d[1], 0.5 * (1 - ease(0.1, 0.9, q))], up: V.mix(level, flat, ease(0.4, 1, q)), size: big * ease(0, 0.85, q), lit: 1 - ease(0.5, 1, q) };
         }
         // the smoke behind it on the route. After the landing it spreads and fades away completely: at rest there is nothing in the sky
-        const gone = fly ? 0 : ease(0, 0.6, s.rest);
-        if ((fly && k > 0.19) || (!fly && gone < 1)) trail.draw(cam, { uXA: l, uXJ: rr, uArc: H, uY0: y0, uY1: 0.004, uB: fly ? Math.max(0.001, head) : 1, uW: 0.066 * G.plane * G.unit, uGrow: gone * 1.2, uFade: 1 - gone, uNoise: noise, uTime: T });
+        const gone = fly ? 0 : calm ? ease(0, 0.6, back) : ease(0, 0.6, s.rest), seen = fly ? Math.max(0.001, head) : calm ? calm.head : 1;
+        if ((fly && k > 0.19) || (!fly && gone < 1 && seen > 0.001)) trail.draw(cam, { uXA: l, uXJ: rr, uArc: H, uY0: y0, uY1: 0.004, uB: seen, uW: 0.066 * G.plane * G.unit, uGrow: gone * 1.2, uFade: 1 - gone, uNoise: noise, uTime: T });
+        if (away) pose = null;
         if (pose && pose.size > FAR * R * 0.01) plane.draw(cam, { ...pose, pos: [pose.p[0] * FAR, pose.p[1] * FAR, -FAR], up: V.norm(pose.up) });
+        // for the hand-over: where the plane is on the canvas (x, y, length in page pixels), where its nose points (angle, y up) and how flat it lies (1 = the drawing on the globe)
+        const spot = (p, len, fx, fy, flat) => { const q = cam.project([p[0] * FAR, p[1] * FAR, -FAR]); return { x: q[0] / s.dpr, y: (s.h - q[1]) / s.dpr, len: ((len / FAR) * cam.f) / s.dpr, angle: Math.atan2(fy, fx), flat }; };
+        view.plane = { home: spot(at, big, home.nose[0], home.nose[1], 1), now: pose ? spot(pose.p, pose.size, pose.fwd[0] * mir, pose.fwd[1], 1 - pose.lit) : null };
+        last = { J: { ...J }, height, zoom, travel, head: fly ? Math.max(0, head) : 0 };
         // The two cities stand in front of the plane and its smoke: it starts behind the towers of Addis Ababa and comes down behind those of Jeddah, never through a building.
         // Each city grows exactly as its own land does, so every house and tree keeps standing on it
         const ua = G.addis[1] * tall, uj = G.jeddah[1] * R * J.zj;
@@ -314,10 +330,10 @@ async function setup(gl, s) {
         city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: addis.tex, uBox: addis.box, uAt: [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], uCut: G.addis.slice(2), uMist: 1, uJet: [0, 0] }); full();
         city.set({ uPic: jeddah.tex, uBox: jeddah.box, uAt: [rr - G.jeddah[0] * uj, 0, uj, 0.12], uCut: G.jeddah.slice(2), uMist: 0, uJet: [98, 128] }); full(); gl.disable(gl.SCISSOR_TEST);
       }
-      if (f < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); veil.set({ uA: 1 - f }); full(); }
+      if (f < 1 && !calm && !away) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); veil.set({ uA: 1 - f }); full(); }
       gl.disable(gl.BLEND);
       const on = (x, y) => { const q = cam.project([x * FAR, y * FAR, -FAR]); return [q[0] / s.dpr, (s.h - q[1]) / s.dpr]; }, m = on(0, globeY);
-      view = { from: on(l, 0), to: on(rr, 0), moon: [m[0], m[1], (R * G.globe * cam.f) / s.dpr], sharp: f > 0.98 && landed && s.rest > 0.9, near: fly ? (k < 0.38 ? 'from' : k > 0.76 ? 'to' : '') : back > 0.5 ? 'both' : 'to' };
+      view = { plane: view.plane, from: on(l, 0), to: on(rr, 0), moon: [m[0], m[1], (R * G.globe * cam.f) / s.dpr], sharp: f > 0.98 && landed && !away && s.rest > 0.9, near: fly ? (k < 0.38 ? 'from' : k > 0.76 ? 'to' : '') : back > 0.5 ? 'both' : 'to' };
     },
   };
 }
