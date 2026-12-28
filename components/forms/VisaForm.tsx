@@ -28,7 +28,7 @@ export function visaStage(draft: VisaDraft): 0 | 1 | 2 | 3 {
 }
 
 const choice = (on: boolean) =>
-  `rounded-2xl border-[1.5px] text-start font-semibold transition-colors ${on ? 'border-green bg-green-soft text-green-deep' : 'border-line-strong bg-white hover:border-green'}`;
+  `rounded-2xl border-[1.5px] text-start font-semibold transition-colors ${on ? 'border-green bg-green-soft text-green-deep' : 'border-field bg-white hover:border-green'}`;
 
 function Step({ n, title, open, done, action, note, children }: { n: number; title: string; open: boolean; done: boolean; action?: ReactNode; note?: ReactNode; children?: ReactNode }) {
   const { t } = useLanguage();

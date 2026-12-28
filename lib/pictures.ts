@@ -38,6 +38,12 @@ const list = {
     tablet: 'phone',
     tint: '#04231c',
   },
+  'visas-day': {
+    phone: new URL('../pictures/visas-day-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/visas-day-wide.jpg', import.meta.url),
+    focus: ['100% 0%', '100% 0%'],
+    tint: '#eef3f5',
+  },
   'tools-hero': {
     phone: new URL('../pictures/tools-hero-phone.jpg', import.meta.url),
     wide: new URL('../pictures/tools-hero-wide.jpg', import.meta.url),

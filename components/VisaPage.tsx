@@ -2,6 +2,7 @@
 
 import { BookUser, Camera, Check, FileText, Files, Landmark, MapPinned, Minus, MessagesSquare, Signpost, type LucideIcon } from 'lucide-react';
 import Passport from '@/components/scene/Passport';
+import book from '@/components/scene/passport.module.css';
 import PageHero from '@/components/ui/PageHero';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
@@ -58,22 +59,28 @@ export default function VisaPage() {
 
   return (
     <>
-      <PageHero picture="visas-hero" alt="" title={text.title} subtitle={text.sub} low className="pb-28 md:pb-36 lg:pb-28">
+      <PageHero light picture="visas-day" alt="" title={text.title} subtitle={text.sub} low className="pb-28 md:pb-36 lg:pb-28">
         <></>
       </PageHero>
 
-      <section className="wrap relative z-10 grid gap-5 pb-14 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-24">
-        {/* A press on the passport goes to the first open question. With the keyboard the form itself comes next. */}
-        <div onClick={requestAsk} className="-mt-28 cursor-pointer md:-mt-32 lg:col-start-2 lg:row-start-1 lg:-mt-24">
-          <Passport stage={stage} country={country ?? null} kind={draft.type && text.types[draft.type]} sent={sending.state === 'saved'} labels={text.passport} />
+      {/* The passport lies on the table of the picture. On a wide screen it stays beside the form and the papers, so nothing else may stand in its column; on smaller ones a slim strip follows under the menu. */}
+      <section className="wrap relative z-10 grid grid-cols-[minmax(0,1fr)] gap-5 pb-14 md:gap-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-14 lg:pb-24">
+        <div className="contents lg:order-2 lg:-mt-24 lg:block">
+          <div className="lg:sticky lg:top-24">
+            {/* A press on the passport goes to the first open question. With the keyboard the form itself comes next. */}
+            <div onClick={requestAsk} className="-mt-28 cursor-pointer md:-mt-32 lg:mt-0">
+              <Passport stage={stage} country={country ?? null} kind={draft.type && text.types[draft.type]} sent={sending.state === 'saved'} labels={text.passport} along="visa-inquiry" />
+            </div>
+          </div>
         </div>
 
-        <div id="visa-inquiry" data-request-form className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:-mt-16 lg:self-start lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
+        <div className="contents lg:order-1 lg:-mt-16 lg:block">
+        <div id="visa-inquiry" data-request-form className={`${book.form} lg:rounded-3xl lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line`}>
           <h2 className="sr-only">{text.send}</h2>
           <VisaForm papers={PAPERS.filter(([name]) => needed(name)).length} draft={draft} change={change} clear={clear} sending={sending} />
         </div>
 
-        <div id="visa-papers" className="border-t border-line pt-8 lg:col-start-2 lg:row-start-2 lg:mt-10 lg:border-0 lg:px-1 lg:pt-0">
+        <div id="visa-papers" className="border-t border-line pt-8 lg:mt-8 lg:rounded-3xl lg:border-0 lg:bg-white lg:p-10 lg:shadow-card lg:ring-1 lg:ring-line">
           <h2 id="visa-papers-title" tabIndex={-1} className="h-section outline-none">{text.papers.title}</h2>
           <p aria-live="polite" className="mt-1.5 font-semibold text-green-deep">
             {exact && country ? [country, draft.type && text.types[draft.type]].filter(Boolean).join(' · ') : text.papers.general}
@@ -111,7 +118,7 @@ export default function VisaPage() {
                     />
                     <span
                       aria-hidden
-                      className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green ${have ? 'border-green bg-green text-white' : 'border-line-strong'}`}
+                      className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green ${have ? 'border-green bg-green text-white' : 'border-field'}`}
                     >
                       {have ? <Check className="h-5 w-5" strokeWidth={3} /> : null}
                     </span>
@@ -126,6 +133,7 @@ export default function VisaPage() {
             <WhatsAppIcon className="h-6 w-6 shrink-0 text-green" />
             {text.papers.ask}
           </a>
+        </div>
         </div>
       </section>
 
