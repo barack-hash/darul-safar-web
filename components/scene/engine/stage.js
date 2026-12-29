@@ -21,15 +21,19 @@ export function createStage(canvas, options, setup) {
   let auto = o.quality === 'auto', drops = 0, shrink = 1;
   const s = { gl, w: 1, h: 1, cw: 1, ch: 1, dpr: 1, q: auto ? (weak ? 0 : small ? 1 : 2) : o.quality, time: 0, phase: o.open ? 'open' : 'rest', open: o.open ? 0 : 1, fly: 0, rest: 1, fade: 1, yaw: 0, pitch: 0, rtl: o.rtl, wide: true, frame: null, ripples: [], options: o };
   let since = o.open ? 0 : 3, next = null, raf = 0, last = 0, running = false, visible = !document.hidden, onscreen = true, held = false, dead = false, scene = null, ready = false;
+  let fresh = false, busy = false; // fresh: the canvas shows the size, the place and the quality of this moment. busy: a frame is being made, it draws by itself
 
+  // A new size empties the canvas. So the picture is drawn again in the same moment, also while the scene runs: the next frame would be too late, and the screen would show a black picture in between.
+  // That drawing does not move the story on. A second call for the same change (the page calls resize() too) finds the picture fresh and draws nothing.
   function resize() {
     if (dead || !canvas.isConnected) return;
     const cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight);
     let d = Math.min(devicePixelRatio || 1, [1, 1.4, 2][s.q]); d = Math.min(d, Math.sqrt((o.maxPixels * [0.4, 0.65, 1][s.q]) / (cw * ch))) * shrink;
-    const w = Math.round(cw * d), h = Math.round(ch * d);
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const w = Math.round(cw * d), h = Math.round(ch * d), sized = canvas.width !== w || canvas.height !== h, f = s.frame;
+    if (sized) { canvas.width = w; canvas.height = h; warm = 0; } // warm: the frames around a change of size say nothing about the speed of the device
     const frame = o.frame?.() || { x: cw / 2, y: ch * 0.35, r: Math.min(cw, ch) * 0.12, wide: cw > ch };
-    Object.assign(s, { w, h, cw, ch, dpr: d, frame, wide: frame.wide }); scene?.resize(s); if (ready && !running) render(0);
+    if (sized || !f || cw !== s.cw || ch !== s.ch || frame.x !== f.x || frame.y !== f.y || frame.r !== f.r || frame.wide !== f.wide) fresh = false;
+    Object.assign(s, { w, h, cw, ch, dpr: d, frame, wide: frame.wide }); scene?.resize(s); if (ready && !fresh && !busy && (sized || !running)) paint();
   }
   const phase = (p) => { s.phase = p; since = 0; emit('state', p); };
   function story(dt) {
@@ -42,7 +46,8 @@ export function createStage(canvas, options, setup) {
     if (!drag.on) { const k = Math.exp(-dt * 0.55); drag.yaw *= k; drag.pitch *= k; }
     s.ripples = s.ripples.filter((r) => s.time - r.t < 6);
   }
-  function render(dt) { s.time += dt; story(dt); scene.draw(s); emit('frame', scene.anchors(s)); if (!ready) { ready = true; emit('ready'); } }
+  function paint() { scene.draw(s); emit('frame', scene.anchors(s)); fresh = true; }
+  function render(dt) { s.time += dt; story(dt); paint(); if (!ready) { ready = true; emit('ready'); } }
 
   // Quality follows the measured time between frames: it drops fast and never climbs back after a drop
   let acc = 0, n = 0, warm = 0;
@@ -55,12 +60,12 @@ export function createStage(canvas, options, setup) {
       else if (avg > 48 && s.phase !== 'fly') { held = true; sync(); emit('slow'); }
     } else if (avg < 17.6 && s.q === 0 && !drops && !weak && shrink === 1) setQuality(1, true);
   }
-  function setQuality(v, keep) { auto = v === 'auto' || !!keep; if (v === 'auto') return; s.q = clamp(v, 0, 2); warm = 0; resize(); emit('quality', s.q); }
+  function setQuality(v, keep) { auto = v === 'auto' || !!keep; if (v === 'auto') return; s.q = clamp(v, 0, 2); warm = 0; fresh = false; resize(); emit('quality', s.q); }
   function tick(now) {
     raf = requestAnimationFrame(tick); const ms = now - last;
     const idle = o.idleFps && s.phase === 'rest' && s.rest >= 1 && !drag.on && !next && Math.abs(drag.yaw - s.yaw) < 0.01 && !s.ripples.length;
     if (idle && ms < 1000 / o.idleFps - 5) return;
-    last = now; if (!idle || ms > 48) judge(ms); render(Math.min(ms / 1000, 0.05));
+    last = now; busy = true; if (!idle || ms > 48) judge(ms); busy = false; render(Math.min(ms / 1000, 0.05));
   }
   function sync() {
     const go = ready && visible && onscreen && !held && !dead;
