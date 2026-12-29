@@ -7,11 +7,13 @@ export type Currency = (typeof CURRENCIES)[number];
 export const isCurrency = (value: unknown): value is Currency => CURRENCIES.includes(value as Currency);
 
 type Rates = Partial<Record<Currency, number>>;
+/** The last answer, kept while the page is open: a part of the page that asks again shows it at once, and still asks. */
+let last: { rates: Rates; day: string } | null = null;
 
 /** The daily rates from our own server. `day` is the day they were last changed, such as 2027-02-02. */
 export function useRates() {
-  const [rates, setRates] = useState<Rates | null>(null);
-  const [day, setDay] = useState('');
+  const [rates, setRates] = useState<Rates | null>(last?.rates ?? null);
+  const [day, setDay] = useState(last?.day ?? '');
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
@@ -20,8 +22,10 @@ export function useRates() {
       const response = await fetch('/api/rates');
       if (!response.ok) throw new Error(String(response.status));
       const answer = await response.json();
+      const when = typeof answer.time_last_updated === 'number' ? new Date(answer.time_last_updated * 1000).toISOString().slice(0, 10) : '';
       setRates(answer.rates);
-      if (typeof answer.time_last_updated === 'number') setDay(new Date(answer.time_last_updated * 1000).toISOString().slice(0, 10));
+      if (when) setDay(when);
+      if (answer.rates) last = { rates: answer.rates, day: when };
     } catch {
       setFailed(true);
     }

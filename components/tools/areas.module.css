@@ -1,0 +1,331 @@
+/* The five areas of the Tools page (ToolsPage.tsx). Each holds one object on a bright surface.
+   closed: the whole area is one button. open: the area fills the full width, the object stands at one side and the fields beside it. slim: the other four, small, in one row above.
+   The objects are sized in em: --u is the size of one em for the object of this area. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.area {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  grid-column: span 12;
+  min-height: 11.25rem;
+  border-radius: 1.75rem;
+  color: var(--color-ink);
+}
+
+/* The surface. It is a box of its own, so it can grow and shrink while an area opens (ToolsPage.tsx moves it). */
+.plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: box-shadow 0.25s;
+}
+
+.area[data-tool='money'] .plate {
+  background: linear-gradient(160deg, #fff 30%, #edf7f9);
+  box-shadow: inset 0 0 0 1.5px var(--color-mint), 0 1.25rem 2.5rem -1.75rem rgb(4 52 64 / 35%);
+}
+
+.area[data-tool='flight'] {
+  color: #fff;
+}
+
+.area[data-tool='flight'] .plate {
+  background: linear-gradient(160deg, #075261, var(--color-night) 55%, #032832);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(4 52 64 / 55%);
+}
+
+.area[data-tool='clock'] .plate {
+  background: linear-gradient(170deg, #e9f7f9, #d5edf1);
+}
+
+.area[data-tool='trip'] .plate {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--color-mint), 0 1.25rem 2.5rem -1.75rem rgb(4 52 64 / 35%);
+}
+
+.area[data-tool='budget'] .plate {
+  background: linear-gradient(165deg, #f6fbfc, #e1f1f4);
+  box-shadow: inset 0 0 0 1.5px rgb(196 228 233 / 60%);
+}
+
+.area:not([data-state='open']):hover .plate {
+  box-shadow: inset 0 0 0 2px var(--color-green), 0 1.5rem 2.75rem -1.5rem rgb(4 52 64 / 40%);
+}
+
+.area[data-tool='flight']:not([data-state='open']):hover .plate {
+  box-shadow: inset 0 0 0 2px var(--color-mint), 0 1.5rem 3rem -1.5rem rgb(4 52 64 / 55%);
+}
+
+/* The object. It stands at the end side, so in Arabic at the other side. It is never mirrored itself: coins, board and globe look the same in every language. */
+.stage {
+  position: absolute;
+  inset-inline-end: var(--x);
+  top: var(--top, auto);
+  bottom: var(--bottom, auto);
+  width: fit-content;
+  font-size: var(--u);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The place of the object follows the language; the object itself does not. */
+.stage > * {
+  direction: ltr;
+}
+
+/* closed: the whole area is the button */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.area[data-tool='flight'] .cover:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+}
+
+.fact {
+  max-width: var(--fact, 100%);
+  text-wrap: balance;
+  min-height: 1.6em;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.name {
+  max-width: var(--words, 46%);
+  font-family: var(--ds-font-head);
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* closed, on phones and tablets: the object stands at the end side and takes a fixed share of the width (cqw is one hundredth of the area's width),
+   the name keeps the rest. So words and object stay apart at every width and in every language. */
+.area[data-tool='money'] { --u: min(2.34cqw, 9.2px); --x: 2.8em; --bottom: 1.6em; --words: 72%; }
+.area[data-tool='flight'] { --u: min(1.93cqw, 8.6px); --x: 1.5em; --top: 1.5em; --words: 100%; }
+.area[data-tool='clock'] { --u: min(1.9cqw, 7.4px); --x: 1.7em; --top: 1.6em; --words: 46%; --fact: 62%; }
+
+/* Money: the coins are large and stand low at the end side; the name stands above them, right under the rate, in two lines at most. So the area is a little taller. */
+.area[data-state='closed'][data-tool='money'] {
+  min-height: 14.5rem;
+}
+
+.area[data-state='closed'][data-tool='money'] .cover {
+  justify-content: flex-start;
+  gap: 0.3rem;
+}
+.area[data-tool='trip'] { --u: min(2.06cqw, 8px); --x: 2.4em; --top: 1.5em; --words: 46%; }
+.area[data-tool='budget'] { --u: min(2.19cqw, 7.6px); --x: 1.2em; --top: 1.3em; --words: 40%; }
+
+/* slim: one of four small ones in a row. The small object above, the short name under it. */
+.area[data-state='slim'] {
+  grid-column: span 3;
+  min-height: 4.75rem;
+  border-radius: 1rem;
+}
+
+.area[data-state='slim'] .stage {
+  inset-inline: 0;
+  top: 0.55rem;
+  bottom: auto;
+  margin-inline: auto;
+}
+
+.area[data-state='slim'] .cover {
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.4rem 0.2rem;
+}
+
+.area[data-state='slim'] .name {
+  max-width: 100%;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.area[data-state='slim'][data-tool='money'] { --u: 2px; }
+.area[data-state='slim'][data-tool='flight'] { --u: 1.85px; }
+.area[data-state='slim'][data-tool='clock'] { --u: 1.75px; }
+.area[data-state='slim'][data-tool='trip'] { --u: 1.9px; }
+.area[data-state='slim'][data-tool='budget'] { --u: 2px; }
+
+/* Very narrow phones: the four small ones get a little more room, so the longest short name ("Maallaqa") fits. */
+@media (max-width: 359px) {
+  .grid[data-open] {
+    column-gap: 0.25rem;
+    margin-inline: -0.5rem;
+  }
+}
+
+/* open: full width, under the four small ones. On phones the object stands above the fields and is at most 200 px high. */
+.area[data-state='open'] {
+  order: 1;
+  min-height: 0;
+}
+
+.area[data-state='open'] .stage {
+  inset-inline: 0;
+  top: 1.25rem;
+  bottom: auto;
+  margin-inline: auto;
+}
+
+.area[data-state='open'][data-tool='money'] { --u: min(2.6vw, 10.4px); }
+.area[data-state='open'][data-tool='flight'] { --u: min(2.9vw, 11.6px); }
+.area[data-state='open'][data-tool='clock'] { --u: 8.6px; }
+.area[data-state='open'][data-tool='trip'] { --u: 9.4px; }
+.area[data-state='open'][data-tool='budget'] { --u: 10px; }
+
+/* Open, the flight area is light, so its fields can be read; the dark board stands on it */
+.area[data-state='open'][data-tool='flight'] {
+  color: var(--color-ink);
+}
+
+/* A little lighter than the closed time area: the edges of the fields keep 3 to 1 against it */
+.area[data-state='open'][data-tool='flight'] .plate,
+.area[data-state='open'][data-tool='clock'] .plate {
+  background: linear-gradient(170deg, #eef9fa, #e0f2f5);
+  box-shadow: none;
+}
+
+/* The live globe can be turned with the finger or the mouse, and its pins can be pressed */
+.area[data-state='open'] .stage canvas {
+  pointer-events: auto;
+}
+
+.body {
+  padding: 14rem 1.25rem 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    gap: 1.25rem;
+  }
+
+  /* tablets, closed: two beside each other, the last one full width */
+  .area[data-state='closed'] {
+    grid-column: span 6;
+  }
+
+  .area[data-state='closed'][data-tool='budget'] {
+    grid-column: span 12;
+  }
+
+  .cover {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+/* Computers, closed: one composition. Money and flight are the two wide ones; time, days and cost stand under them, each with its object above its name. */
+@media (min-width: 1024px) {
+  .area[data-state='closed'],
+  .area[data-state='closed'][data-tool='budget'] {
+    grid-column: span 4;
+    min-height: 23.5rem;
+    --words: 100%;
+  }
+
+  .area[data-state='closed'][data-tool='money'],
+  .area[data-state='closed'][data-tool='flight'] {
+    grid-column: span 6;
+    /* as tall as 59 hundredths of its width, like its object */
+    min-height: 0;
+    aspect-ratio: 100 / 59;
+  }
+
+  .cover {
+    padding: 1.6rem 1.75rem;
+  }
+
+  .name {
+    font-size: var(--text-title);
+    letter-spacing: var(--text-title--letter-spacing);
+  }
+
+  .area[data-state='closed'][data-tool='money'] { --u: 2.35cqw; --x: 2.2em; --bottom: 1.8em; --words: 62%; }
+  .area[data-state='closed'][data-tool='flight'] { --u: 2.07cqw; --x: 2.3em; --top: 2.7em; --words: 100%; }
+  .area[data-state='closed'][data-tool='clock'] { --u: 2.74cqw; --x: 1.4em; --top: 3.6rem; --fact: 100%; }
+  .area[data-state='closed'][data-tool='trip'] { --u: 3cqw; --x: 2em; --top: 1.6rem; }
+  .area[data-state='closed'][data-tool='budget'] { --u: 2.9cqw; --x: 1.3em; --top: 2.4rem; }
+
+  /* slim: the small object at the start, the short name beside it */
+  .area[data-state='slim'] {
+    min-height: 4rem;
+    border-radius: 1.25rem;
+  }
+
+  .area[data-state='slim'] .stage {
+    inset-inline: 1.1rem auto;
+    top: 50%;
+    margin: calc(var(--half) * var(--u) * -1) 0 0;
+  }
+
+  .area[data-state='slim'] .cover {
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 0.5rem;
+    padding-inline: calc(1.8rem + var(--wide) * var(--u)) 0.75rem;
+  }
+
+  .area[data-state='slim'] .name {
+    font-size: var(--text-body);
+    letter-spacing: 0;
+  }
+
+  .area[data-state='slim'][data-tool='money'] { --u: 2.5px; --half: 9; --wide: 28; }
+  .area[data-state='slim'][data-tool='flight'] { --u: 2.7px; --half: 7.7; --wide: 29; }
+  .area[data-state='slim'][data-tool='clock'] { --u: 2.1px; --half: 10.8; --wide: 20; }
+  .area[data-state='slim'][data-tool='trip'] { --u: 2.3px; --half: 9.5; --wide: 17; }
+  .area[data-state='slim'][data-tool='budget'] { --u: 2.5px; --half: 9; --wide: 21; }
+}
+
+/* Computers, open: the fields at the start, the object large at the end side */
+@media (min-width: 1024px) {
+  .area[data-state='open'] {
+    border-radius: 2rem;
+  }
+
+  .area[data-state='open'] .stage {
+    inset-inline: auto var(--x);
+    top: var(--top);
+    margin: 0;
+  }
+
+  .body {
+    padding: 2.25rem 2.5rem 2.75rem;
+  }
+
+  /* the same media rule as the closed ones above, later in the file: open wins */
+  .area[data-state='open'][data-tool='money'] { --u: 14px; --x: 3.2rem; --top: 1.5rem; }
+  .area[data-state='open'][data-tool='flight'] { --u: 13px; --x: 2.5rem; --top: 2.5rem; }
+  .area[data-state='open'][data-tool='clock'] { --u: 15px; --x: 4.5rem; --top: 3rem; }
+  .area[data-state='open'][data-tool='trip'] { --u: 13px; --x: 4rem; --top: 2.25rem; }
+  .area[data-state='open'][data-tool='budget'] { --u: 12.6px; --x: 7rem; --top: 1.5rem; }
+
+  /* one column of fields: it leaves the end side to the object */
+  .area[data-state='open'][data-tool='flight'] .body { padding-inline-end: 29rem; }
+  .area[data-state='open'][data-tool='clock'] .body { padding-inline-end: 27rem; min-height: 26.5rem; }
+  .area[data-state='open'][data-tool='trip'] .body { padding-inline-end: 22rem; min-height: 21rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate {
+    transition: none;
+  }
+}

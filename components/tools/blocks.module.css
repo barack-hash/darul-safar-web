@@ -1,0 +1,109 @@
+/* The four blocks of "Count the cost": thick frosted glass standing on a round pale plate, drawn with CSS only. Every size is in em.
+   Each block has --h, from 0 to 1: how tall it stands. The eye looks down on them from the front, so each block shows two sides and its top;
+   its body is one shape with a soft upright edge in the middle. */
+.blocks {
+  position: relative;
+  width: 21em;
+  height: 18em;
+}
+
+/* The plate, its rim, and its shadow on the table */
+.plate {
+  position: absolute;
+  left: 0;
+  bottom: 0.9em;
+  width: 21em;
+  height: 9em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 34% 26%, #fff 30%, #eef4f5 70%, #e2ecee);
+  box-shadow:
+    inset 0 0 0 0.07em rgb(4 52 64 / 8%),
+    inset 0 -0.2em 0.5em rgb(4 52 64 / 6%),
+    0 0.42em 0 #cfd9dc,
+    0 0.5em 0 #b9c6ca,
+    1.2em 1.5em 1.8em rgb(4 40 50 / 30%);
+}
+
+.block {
+  --tall: calc(0.7em + var(--h) * 8.4em);
+  position: absolute;
+  width: 4.46em;
+  height: 0;
+  opacity: 0.95;
+}
+
+/* Where each stands: two behind, two in front, so that none hides another */
+.block[data-at='0'] { left: 2.6em; bottom: 6.3em; z-index: 1; }
+.block[data-at='1'] { left: 9.2em; bottom: 7.2em; z-index: 0; }
+.block[data-at='2'] { left: 6.5em; bottom: 3.9em; z-index: 3; }
+.block[data-at='3'] { left: 13.3em; bottom: 4.9em; z-index: 2; }
+
+/* Its soft shadow on the plate, falling to the end side */
+.block::before {
+  content: '';
+  position: absolute;
+  left: 0.6em;
+  bottom: -2.6em;
+  width: 8em;
+  height: 3.6em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(4 40 50 / 42%), rgb(4 40 50 / 14%) 60%, transparent);
+}
+
+.block i {
+  position: absolute;
+  transition:
+    height 0.6s cubic-bezier(0.3, 0, 0.2, 1),
+    bottom 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* The lower end: a square with round corners, seen from above at an angle */
+.block i:nth-child(1),
+.block i:nth-child(3) {
+  left: calc(50% - 1.8em);
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 0.8em;
+  transform: scaleY(0.5) rotate(45deg);
+}
+
+.block i:nth-child(1) {
+  bottom: -1.8em;
+  background: linear-gradient(45deg, var(--a2), var(--a1) 47%, var(--edge) 50%, var(--b1) 53%, var(--b2));
+}
+
+/* The body: the start side lit, the end side in soft shade, the upright edge between them catches the light. Glass is brighter near the plate, where light comes through it. */
+.block i:nth-child(2) {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--tall);
+  background:
+    radial-gradient(ellipse 90% 3em at 50% 100%, rgb(255 255 255 / 30%), transparent),
+    linear-gradient(180deg, rgb(255 255 255 / 16%), transparent 1.6em),
+    linear-gradient(90deg, var(--a2), var(--a1) 47%, var(--edge) 50%, var(--b1) 53%, var(--b2));
+  box-shadow:
+    inset 0.07em 0 0.12em rgb(255 255 255 / 45%),
+    inset -0.07em 0 0.12em rgb(255 255 255 / 22%);
+}
+
+/* The top: the lightest side, with a bright edge all round */
+.block i:nth-child(3) {
+  bottom: calc(var(--tall) - 1.8em);
+  background: linear-gradient(120deg, var(--t1), var(--t2));
+  box-shadow:
+    inset 0 0 0 0.1em rgb(255 255 255 / 55%),
+    inset 0 0 0.9em rgb(255 255 255 / 35%);
+}
+
+/* deep ocean, ocean teal, middle teal, light teal */
+.block[data-c='0'] { --a1: #0f5262; --a2: #0a4250; --edge: #3d8696; --b1: #06323d; --b2: #032530; --t1: #3b8191; --t2: #1a6071; }
+.block[data-c='1'] { --a1: #0d93a7; --a2: #08849a; --edge: #6fcbd8; --b1: #006b7b; --b2: #005a68; --t1: #6cc8d5; --t2: #2ba6b8; }
+.block[data-c='2'] { --a1: #64b5c2; --a2: #55a8b6; --edge: #b7e1e8; --b1: #3f93a1; --b2: #35838f; --t1: #b3dfe6; --t2: #7fc3ce; }
+.block[data-c='3'] { --a1: #d6eef2; --a2: #c8e7ec; --edge: #fff; --b1: #9ccdd5; --b2: #8ac0c9; --t1: #fbfeff; --t2: #dcf1f4; }
+
+/* The light block and the middle one stand on a pale plate: a thin darker line all round keeps their shape clear. */
+.block[data-c='3'],
+.block[data-c='2'] {
+  filter: drop-shadow(0 0 0.035em rgb(0 88 102 / 70%));
+}

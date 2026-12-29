@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowUpDown, ChevronDown, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { tell } from '@/components/tools/told';
 import { useLanguage } from '@/context/LanguageContext';
 import { showDay } from '@/lib/days';
 import { cleanAmount, CURRENCIES, money, useRates, type Currency } from './rates';
@@ -30,11 +31,13 @@ export default function MoneyTool() {
   const [from, setFrom] = useState<Currency>('USD');
   const [to, setTo] = useState<Currency>('ETB');
   const answer = convert(Number(amount) || 0, from, to);
+  // the coins beside the tool show the same currencies and a stack for the amount
+  useEffect(() => tell('money', { from, to, amount: Number(amount) || 0 }), [from, to, amount]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
       {/* First on a phone, so the number stays in sight above the keyboard while somebody types. It keeps its place while the rates load. */}
-      <div className="min-h-24 sm:min-h-29 lg:col-start-2">
+      <div className="min-h-24 sm:min-h-29 lg:col-start-2 lg:row-start-1 lg:pt-52">
         {failed ? (
           <div role="alert">
             <p className="text-lead font-bold">{text.error}</p>
@@ -59,7 +62,7 @@ export default function MoneyTool() {
         )}
       </div>
 
-      <div className="grid content-start gap-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <div className="grid content-start gap-5 lg:col-start-1 lg:row-start-1">
         <div>
           <label htmlFor="money-amount" className="label">
             {text.amount}
@@ -95,12 +98,15 @@ export default function MoneyTool() {
 
       {/* While the rates load it is there but not seen, with any day in it, so nothing below moves when they arrive. */}
       {failed ? null : (
-        <div className={`lg:col-start-2 ${ready ? '' : 'invisible'}`}>
-          <p className="text-ink-2">
-            {text.updated}. {day || !ready ? `${text.last.replace('{day}', showDay(day || '2027-02-02', lang))}. ` : ''}
-            {text.guide}
-          </p>
-          <h3 className="mt-8 text-lead font-bold">{text.common}</h3>
+        <p className={`text-ink-2 lg:col-start-2 lg:row-start-2 ${ready ? '' : 'invisible'}`}>
+          {text.updated}. {day || !ready ? `${text.last.replace('{day}', showDay(day || '2027-02-02', lang))}. ` : ''}
+          {text.guide}
+        </p>
+      )}
+      {/* On a computer the three rates stand under the fields; in the page they come last, as before. */}
+      {failed ? null : (
+        <div className={`lg:col-start-1 lg:row-start-2 ${ready ? '' : 'invisible'}`}>
+          <h3 className="mt-2 text-lead font-bold lg:mt-0">{text.common}</h3>
           <ul className="mt-2 border-t border-line">
             {(['USD', 'SAR', 'AED'] as const).map((code) => {
               const birr = convert(1, code, 'ETB');

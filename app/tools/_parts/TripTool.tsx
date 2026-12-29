@@ -1,6 +1,8 @@
 "use client";
 
 import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { tell } from '@/components/tools/told';
 import { useLanguage } from '@/context/LanguageContext';
 import { ClearButton, useKept } from './kept';
 
@@ -17,7 +19,15 @@ export default function TripTool() {
   const { t } = useLanguage();
   const text = t.tools.trip;
   const [days, setDays] = useKept<Day[]>('darulsafar-trip', [BLANK], check);
-  const change = (i: number, part: Partial<Day>) => setDays(days.map((day, k) => (k === i ? { ...day, ...part } : day)));
+  // The calendar beside the tool shows the day that was changed last, with its words.
+  const [at, setAt] = useState(0);
+  const shown = Math.min(at, days.length - 1);
+  useEffect(() => tell('trip', { days, at: shown }), [days, shown]);
+  useEffect(() => () => tell('trip', null), []);
+  const change = (i: number, part: Partial<Day>) => {
+    setAt(i);
+    setDays(days.map((day, k) => (k === i ? { ...day, ...part } : day)));
+  };
 
   return (
     <div className="max-w-3xl">
@@ -43,11 +53,19 @@ export default function TripTool() {
         ))}
       </ol>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button type="button" disabled={days.length >= MAX_DAYS} onClick={() => setDays([...days, BLANK])} className="btn btn-green">
+        <button type="button" disabled={days.length >= MAX_DAYS} onClick={() => {
+            setAt(days.length);
+            setDays([...days, BLANK]);
+          }} className="btn btn-green">
           <Plus className="h-5 w-5" aria-hidden />
           {text.add}
         </button>
-        <ClearButton onClear={() => setDays([BLANK])} />
+        <ClearButton
+          onClear={() => {
+            setAt(0);
+            setDays([BLANK]);
+          }}
+        />
       </div>
       <p className="mt-4 text-ink-2">{t.tools.kept}</p>
     </div>

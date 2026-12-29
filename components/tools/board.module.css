@@ -1,0 +1,143 @@
+/* The departure board of "Track a flight": split flaps in a thin metal frame, drawn with CSS only. Every size is in em. */
+.board {
+  position: relative;
+  width: 29em;
+  height: 15.4em;
+  perspective: 90em;
+}
+
+/* Its shadow on the dark table */
+.board::before {
+  content: '';
+  position: absolute;
+  inset: auto -1em -2.3em 1em;
+  height: 3.4em;
+  background: radial-gradient(ellipse 50% 50% at 52% 50%, rgb(0 12 16 / 75%), rgb(0 12 16 / 30%) 60%, transparent);
+}
+
+/* The frame: brushed silver, lit from the upper start corner */
+.frame {
+  position: absolute;
+  inset: 0;
+  padding: 0.42em;
+  border-radius: 0.7em;
+  transform: rotateY(-9deg) rotateX(3deg);
+  transform-origin: 50% 100%;
+  background: linear-gradient(140deg, #f5f7f8, #aab2b7 22%, #e3e7e9 45%, #7f888e 75%, #5b646a);
+  box-shadow:
+    0.18em 0.25em 0 -0.02em #4d565c,
+    0.36em 0.5em 0 -0.04em #3c454b,
+    inset 0 0 0 0.05em rgb(255 255 255 / 55%);
+}
+
+.panel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.85em;
+  height: 100%;
+  border-radius: 0.38em;
+  background: linear-gradient(160deg, #0a3a47, #032a34 55%, #021e26);
+  box-shadow:
+    inset 0.1em 0.14em 0.4em rgb(0 0 0 / 70%),
+    inset 0 0 0 0.05em rgb(0 0 0 / 60%);
+}
+
+.line {
+  display: flex;
+  gap: 0.34em;
+  direction: ltr;
+}
+
+/* One flap: two halves with a joint between them, and the small pins it turns on */
+.flap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.1em;
+  height: 4.7em;
+  border-radius: 0.26em;
+  color: #f4f8f8;
+  background: linear-gradient(180deg, #1b5260, #0f404d 49.3%, #010d11 49.3% 50.7%, #0c3743 50.7%, #082a34);
+  box-shadow:
+    inset 0 0.05em 0 rgb(255 255 255 / 16%),
+    inset 0 -0.06em 0.1em rgb(0 0 0 / 55%),
+    0 0.08em 0.16em rgb(0 0 0 / 55%);
+}
+
+.flap::before,
+.flap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0.16em;
+  height: 0.62em;
+  margin-top: -0.31em;
+  border-radius: 0.05em;
+  background: linear-gradient(180deg, #b9c0c4, #5f686e);
+}
+
+.flap::before {
+  left: -0.08em;
+}
+
+.flap::after {
+  right: -0.08em;
+}
+
+.flap b {
+  font-family: var(--ds-font-code);
+  font-size: 3.5em;
+  font-weight: 600;
+  line-height: 1;
+  color: #f6f9f9;
+  /* the joint runs through the letter */
+  -webkit-mask-image: linear-gradient(180deg, #000 49.3%, transparent 49.3% 50.7%, #000 50.7%);
+  mask-image: linear-gradient(180deg, #000 49.3%, transparent 49.3% 50.7%, #000 50.7%);
+}
+
+.small .flap {
+  width: 1.72em;
+  height: 2.5em;
+  border-radius: 0.16em;
+}
+
+.small .flap b {
+  font-size: 1.8em;
+}
+
+.small .flap::before,
+.small .flap::after {
+  height: 0.36em;
+  margin-top: -0.18em;
+  width: 0.1em;
+}
+
+.small .gap {
+  width: 0.9em;
+}
+
+/* A new letter folds in, one flap after the other from the start. The first time, they turn once to the example. */
+.flap b {
+  animation: flap-turn 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  animation-delay: calc(var(--n, 0) * 45ms);
+}
+
+@keyframes flap-turn {
+  from {
+    transform: rotateX(88deg);
+    opacity: 0.3;
+  }
+}
+
+/* While the flight is searched, a soft wave runs over the flaps. */
+.board[data-busy] .flap {
+  animation: flap-wave 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--n, 0) * 70ms);
+}
+
+@keyframes flap-wave {
+  30% {
+    filter: brightness(1.7);
+  }
+}

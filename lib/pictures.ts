@@ -50,6 +50,12 @@ const list = {
     focus: ['50% 0%', '100% 60%'],
     tint: '#04231c',
   },
+  'tools-day': {
+    phone: new URL('../pictures/tools-day-phone.jpg', import.meta.url),
+    wide: new URL('../pictures/tools-day-wide.jpg', import.meta.url),
+    focus: ['100% 0%', '100% 0%'],
+    tint: '#eef5f8',
+  },
   'service-umrah': {
     phone: new URL('../pictures/service-umrah-phone.jpg', import.meta.url),
     wide: new URL('../pictures/service-umrah-wide.jpg', import.meta.url),

@@ -1,7 +1,8 @@
 "use client";
 
 import { CircleAlert, Loader2, Phone, Plane, Search } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { tell } from '@/components/tools/told';
 import { FieldError } from '@/components/forms/FieldError';
 import { useLanguage } from '@/context/LanguageContext';
 import { showDay } from '@/lib/days';
@@ -69,6 +70,12 @@ export default function FlightTool() {
   const statusText = status in text.status ? text.status[status as keyof typeof text.status] : text.unknown;
   const calm = status === 'scheduled' || status === 'active' || status === 'landed';
 
+  // The board beside the tool turns its flaps to what is typed, and shows the two airports and the hour the flight leaves.
+  const leaves = start ? hours(!cancelled && moved(start) ? start.estimated : (start.scheduled ?? start.estimated)) : null;
+  const ends = found?.flight.arrival.iata;
+  useEffect(() => tell('flight', { number: number.trim(), busy, from: start?.iata ?? '', to: ends ?? '', time: leaves ?? '' }), [number, busy, start?.iata, ends, leaves]);
+  useEffect(() => () => tell('flight', { number: '', busy: false, from: '', to: '', time: '' }), []);
+
   /** `over`: the plane has left, or has landed. Then the newest time stands there without "now expected". */
   const leg = (title: string, one: Leg, over: boolean) => {
     const { iata, scheduled, estimated, terminal, gate } = one;
@@ -81,7 +88,7 @@ export default function FlightTool() {
         <p className="code mt-1 text-number-code">{code || '–'}</p>
         <p className="mt-1.5">{isAirport(code) ? t.cities[code] : '\u00a0'}</p>
         <div className="mt-3">
-          {anyMoved ? <p className="text-small font-semibold text-gold-ink">{other && !over ? text.expected : '\u00a0'}</p> : null}
+          {anyMoved ? <p className="text-small font-bold text-ink">{other && !over ? text.expected : '\u00a0'}</p> : null}
           <p dir="ltr" className="text-number-hour font-bold rtl:text-right">
             {hours(time) ?? '–'}
           </p>
@@ -159,12 +166,15 @@ export default function FlightTool() {
           </a>
         ) : null}
         {found ? (
-          <div className="rounded-3xl p-5 ring-1 ring-line sm:p-8">
+          <div className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p dir="ltr" className="code text-title">
                 {found.number}
               </p>
-              <p className={`rounded-full px-4 py-1.5 font-semibold ${calm ? 'bg-green-soft text-green-deep' : 'bg-gold-soft text-gold-ink'}`}>{statusText}</p>
+              <p className={`flex items-center gap-2 rounded-full border-[1.5px] px-4 py-1.5 font-semibold ${calm ? 'border-transparent bg-green-soft text-green-deep' : 'border-night bg-white text-night'}`}>
+                {calm ? null : <CircleAlert className="h-5 w-5 shrink-0" aria-hidden />}
+                {statusText}
+              </p>
             </div>
             <div className="mt-6 grid grid-cols-[1fr_auto_1fr] gap-x-4 sm:gap-x-8">
               {leg(text.departs, found.flight.departure, sent === 'active' || sent === 'landed')}

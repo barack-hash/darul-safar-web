@@ -10,7 +10,7 @@ import { SHELL_TEXTS } from './shell-texts';
 
 type HeaderProps = {
   current: PageKey | null;
-  /** Over the picture at the top of a page: no background. White letters on the dark pictures, dark letters on the light top of the home page, the Umrah page, the Air tickets page and the Visas page. */
+  /** Over the picture at the top of a page: no background. White letters on the dark pictures, dark letters on the light top of the home page, the Umrah page, the Air tickets page, the Visas page and the Tools page. */
   over: boolean;
   menuOpen: boolean;
   onMenu: () => void;
@@ -24,14 +24,14 @@ type HeaderProps = {
 export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }: HeaderProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
-  // The home page, the Umrah page, the Air tickets page and the Visas page start with a light day; the other pages with a dark picture.
-  const sky = over && (current === 'home' || current === 'pilgrimage' || current === 'ticketing' || current === 'visas'), dark = over && !sky;
+  // The home page, the Umrah page, the Air tickets page, the Visas page and the Tools page start with a light day; the other pages with a dark picture.
+  const sky = over && (current === 'home' || current === 'pilgrimage' || current === 'ticketing' || current === 'visas' || current === 'tools'), dark = over && !sky;
   // On the home page the white bar comes in at once, not softly: the dark wings of the logo in the picture must never show through behind the menu words. It still leaves softly at the top.
-  // The Air tickets page and the Visas page do the same: there the form comes up under the menu at once.
+  // The Air tickets page, the Visas page and the Tools page do the same: there the form or the tool comes up under the menu at once.
   const hover = sky ? 'hover:bg-white/60' : dark ? 'hover:bg-white/15' : 'hover:bg-sunk';
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors ${(current === 'home' || current === 'ticketing' || current === 'visas') && !over ? 'duration-0' : 'duration-300'} ${dark ? 'on-dark text-white' : sky ? 'text-ink' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors ${(current === 'home' || current === 'ticketing' || current === 'visas' || current === 'tools') && !over ? 'duration-0' : 'duration-300'} ${dark ? 'on-dark text-white' : sky ? 'text-ink' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
     >
       {dark ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#04231c]/75 to-transparent lg:h-36 lg:from-[#04231c]/85" /> : null}
       <div className="wrap relative flex h-16 items-center justify-between gap-3 max-[359px]:gap-1 lg:h-20">

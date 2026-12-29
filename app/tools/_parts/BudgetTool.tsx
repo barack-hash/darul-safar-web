@@ -1,16 +1,19 @@
 "use client";
 
 import { FileText, Hotel, Plane, Utensils } from 'lucide-react';
+import { useEffect } from 'react';
+import { tell } from '@/components/tools/told';
 import { useLanguage } from '@/context/LanguageContext';
 import { ClearButton, useKept } from './kept';
 import { CurrencySelect } from './MoneyTool';
 import { cleanAmount, isCurrency, money, useRates, type Currency } from './rates';
 
+// Four parts without gold: the colours of the four glass blocks beside the tool. The light one has a darker edge.
 const PARTS = [
   { id: 'flights', icon: Plane, color: 'bg-green' },
-  { id: 'hotel', icon: Hotel, color: 'bg-gold' },
-  { id: 'food', icon: Utensils, color: 'bg-green-deep' },
-  { id: 'visas', icon: FileText, color: 'bg-gold-light' },
+  { id: 'hotel', icon: Hotel, color: 'bg-mint ring-[1.5px] ring-inset ring-green' },
+  { id: 'food', icon: Utensils, color: 'bg-night' },
+  { id: 'visas', icon: FileText, color: 'bg-[#4699a7]' },
 ] as const;
 type Budget = Record<(typeof PARTS)[number]['id'], string> & { currency: Currency };
 const EMPTY: Budget = { currency: 'USD', flights: '', hotel: '', food: '', visas: '' };
@@ -29,10 +32,13 @@ export default function BudgetTool() {
   const { convert } = useRates();
   const [budget, setBudget] = useKept<Budget>('darulsafar-budget', EMPTY, check);
   const total = PARTS.reduce((sum, { id }) => sum + (Number(budget[id]) || 0), 0);
+  // the four blocks beside the tool stand as tall as the four amounts
+  const amounts = PARTS.map(({ id }) => Number(budget[id]) || 0).join();
+  useEffect(() => tell('budget', { parts: total > 0 ? amounts.split(',').map(Number) : null }), [amounts, total]);
   const birr = budget.currency === 'ETB' ? null : convert(total, budget.currency, 'ETB');
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
       <div className="grid grid-cols-2 content-start gap-x-4 gap-y-5">
         <div className="col-span-2">
           <label htmlFor="budget-currency" className="label">
@@ -53,7 +59,7 @@ export default function BudgetTool() {
         ))}
       </div>
 
-      <div>
+      <div className="lg:pt-52">
         <p role="status">
           <span className="block text-ink-2">{text.total}</span>
           <span dir="ltr" className="mt-1 block break-words text-number-money font-bold text-green-deep rtl:text-right">
@@ -65,10 +71,7 @@ export default function BudgetTool() {
             </span>
           )}
         </p>
-        <div aria-hidden className="mt-6 flex h-4 gap-1 overflow-hidden rounded-full bg-sunk ring-1 ring-line">
-          {total > 0 ? PARTS.map(({ id, color }) => <span key={id} style={{ width: `${((Number(budget[id]) || 0) / total) * 100}%` }} className={`h-full transition-[width] duration-300 ${color}`} />) : null}
-        </div>
-        <ul className="mt-4">
+        <ul className="mt-6 border-t border-line">
           {PARTS.map(({ id, color }) => (
             <li key={id} className="flex items-center gap-3 border-b border-line py-2.5">
               <span aria-hidden className={`h-3.5 w-3.5 shrink-0 rounded-full ${color}`} />

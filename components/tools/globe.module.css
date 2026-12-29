@@ -1,0 +1,82 @@
+/* The globe of "Time in other cities". The ball is a still drawing first (Globe.tsx); the live ball (engine/globe.js) is laid over it in exactly the same place.
+   Every size is in em: the box around it sets the font size. */
+.globe {
+  position: relative;
+  width: 20em;
+  height: 21.6em;
+}
+
+/* The shadow on the table, falling to the end side */
+.globe::before {
+  content: '';
+  position: absolute;
+  left: 2em;
+  bottom: -1.3em;
+  width: 21em;
+  height: 4.6em;
+  background:
+    radial-gradient(ellipse 24% 24% at 40% 50%, rgb(4 32 42 / 70%), rgb(4 32 42 / 30%) 60%, transparent),
+    radial-gradient(ellipse 47% 48% at 50% 50%, rgb(4 44 56 / 36%), rgb(4 44 56 / 13%) 60%, transparent);
+}
+
+/* The foot: a low ring of brushed silver. Its back half stands behind the ball, its front edge before it. */
+.foot,
+.lip {
+  position: absolute;
+  left: 5.6em;
+  bottom: 0;
+  width: 8.8em;
+  height: 2.5em;
+  border-radius: 50% / 0.95em;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 12%) 0 0.05em, rgb(0 0 0 / 8%) 0.05em 0.11em),
+    linear-gradient(90deg, #9aa3a8, #f1f3f4 20%, #c5cbcf 42%, #848d93 74%, #5f686e);
+}
+
+.foot::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.9em;
+  border-radius: 50%;
+  background: linear-gradient(100deg, #7e878d, #c9cfd2 40%, #6b747a);
+  box-shadow: inset 0 0.12em 0.25em rgb(10 30 36 / 55%);
+}
+
+.lip {
+  z-index: 2;
+  clip-path: inset(1.02em 0 0);
+}
+
+.ball {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 20em;
+}
+
+.ball svg,
+.ball canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* The live ball shows itself only when a finished picture is on it. A sideways drag turns it; a drag up or down still scrolls the page. */
+.ball canvas {
+  opacity: 0;
+  transition: opacity 0.45s;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.ball canvas[data-on] {
+  opacity: 1;
+}
+
+.ball canvas:active {
+  cursor: grabbing;
+}

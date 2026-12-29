@@ -1,0 +1,190 @@
+/* The desk calendar of "Plan your days": thick paper pages on two rings, drawn with CSS only. Every size is in em. */
+.calendar {
+  position: relative;
+  width: 17em;
+  height: 19em;
+  perspective: 80em;
+}
+
+.calendar::before {
+  content: '';
+  position: absolute;
+  left: 0.5em;
+  bottom: -1.6em;
+  width: 20em;
+  height: 3.6em;
+  background:
+    radial-gradient(ellipse 36% 22% at 42% 46%, rgb(4 32 42 / 60%), transparent),
+    radial-gradient(ellipse 48% 48% at 50% 50%, rgb(4 44 56 / 30%), rgb(4 44 56 / 10%) 60%, transparent);
+}
+
+.easel {
+  position: absolute;
+  inset: 1.6em 1em 0;
+  transform-style: preserve-3d;
+  transform: rotateY(-15deg) rotateX(7deg);
+  transform-origin: 50% 100%;
+}
+
+/* The grey board the pages hang on */
+.back {
+  position: absolute;
+  inset: -0.5em -0.5em 0;
+  border-radius: 0.5em 0.5em 0.2em 0.2em;
+  background: linear-gradient(150deg, #d9dfe2, #aab2b7 60%, #8d969c);
+  box-shadow:
+    0.2em 0.14em 0 #7b848a,
+    0.4em 0.28em 0 #6a7379;
+  transform: translateZ(-0.6em);
+}
+
+/* The pages: the top one, and the edges of those under it */
+.page {
+  position: absolute;
+  inset: 0.6em 0 0.5em;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: 0.25em 0.25em 0.35em 0.35em;
+  background: linear-gradient(165deg, #fff 40%, #eef2f2);
+  box-shadow:
+    0.07em 0.09em 0 #dfe5e6,
+    0.14em 0.18em 0 #f4f6f6,
+    0.21em 0.27em 0 #d8dfe0,
+    0.28em 0.36em 0 #f1f4f4,
+    0.35em 0.45em 0 #d3dadb,
+    0.42em 0.54em 0 #eef1f1,
+    0.49em 0.63em 0 #cfd6d8,
+    0.9em 1.1em 1.2em rgb(4 40 50 / 22%);
+  color: #043440;
+  font-family: var(--ds-font-head);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.week {
+  width: 100%;
+  padding: 1.25em 0.3em 0.5em;
+  background: linear-gradient(180deg, #008b9f, #00788a);
+  color: #fff;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.day {
+  align-self: center;
+  font-size: 7.4em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.month {
+  padding-bottom: 0.9em;
+  font-size: 1.3em;
+  font-weight: 600;
+  color: #2f5a64;
+}
+
+/* Two rings of silver wire through two holes */
+.ring {
+  position: absolute;
+  top: -0.9em;
+  width: 0.95em;
+  height: 2.6em;
+  border: 0.24em solid #9aa3a8;
+  border-radius: 50% / 40%;
+  background: transparent;
+  box-shadow:
+    inset 0.06em 0.06em 0 rgb(255 255 255 / 75%),
+    0.05em 0.08em 0.1em rgb(4 40 50 / 35%);
+  transform: translateZ(0.3em);
+}
+
+.ring::after {
+  content: '';
+  position: absolute;
+  left: -0.1em;
+  bottom: -0.5em;
+  width: 0.66em;
+  height: 0.66em;
+  border-radius: 50%;
+  background: #05303a;
+  box-shadow: inset 0 0.08em 0.1em rgb(0 0 0 / 60%);
+  z-index: -1;
+}
+
+.ring[data-n='0'] {
+  left: 3.4em;
+}
+
+.ring[data-n='1'] {
+  right: 3.4em;
+}
+
+/* The words of the day come in softly, when the browser knows which day it is. */
+.page span {
+  transition: color 0.4s;
+}
+
+.page:not([data-ready]) span {
+  color: transparent;
+}
+
+/* The words typed for a day of the trip, in place of the big number */
+.words {
+  display: grid;
+  align-content: center;
+  gap: 0.5em;
+  width: 100%;
+  padding: 0.4em 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.words b,
+.words span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.words b {
+  font-size: 1.55em;
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.words span {
+  font-size: 1.2em;
+  line-height: 1.25;
+  color: #2f5a64;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* A later day: the old page lifts at its lower edge and goes over the rings. An earlier day: the page comes back the same way. */
+.page[data-move] {
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+
+.page[data-move='away'] {
+  animation: page-away 0.55s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+
+.page[data-move='in'] {
+  animation: page-away 0.55s cubic-bezier(0.25, 0.6, 0.5, 1) reverse backwards;
+}
+
+@keyframes page-away {
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    transform: rotateX(96deg);
+    opacity: 0;
+  }
+}
