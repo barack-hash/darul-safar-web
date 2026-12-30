@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { kindOfFile } from '@/lib/careers/files';
 import { fromOurPages, limiter, reply } from '@/lib/careers/guard';
 import { checkApplication, MAX_CV_BYTES, SHORTEST_MS, type Problem } from '@/lib/careers/rules';
-import { applicationStore } from '@/lib/careers/store';
+import { applicationStore, StoreRefused } from '@/lib/careers/store';
 import { isOpenJob } from '@/lib/jobs';
 
 // Step 2 of an application: check everything, look at the CV that was sent, and save.
@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
     await store.save(id, application, { ticket, kind });
     return reply({ ok: true }, 201);
   } catch (error) {
+    if (error instanceof StoreRefused) return error.problem === 'tooMany' ? reply({ ok: false }, 429) : wrong(error.problem);
     // Only the kind of error: its text can hold a file name or an address.
     console.error(`[careers] not saved: ${error instanceof Error ? error.name : 'unknown'}`);
     return reply({ ok: false }, 502);

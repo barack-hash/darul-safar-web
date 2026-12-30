@@ -1,19 +1,19 @@
 import 'server-only';
 import type { FileKind } from './files';
+import { portalIsSet, portalStore } from './portal-store';
 import { pretendStore } from './pretend-store';
 import type { Application } from './rules';
 
-// The one place that knows where applications are kept. NOT DECIDED YET: today there is only a pretend storage for tests.
+// The one place that knows where applications are kept: in the staff portal (owner's decision, 30 December 2026), or in a pretend storage for tests.
 // Without a storage the form says honestly that it cannot take applications, and offers WhatsApp and phone.
 //
 // The way of a CV: the server gives permission for one upload, the phone sends the file straight to the storage
 // (Vercel refuses large files on the way through a normal route), then the server looks at the file and saves the application.
 //
-// What a real storage must do:
-// - keep CVs private: no public address, opened only by the hiring team after sign-in, with links that stop working after minutes;
-// - accept one upload for each permission, never write over a file, refuse more than MAX_CV_BYTES;
-// - delete uploads that no application belongs to, after one day.
-// If its address is not our own, add exactly that address to `connect-src` in next.config.ts.
+// What the portal does:
+// - keeps CVs private: no public address, opened only by managers after sign-in, with links that stop working after minutes;
+// - accepts one upload for each permission, never writes over a file, refuses more than MAX_CV_BYTES;
+// - deletes uploads that no application belongs to, after one day.
 
 export type UploadPermission = {
   /** Random, impossible to guess. The later request names the file with it. */
@@ -23,19 +23,29 @@ export type UploadPermission = {
   headers: Record<string, string>;
 };
 
+/** The storage said no for a reason that the visitor can do something about. Nothing was saved. */
+export class StoreRefused extends Error {
+  constructor(readonly problem: 'cvLost' | 'cvBig' | 'cvType' | 'tooMany') {
+    super(problem);
+    this.name = 'StoreRefused';
+  }
+}
+
 export interface ApplicationStore {
-  openUpload(): Promise<UploadPermission>;
+  /** `sender`: the visitor's internet address, only for the limit against robots. */
+  openUpload(sender: string): Promise<UploadPermission>;
   /** The whole file. null when it is not there. */
   readUpload(ticket: string): Promise<Uint8Array | null>;
   dropUpload(ticket: string): Promise<void>;
   isSaved(id: string): Promise<boolean>;
-  /** Moves the CV to its last place under a new random name and keeps the application. Throws when anything was not saved. The same id is never saved twice. */
+  /** Keeps the application together with its CV. Throws when anything was not saved. The same id is never saved twice. */
   save(id: string, application: Application, cv: { ticket: string; kind: FileKind }): Promise<void>;
 }
 
 /** null: there is no storage, so no application can be taken. */
 export function applicationStore(): ApplicationStore | null {
   // Never on Vercel, not even by mistake: files there disappear, and somebody would read "received" for nothing.
+  if (process.env.CAREERS_STORE === 'portal') return portalIsSet() ? portalStore : null;
   if (process.env.CAREERS_STORE === 'pretend' && !process.env.VERCEL) return pretendStore;
   return null;
 }

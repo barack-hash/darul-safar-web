@@ -274,7 +274,7 @@ const om: Translations = {
       text: 'Unka yeroo ergitan: maqaa keessan, lakkoofsa bilbilaa keessan fi waan gaafattan, fakkeenyaaf magaalaa, guyyoota, gosa viizaa fi baay’ina imaltootaa.',
       never: 'Marsariitii kana irratti lakkoofsa paaspoortii, garagalcha paaspoortii ykn waraqaa eenyummaa, ykn odeeffannoo baankii gonkumaa hin gaafannu.',
     },
-    jobs: { title: 'Yeroo hojiif iyyattan', text: 'Waan unka irratti barreessitan fi CV keessan ni olkeenya. Qacarrii qofaaf itti fayyadamna.' },
+    jobs: { title: 'Yeroo hojiif iyyattan', text: 'Waan unka irratti barreessitan fi CV keessan ni olkeenya. Qacarrii qofaaf itti fayyadamna, hooggantoota keenya qofatu dubbisuu danda’a.', long: 'Iyyannaa fi CV keessan erga hojiin sun cufamee ji’a 6 booda ni haqna; yoo ture immoo guyyaa ergitanii kaasee ji’a 12 keessatti. Dursinee akka haqnu gaafachuu dandeessu.' },
     why: { title: 'Maaliif', text: 'Deebii isiniif kennuu fi imala keessan irratti isin gargaaruuf.' },
     who: {
       title: 'Eenyutu ilaala',
