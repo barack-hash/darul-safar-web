@@ -5,7 +5,7 @@
 // Under the horizon the sea turns into the white of the page, so the picture has no lower edge.
 // Everything is counted in globe radii from the middle of the globe, so the still picture and the live scene match at every screen size.
 // Colors are written as the screen shows them (no tone curve), so white is exactly white.
-import { mesh, program, fullscreen, FULL, GLSL, V, mix, clamp, ease, track, path, rng } from './gl';
+import { mesh, program, fullscreen, target, FULL, GLSL, V, mix, clamp, ease, track, path, rng } from './gl';
 import { camera, RAY, seaTile, seaRead, noiseTile } from './parts';
 import { createStage } from './stage';
 
@@ -108,6 +108,10 @@ if(uJet.y>0.){// a thin white jet, straight up; at its top the wind takes it and
  float lee=-(x-mid)-(2.+8.*(1.-t)*smoothstep(1.,.35,t)),veil=.7*smoothstep(.25,.8,t)*smoothstep(1.03,.9,t)*exp(-lee*lee/(14.+70.*(1.-t)))*(.5+n)*step(0.,lee+5.);
  float a=clamp(max(jet,veil),0.,1.);m=m*(1.-a)+vec4(mix(vec3(1.),vec3(.74,.83,.91),clamp(veil-jet+.55*smoothstep(-.3,.9,(x-mid)/mix(1.6,3.4,t))*jet,0.,1.)),1.)*a;}
 o=m;}`;
+
+// The soft parts of the picture (sky and sea) are drawn smaller and enlarged here (stage.js, sharp). uK: how much smaller, and the line where sea and sky meet on the canvas and in the small picture:
+// that line stays exactly where it is and as sharp as it is, and neither side runs into the other
+const LARGE = 'uniform sampler2D uT;uniform vec3 uK;void main(){vec2 p=gl_FragCoord.xy;float y=(p.y-uK.y)*uK.x+uK.z;o=texture(uT,vec2(p.x*uK.x,p.y<uK.y?min(y,uK.z-.5):max(y,uK.z+.5))/vec2(textureSize(uT,0)));}';
 
 /** Outlines of the highland, as in the night scene: rows of ambas (flat tops, steep cliffs, slopes of fallen rock). s = 1 at the city. red = height, green = cracks */
 function ambas(gl) {
@@ -247,13 +251,13 @@ o=vec4(mix(vec3(1.),vec3(.74,.82,.90),smoothstep(.2,-.9,x)*.62)*al,al);}`, ['a']
 }
 
 /** options.bare: leave the logo out (for the still pictures: the page lays the logo file over them) */
-export const createDayScene = (canvas, options) => { const link = {}; return (link.api = createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, ...options, link }, setup)); };
+export const createDayScene = (canvas, options) => { const link = {}; return (link.api = createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, sharp: 3.4e6, ...options, link }, setup)); };
 
 async function setup(gl, s) {
   const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), amba = ambas(gl), [logo, addis, jeddah] = await Promise.all([logoMaker(gl, o.logo), ...o.cities.map((u) => cityMaker(gl, u))]), home = logo.home;
-  const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), city = program(gl, FULL, CITY), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}');
+  const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), city = program(gl, FULL, CITY), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}'), large = program(gl, FULL, LARGE);
 
-  let cam, G, eyeSea = [0, 0, 0], view = {};
+  let cam, G, eyeSea = [0, 0, 0], view = {}, low = null;
   // The plane can leave the picture: when the visitor scrolls, it guides them down the page (components/scene/Guide.tsx). While it is away, this scene draws no plane at all, so there is never a second one.
   // give() says where the plane is on the canvas at this moment and lets it go; a flight that is on its way ends calmly (the land goes home, the smoke fades). take() puts the plane back on the globe.
   let away = false, calm = null, last = null;
@@ -289,10 +293,25 @@ async function setup(gl, s) {
       // the plane of the logo is on the globe only at rest. In between it is the plane that flies: the same one
       const landed = !fly && !calm && s.rest >= 0.8;
       const U = { ...cam.u, uSun: V.norm([0, globeY + 4.7 * R, -1]), uMir: s.rtl ? -1 : 1, uXA: l, uXJ: rr, uR: R, uWA: G.land[0] * tall, uRJ: R * J.zj, uJL: G.land[1], uNoise: noise, uTime: T, uLift: lift, uRidge: tall, uGlobe: R * G.globe };
-      wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
-      gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: !away && (landed || calm) ? 1 : 0 }); full(); // when the plane comes back while a cut-short flight is still calming down, it sits on the globe at once
+      wave.draw(full, T); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
       const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age * 0.85) * Math.min(1, age * 6)], i * 4); });
-      gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit, uJoin: s.join || 0 }); full(); gl.disable(gl.SCISSOR_TEST);
+      // Sky and sea, on a picture K times the canvas whose horizon lies at HS (the canvas itself: 1 and hz)
+      const air = (K, HS, W, H) => {
+        const u = { ...U, uC: [cam.cx * K, (cam.cy - hz) * K + HS], uF: cam.f * K, uDisc: [disc[2] > 0 ? disc[0] * K : -9999, (disc[1] - hz) * K + HS] };
+        return (x, y, x1, y1) => { // the part from x, y to x1, y1
+          if (x1 <= x || y1 <= y) return; gl.viewport(0, 0, W, H); if (y1 > HS) { gl.scissor(x, Math.max(y, HS), x1 - x, y1 - Math.max(y, HS)); sky.set({ ...u, uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: !away && (landed || calm) ? 1 : 0 }); full(); } // when the plane comes back while a cut-short flight is still calming down, it sits on the globe at once
+          if (y < HS) { gl.scissor(x, y, x1 - x, Math.min(y1, HS) - y); sea.set({ ...u, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit * K, uJoin: s.join || 0 }); full(); }
+        };
+      };
+      if (s.soft < 1) {
+        // sharp (stage.js): sky and sea are soft things. They are drawn smaller and enlarged; the globe with the logo is then drawn again at the full size of the canvas, and so are the plane and the cities below
+        const K = s.soft, W = Math.ceil(s.w * K), H = Math.ceil(s.h * K) + 1, HS = Math.round(hz * K), g = R * G.globe * cam.f, m = 3 / K;
+        if (!low || low.w !== W || low.h !== H) { if (low) { gl.deleteTexture(low.tex); gl.deleteFramebuffer(low.fb); } low = target(gl, { w: W, h: H }); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, low.fb); air(K, HS, W, H)(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, s.w, s.h); gl.scissor(0, 0, s.w, s.h); large.set({ uT: low.tex, uK: [K, hz, HS] }); full();
+        if (disc[2] > 0) air(1, hz, s.w, s.h)(Math.max(0, Math.floor(disc[0] - 3.5 * g - m)), Math.max(0, Math.floor(disc[1] - 1.4 * g - m)), Math.min(s.w, Math.ceil(disc[0] + 3.5 * g + m)), Math.min(s.h, Math.ceil(disc[1] + 2.2 * g + m)));
+      } else air(1, hz, s.w, s.h)(0, 0, s.w, s.h);
+      gl.disable(gl.SCISSOR_TEST);
       {
         // The plane is drawn once, wherever it is. Places are on the far plane, like the route; mir: the logo is never mirrored, the world of a right-to-left page is
         const mir = s.rtl ? -1 : 1, gr = R * G.globe, at = [mir * home.x * gr, globeY + home.y * gr], nose = [mir * home.nose[0], home.nose[1]], big = FAR * gr * home.len, flat = [0, 0, 1], level = [0, 1, 0.42];
@@ -326,9 +345,15 @@ async function setup(gl, s) {
         // The two cities stand in front of the plane and its smoke: it starts behind the towers of Addis Ababa and comes down behind those of Jeddah, never through a building.
         // Each city grows exactly as its own land does, so every house and tree keeps standing on it
         const ua = G.addis[1] * tall, uj = G.jeddah[1] * R * J.zj;
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, hz, s.w, s.h - hz);
-        city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: addis.tex, uBox: addis.box, uAt: [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], uCut: G.addis.slice(2, 4), uSoft: [G.addis[4] || 10, G.addis[5] || 10], uMist: 1, uJet: [0, 0] }); full();
-        city.set({ uPic: jeddah.tex, uBox: jeddah.box, uAt: [rr - G.jeddah[0] * uj, 0, uj, 0.12], uCut: G.jeddah.slice(2, 4), uSoft: [G.jeddah[4] || 10, G.jeddah[5] || 10], uMist: 0, uJet: [98, 128] }); full(); gl.disable(gl.SCISSOR_TEST);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST);
+        // only the part of the canvas the city stands in is drawn, above the line of the sea
+        const town = (c, shape, at, more) => {
+          const x = [Math.max(c.box[0], shape[2]), Math.min(c.box[0] + c.box[2], shape[3])], q = [0, 1, 2, 3].map((i) => cam.project([(at[0] + x[i & 1] * at[2]) * FAR, (at[1] - (c.box[1] + (i >> 1) * c.box[3]) * at[2]) * FAR, -FAR]));
+          const x0 = Math.max(0, Math.floor(Math.min(...q.map((p) => p[0])) - 2)), x1 = Math.min(s.w, Math.ceil(Math.max(...q.map((p) => p[0])) + 2)), y1 = Math.min(s.h, Math.ceil(Math.max(...q.map((p) => p[1])) + 2)); if (x1 <= x0 || y1 <= hz) return;
+          gl.scissor(x0, hz, x1 - x0, y1 - hz); city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: c.tex, uBox: c.box, uAt: at, uCut: shape.slice(2, 4), uSoft: [shape[4] || 10, shape[5] || 10], ...more }); full();
+        };
+        town(addis, G.addis, [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], { uMist: 1, uJet: [0, 0] });
+        town(jeddah, G.jeddah, [rr - G.jeddah[0] * uj, 0, uj, 0.12], { uMist: 0, uJet: [98, 128] }); gl.disable(gl.SCISSOR_TEST);
       }
       if (f < 1 && !calm && !away) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); veil.set({ uA: 1 - f }); full(); }
       gl.disable(gl.BLEND);

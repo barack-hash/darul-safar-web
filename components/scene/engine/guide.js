@@ -65,7 +65,8 @@ const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // the short way round
  *   the first way to reach the office at the bottom of the page (data-guide="land"): there it lands and stays.
  * Between two stops it flies straight when no word or button lies on that line, else through a free gap.
  * And whatever happens (a fast scroll, a jump, a flight of the top picture that was cut short): where it would lie over a word or a button, the plane and its smoke are not drawn. It fades out and comes back in at the next free place.
- * scene: the live scene of the top picture (it gives the plane away and takes it back). layer: a fixed box over the page that catches no click.
+ * scene: the live scene of the top picture (it gives the plane away and takes it back). layer: a box over the whole page that catches no click. It is part of the page, so the browser itself scrolls the plane together with the page,
+ * also in the moments when this script is late (a phone scrolls the page without waiting for it). The script only adds the flight: where on the page the plane is.
  */
 export async function startGuide(scene, layer) {
   const canvas = document.createElement('canvas'), ring = document.createElement('i'); layer.append(canvas, ring);
@@ -80,11 +81,12 @@ export async function startGuide(scene, layer) {
     const sy = scrollY, vw = document.documentElement.clientWidth, rtl = getComputedStyle(main).direction === 'rtl', to = rtl ? -1 : 1; vh = innerHeight; len = vw < 760 ? 48 : 72;
     const rho = len * 0.62, box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + sy, r.right, r.bottom + sy]; };
     // every word, button and the opening days, as boxes
+    layer.style.height = `${foot ? box(foot)[3] : document.documentElement.scrollHeight}px`; // the box ends with the page and never makes it longer
     walls = []; const add = (r) => r.width > 2 && r.height > 2 && walls.push([r.left, r.top + sy, r.right, r.bottom + sy]), range = document.createRange();
     for (const root of [main, foot]) { if (!root) continue; const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) { if (!n.nodeValue.trim() || n.parentElement.closest('[aria-hidden="true"],.sr-only')) continue; range.selectNodeContents(n); for (const r of range.getClientRects()) add(r); } }
     for (const e of main.querySelectorAll('a.btn,button,[data-office-hours]')) add(e.getBoundingClientRect());
     const free = (x, y) => gap(x, y) >= rho, clear = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (rho * 0.5)) + 1; for (let i = 0; i <= n; i++) if (!free(mix(a.x, b.x, i / n), mix(a.y, b.y, i / n))) return false; return true; };
-    const s = side; side = Math.round(Math.max(len, home.len) * 3.4); if (s !== side) { const d = Math.min(devicePixelRatio || 1, 2); canvas.style.width = canvas.style.height = side + 'px'; canvas.width = canvas.height = Math.round(side * d); }
+    const s = side; side = Math.round(Math.max(len, home.len) * 3.4); if (s !== side) { const d = Math.min(devicePixelRatio || 1, 3); canvas.style.width = canvas.style.height = side + 'px'; canvas.width = canvas.height = Math.round(side * d); }
     const hero = document.querySelector('[data-scene] canvas')?.getBoundingClientRect(); if (!hero) return;
     // a stop is in sight when it is under the top bar and over the bar at the thumb: sight() brings a moment of the scrolling into that range
     const topSafe = (document.querySelector('header')?.getBoundingClientRect().bottom || 0) + len, lowSafe = vh - (document.querySelector('[data-thumb-bar]')?.offsetHeight || 0) - len, sight = (y, v) => Math.min(y - topSafe, Math.max(y - lowSafe, v));
@@ -188,13 +190,13 @@ export async function startGuide(scene, layer) {
     const room = gap(x, y), ok = Math.min(1, Math.max(0, (room - len * 0.5) / (len * 0.12))); alpha = ok < alpha ? Math.max(ok, alpha - dt * 12) : alpha + (ok - alpha) * (1 - Math.exp(-dt * 9)); if (room < len * 0.47) alpha = 0;
     if (moved > 2 || !trail.length) trail.unshift([x, y, now, room > len * 0.4 ? alpha : 0]); trail = trail.filter((t) => now - t[2] < 650).slice(0, MAX);
     const on = (r) => r && x > r[0] && x < r[2] && y > r[1] && y < r[3]; tint = mix(tint, pics.some(on) || on(dark) ? 0 : 1, 0.12); pale = mix(pale, on(dark) ? 1 : 0, 0.14);
-    const sx = x, sY = y - sy, seen = !closed() && alpha > 0.02 && sx > -side / 2 && sx < innerWidth + side / 2 && sY > -side / 2 && sY < vh + side / 2;
+    const sx = x, sY = y - sy, seen = !closed() && alpha > 0.02 && sx > -side / 2 && sx < innerWidth + side / 2 && sY > -side / 2 - vh / 2 && sY < vh * 1.5 + side / 2; // also a little outside the screen: the page may be further than this script knows
     show(seen);
-    if (seen) { canvas.style.opacity = alpha.toFixed(2); canvas.style.transform = `translate3d(${(sx - side / 2).toFixed(1)}px,${(sY - side / 2).toFixed(1)}px,0)`; art.draw({ len: size, angle: nose, bank, flat, pale, color: [mix(1, 0.74, tint), mix(1, 0.83, tint), mix(1, 0.9, tint)], trail: trail.map((t) => [t[0] - x, t[1] - y, (1 - (now - t[2]) / 650) * (1 - flat) * t[3]]) }); }
+    if (seen) { canvas.style.opacity = alpha.toFixed(2); canvas.style.transform = `translate3d(${(x - side / 2).toFixed(1)}px,${(y - side / 2).toFixed(1)}px,0)`; art.draw({ len: size, angle: nose, bank, flat, pale, color: [mix(1, 0.74, tint), mix(1, 0.83, tint), mix(1, 0.9, tint)], trail: trail.map((t) => [t[0] - x, t[1] - y, (1 - (now - t[2]) / 650) * (1 - flat) * t[3]]) }); }
     was = { x, y, sy }; answer(x, y, seen && alpha > 0.6 && sY > 0 && sY < vh);
     // it comes down at the pin: the pin gives one soft ring
-    const here = nodes.find((n) => n.pin); if (here && pin && before < here.s && q >= here.s && seen) { rings = now + 1500; ring.removeAttribute('data-on'); void ring.offsetWidth; ring.setAttribute('data-on', ''); }
-    if (rings) { if (now > rings) { rings = 0; ring.removeAttribute('data-on'); } else ring.style.transform = `translate3d(${pin.x.toFixed(1)}px,${(pin.y - sy).toFixed(1)}px,0)`; }
+    const here = nodes.find((n) => n.pin); if (here && pin && before < here.s && q >= here.s && seen) { rings = now + 1500; ring.removeAttribute('data-on'); void ring.offsetWidth; ring.style.transform = `translate3d(${pin.x.toFixed(1)}px,${pin.y.toFixed(1)}px,0)`; ring.setAttribute('data-on', ''); }
+    if (rings && now > rings) { rings = 0; ring.removeAttribute('data-on'); }
     // back on the globe: the top picture has its plane again
     if (sy <= 2 && Math.abs(sy - q) < 0.5 && !hop && !from && trail.length < 2) { out = false; show(false); scene.state.plane.take(); answer(0, 0, false); return; }
     if (Math.abs(sy - q) > 0.01 || hop || from || rings || trail.length > 1 || Math.abs(bank) > 0.01 || Math.abs(ok - alpha) > 0.01 || lost) raf = requestAnimationFrame(frame); else canvas.dataset.waits = q >= end.s && end.land !== undefined ? 'landed' : '1';

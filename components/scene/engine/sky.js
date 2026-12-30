@@ -65,8 +65,8 @@ export async function startSky(layer, hero, form) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl || !main) return () => {};
   const n = navigator, phone = matchMedia('(pointer: coarse)').matches, hide = () => { canvas.style.visibility = 'hidden'; };
-  // on a weak phone the clouds drift in fewer pictures a second
-  let lazy = phone && ((n.deviceMemory || 8) <= 4 || (n.hardwareConcurrency || 8) <= 4);
+  // on a weak phone the clouds drift in fewer pictures a second. Not by the number of cores: every iPhone says 4
+  let lazy = phone && (n.deviceMemory || 8) <= 4;
   let full, art, noise, map, px = 3, W = 1, H = 1, cw = 1, ch = 1, view = [0, 0, 1], pale = [0, 0, 0, 0.6], low = [1e6, 0.82], calm = [], drift = 0, ys = scrollY, on = 0, sy = scrollY, last = 0, raf = 0, timer = 0, dead = false, slow = 0, count = 0, skip = 0;
   try {
     full = fullscreen(gl); const tile = target(gl, { w: 256, h: 256, mip: true, repeat: true }), make = program(gl, FULL, NOISE); art = program(gl, FULL, SKY); await compiled(gl);
@@ -101,8 +101,8 @@ export async function startSky(layer, hero, form) {
     // only drifting: every second picture is enough, on a weak phone every fourth
     if (still && last && ++skip < (lazy ? 4 : 2)) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
-    // too slow for this device: first fewer pictures; if that is not enough, it goes and the still picture is back
-    if (last && !skip) { count++; if (now - last > 30) slow++; if (count >= 150) { if (slow > 45) { if (lazy) return stop(); lazy = true; } count = slow = 0; } }
+    // too slow for this device: first fewer pictures; if that is not enough, it goes and the still picture is back. (30 pictures a second are not slow: a phone that saves power shows no more.)
+    if (last && !skip) { count++; if (now - last > 42) slow++; if (count >= 150) { if (slow > 45) { if (lazy) return stop(); lazy = true; } count = slow = 0; } }
     last = now; sy = y; skip = 0;
     ys += (y - ys) * (1 - Math.exp(-dt * 6)); if (Math.abs(y - ys) < 0.3) ys = y; drift += dt;
     // it comes in softly, and the photo gives way step by step: nothing jumps
