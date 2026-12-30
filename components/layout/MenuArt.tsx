@@ -1,11 +1,11 @@
 import { LogoMark } from '@/components/brand/LogoMark';
-import type { PageKey } from './pages';
+import type { MenuKey } from './pages';
 
 /**
  * The small things of the menu on a phone, one for each page. They are the things the pages themselves show, drawn small and simple so they stay clear at 40 px:
- * the winged globe, the boarding pass, the passport, the stone arch and the two coins. Drawings only: nothing here moves or loads.
+ * the winged globe, the boarding pass, the passport, the stone arch, the two coins and, for Careers, a briefcase. Drawings only: nothing here moves or loads.
  */
-export function MenuArt({ page }: { page: PageKey }) {
+export function MenuArt({ page }: { page: MenuKey }) {
   if (page === 'home') return <LogoMark variant="small" size={30} className="text-green" />;
   return (
     <svg aria-hidden viewBox="0 0 40 40" width="40" height="40">
@@ -51,6 +51,23 @@ export function MenuArt({ page }: { page: PageKey }) {
           <path d="M12 35.5V21.4c0-5.3 3.4-9.6 8-10.9 4.6 1.3 8 5.6 8 10.9v14.1" fill="none" stroke="#b8ab94" strokeWidth="1.1" />
           <path d="M14.4 35.5V21.6c0-3.9 2.3-7.1 5.6-8.4" fill="none" stroke="#fff" strokeWidth=".9" opacity=".9" />
           <path d="M3.5 35.5h33" stroke="#b8ab94" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+      ) : page === 'careers' ? (
+        // a briefcase for Careers: dark handle, teal leather, a white seam and lock
+        <g transform="rotate(-5 20 20)">
+          <defs>
+            <linearGradient id="menu-case" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#2f9fb0" />
+              <stop offset="1" stopColor="#005a68" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="12.5" width="32" height="22" rx="3.4" fill="#043440" opacity=".14" transform="translate(.4 1.7)" />
+          <path d="M14.4 12.5V9.4a2.6 2.6 0 0 1 2.6-2.6h6a2.6 2.6 0 0 1 2.6 2.6v3.1" fill="none" stroke="#043440" strokeWidth="2.4" />
+          <rect x="4" y="12.2" width="32" height="22" rx="3.4" fill="url(#menu-case)" />
+          <path d="M4 15.6a3.4 3.4 0 0 1 3.4-3.4h25.2a3.4 3.4 0 0 1 3.4 3.4v5.2C31.3 23.6 25.8 25 20 25S8.7 23.6 4 20.8z" fill="#043440" opacity=".3" />
+          <path d="M4.6 20.9C9.2 23.5 14.4 24.8 20 24.8s10.8-1.3 15.4-3.9" fill="none" stroke="#fff" strokeWidth="1" opacity=".85" />
+          <rect x="17" y="21.8" width="6" height="6" rx="1.5" fill="#fff" stroke="#043440" strokeWidth=".7" />
+          <path d="M20 24v1.7" stroke="#00788a" strokeWidth="1.3" strokeLinecap="round" />
         </g>
       ) : (
         // the two coins of the Tools page: the silver one behind, the teal one in front

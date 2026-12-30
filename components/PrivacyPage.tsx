@@ -3,6 +3,7 @@
 // DRAFT, NOT YET APPROVED. Waiting for the owner's answers and a legal review before the website goes live:
 //   1. Who exactly can read a request: all staff, or only some of them?
 //   2. How long are requests kept? Today nothing is removed by itself, so the text says "until we delete it".
+//      Job applications are different: the portal deletes them by itself (owner, 30 December 2026).
 //   3. Are the numbers ever used for news or offers? The text does not mention it, so it must not happen.
 //   4. Who answers a request to delete, and how fast?
 //   5. Must the page name the companies that run the website and the staff system, and the legal name of the agency?
@@ -16,6 +17,7 @@ export default function PrivacyPage() {
   const text = t.privacy;
   const parts = [
     { title: text.what.title, words: [text.what.text, text.what.never] },
+    { title: text.jobs.title, words: [text.jobs.text, text.jobs.email, text.jobs.long] },
     { title: text.why.title, words: [text.why.text] },
     { title: text.who.title, words: [text.who.text, text.who.whatsapp] },
     { title: text.long.title, words: [text.long.text] },

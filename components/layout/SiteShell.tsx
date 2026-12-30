@@ -8,7 +8,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { WhitePlane } from './MenuArt';
 import { MobileMenu } from './MobileMenu';
-import { pageOf, serviceOf } from './pages';
+import { menuPageOf, pageOf, serviceOf } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { ThumbBar } from './ThumbBar';
 import { usePageChange } from './travel';
@@ -144,7 +144,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         {SHELL_TEXTS[lang].skip}
       </a>
       <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} words={[t.hero.cta, t.flights.send, t.visas.send]} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
-      {menuOpen || (menuShown && menuOn === null) ? <MobileMenu current={current} open={menuOpen} onClose={closeMenu} onEscape={escapeMenu} word={mainWord} onPress={pressInMenu} /> : null}
+      {menuOpen || (menuShown && menuOn === null) ? <MobileMenu current={menuPageOf(pathname)} open={menuOpen} onClose={closeMenu} onEscape={escapeMenu} word={mainWord} onPress={pressInMenu} /> : null}
       {/* While the menu is open, the keyboard stays in the menu and the bar above it. */}
       <main id="main" inert={menuOpen} className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
         {children}
@@ -152,7 +152,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <div inert={menuOpen}>
         <Footer />
       </div>
-      <ThumbBar word={mainWord} away={formSeen || menuOpen} onPress={mainPress} />
+      <ThumbBar word={mainWord} away={formSeen || menuOpen || /^\/careers(\/|$)/.test(pathname)} onPress={mainPress} />
       {/* The white plane that crosses the top of a new page once (travel.ts). It is only seen during a page change. */}
       <div id="go-plane" aria-hidden className="go-plane">
         <span>

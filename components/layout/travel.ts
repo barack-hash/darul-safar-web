@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect } from 'react';
+import { menuPageOf } from './pages';
 
 /**
  * A smooth change from one page to the next, with the browser's own View Transitions (no package). The styles are at the end of app/globals.css.
@@ -17,7 +18,7 @@ import { useEffect, useLayoutEffect } from 'react';
  * - A second tap wins at once. While the pictures of a change lie over the page, the browser gives every tap to the page as a whole: the movement ends there and then, and the tap is passed on to what lies under it.
  * - Back and Forward are never touched: the browser and Next.js change the page and find the old place by themselves. Only after that the new page comes in softly,
  *   and a picture that had grown goes back into its small place. (Holding the old page still on Back would mean taking the scroll memory away from the browser.)
- * - Only between the pages of the menu and Privacy. The cards (/tap, /card) and the error pages change the plain way.
+ * - Only between the main pages and Privacy; to and from Careers with a tap in the menu, and Back from there. The cards (/tap, /card) and the error pages change the plain way.
  * - Without View Transitions, and for a visitor who asked for less motion, the pages change as before.
  */
 type Way = 'grow' | 'plane';
@@ -28,6 +29,8 @@ const PAGES = ['/', '/ticketing', '/visas', '/pilgrimage', '/tools', '/privacy']
 /** The pages that start with a sky, where the plane can cross. Home has its own plane, on the logo; the hall of the Umrah page and the table of the Visas page are no place for one. */
 const SKY = ['/ticketing', '/tools'];
 const pair = (a: string, b: string) => a !== b && PAGES.includes(a) && PAGES.includes(b);
+/** In the menu Careers changes as the other rows do. Elsewhere its links change the plain way. */
+const menuPair = (a: string, b: string) => a !== b && menuPageOf(b) !== null && (PAGES.includes(a) || menuPageOf(a) !== null);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SOFT = 'cubic-bezier(.3,.6,.2,1)';
 
@@ -126,8 +129,10 @@ function change(router: ReturnType<typeof useRouter>, href: string, wanted: Way,
 function arrive(path: string) {
   const from = left;
   left = null;
-  if (!from || performance.now() - from.t > 1000 || calm() || !pair(from.path, path) || !document.body.animate) return;
-  const undo = last?.from === path && last.to === from.path, way = undo ? last!.way : 'plane';
+  if (!from || performance.now() - from.t > 1000 || calm() || !document.body.animate) return;
+  const undo = last?.from === path && last.to === from.path;
+  if (!undo && !pair(from.path, path)) return;
+  const way = undo ? last!.way : 'plane';
   // one frame later the browser has put the page back where it was
   requestAnimationFrame(() => {
     const main = document.getElementById('main');
@@ -178,7 +183,7 @@ export function usePageChange(pathname: string) {
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       // a link with a question mark goes its own way, except the links to one tool (/tools?tool=money): they change the page as the menu does, and the Tools page goes to the tool
       if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin || link.hash || (link.search && !/^\?tool=\w+$/.test(link.search))) return;
-      const to = clean(link.pathname), menu = link.closest('#site-menu'), smooth = 'startViewTransition' in document && pair(shown, to), href = link.pathname + link.search;
+      const to = clean(link.pathname), menu = link.closest('#site-menu'), smooth = 'startViewTransition' in document && (menu ? menuPair : pair)(shown, to), href = link.pathname + link.search;
       running?.skipTransition(); // a second tap wins at once
       if (to === shown || (!smooth && !menu)) return;
       event.preventDefault();

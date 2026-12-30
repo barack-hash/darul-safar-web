@@ -276,8 +276,9 @@ const en = {
     what: {
       title: 'What we save',
       text: 'When you send a form: your name, your phone number and what you ask for, such as the city, the days, the kind of visa and the number of travelers.',
-      never: 'We never ask for passport numbers, documents or bank details on this website.',
+      never: 'We never ask for passport numbers, copies of your passport or ID, or bank details on this website.',
     },
+    jobs: { title: 'When you apply for a job', text: 'We save what you write in the form and your CV. We use them only for hiring, and only our managers can read them.', email: 'We send a confirmation of your application to your email address.', long: 'We delete your application and your CV 6 months after the job closes, and at the latest 12 months after you sent them. You can ask us to delete them earlier.' },
     why: { title: 'Why', text: 'So that we can answer you and help with your trip.' },
     who: {
       title: 'Who sees it',
@@ -287,7 +288,7 @@ const en = {
     long: { title: 'How long', text: 'Your request stays in our staff system until we delete it. You can ask us to delete it at any time.' },
     remove: { title: 'How to ask us to delete it', text: 'Write to us on WhatsApp or call us. Tell us the name and phone number you used.', message: 'Salam Darul Safar, please delete the details I sent from your website.', button: 'Ask us to delete my details' },
     phone: { title: 'What stays on your own phone', text: 'Your language, your packing list and your travel plans stay in your browser. So does a form you have not sent yet, and a small page that is shown when there is no internet. We do not see them.' },
-    updated: 'Last changed: 26 December 2026',
+    updated: 'Last changed: 30 December 2026',
   },
 
   cities: {

@@ -39,7 +39,7 @@ export function StatusHelpers() {
       if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (link.origin !== window.location.origin || (link.target && link.target !== '_self') || link.pathname === window.location.pathname) return;
       // Only real pages of the site. A download such as "Save contact" never leaves the page, so the sign would stay.
-      if (!pageOf(link.pathname) && link.pathname !== '/privacy') return;
+      if (!pageOf(link.pathname) && link.pathname !== '/privacy' && !link.closest('#site-menu')) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setWaiting(true), 600);
     };

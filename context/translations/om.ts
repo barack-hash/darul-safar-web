@@ -272,8 +272,9 @@ const om: Translations = {
     what: {
       title: 'Maal olkeenya',
       text: 'Unka yeroo ergitan: maqaa keessan, lakkoofsa bilbilaa keessan fi waan gaafattan, fakkeenyaaf magaalaa, guyyoota, gosa viizaa fi baay’ina imaltootaa.',
-      never: 'Marsariitii kana irratti lakkoofsa paaspoortii, sanadoota ykn odeeffannoo baankii gonkumaa hin gaafannu.',
+      never: 'Marsariitii kana irratti lakkoofsa paaspoortii, garagalcha paaspoortii ykn waraqaa eenyummaa, ykn odeeffannoo baankii gonkumaa hin gaafannu.',
     },
+    jobs: { title: 'Yeroo hojiif iyyattan', text: 'Waan unka irratti barreessitan fi CV keessan ni olkeenya. Qacarrii qofaaf itti fayyadamna, hooggantoota keenya qofatu dubbisuu danda’a.', email: 'Mirkaneessa iyyannaa keessanii gara teessoo imeelii keessaniitti ni ergina.', long: 'Iyyannaa fi CV keessan erga hojiin sun cufamee ji’a 6 booda ni haqna; yoo ture immoo guyyaa ergitanii kaasee ji’a 12 keessatti. Dursinee akka haqnu gaafachuu dandeessu.' },
     why: { title: 'Maaliif', text: 'Deebii isiniif kennuu fi imala keessan irratti isin gargaaruuf.' },
     who: {
       title: 'Eenyutu ilaala',
@@ -283,7 +284,7 @@ const om: Translations = {
     long: { title: 'Yeroo hammamiif', text: 'Gaaffiin keessan hanga nuti haqnutti sirna keenya keessa tura. Yeroo kamiyyuu akka haqnu nu gaafachuu dandeessu.' },
     remove: { title: 'Akka haqamu akkamitti gaafattu', text: 'WhatsApp irratti nuuf barreessaa ykn bilbilaa. Maqaa fi lakkoofsa bilbilaa fayyadamtan nutti himaa.', message: 'Salaam Darul Safar, maaloo odeeffannoo marsariitii keessan irraa erge naaf haqaa.', button: 'Odeeffannoon koo akka haqamu gaafadhu' },
     phone: { title: 'Bilbila keessan irra kan turu', text: 'Afaan keessan, tarreen meeshaa keessanii fi karoorri imala keessanii biraawzara keessan keessa tura. Unki hin erginis, fuulli xiqqaan yeroo interneetiin hin jirre mul’atus akkasuma. Nuti hin arginu.' },
-    updated: 'Dhumarra kan jijjiirame: Muddee 26, 2026',
+    updated: 'Dhumarra kan jijjiirame: Muddee 30, 2026',
   },
 
   cities: {

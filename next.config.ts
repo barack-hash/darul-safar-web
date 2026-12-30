@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 31
   },
   async headers() {
+    // The careers form sends CVs straight to the staff portal's private file store: this one address, only when it is switched on.
+    const files = process.env.CAREERS_STORE === 'portal' ? process.env.CAREERS_FILES_ORIGIN?.trim() : undefined;
+    const cvStore = files && URL.canParse(files) ? ` ${new URL(files).origin}` : '';
     // Content-Security-Policy is only sent in production; the dev server needs looser rules.
     const csp = [
       "default-src 'self'",
@@ -25,7 +28,7 @@ const nextConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
       "img-src 'self' data: blob:",
-      "connect-src 'self'",
+      `connect-src 'self'${cvStore}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
