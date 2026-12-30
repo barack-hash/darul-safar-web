@@ -7,12 +7,12 @@ import { useLanguage } from '@/context/LanguageContext';
 import { PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 import { MenuArt, WhitePlane } from './MenuArt';
 import css from './menu.module.css';
-import { PAGES, type PageKey } from './pages';
+import { MENU, type MenuKey } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 type MobileMenuProps = {
-  current: PageKey | null;
+  current: MenuKey | null;
   /** false for the short moment in which the card folds away again */
   open: boolean;
   onClose: () => void;
@@ -31,7 +31,7 @@ export function MobileMenu({ current, open, onClose, onEscape, word, onPress }: 
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
   const card = useRef<HTMLDivElement>(null);
-  const here = PAGES.findIndex((page) => page.key === current);
+  const here = MENU.findIndex((page) => page.key === current);
   const [to, setTo] = useState<number | null>(null);
   // A slow page: the card closes after a third of a second, before the sign "One moment…" comes (StatusHelpers, 0.6 s). A page that is there leaves with the menu anyway.
   const slow = useRef(0);
@@ -64,7 +64,7 @@ export function MobileMenu({ current, open, onClose, onEscape, word, onPress }: 
       <div ref={card} id="site-menu" data-plane={here < 0 ? undefined : ''} className={css.card} data-open={open}>
         <nav aria-label={text.openMenu}>
           <ul className={css.rows}>
-            {PAGES.map(({ key, href }, i) => (
+            {MENU.map(({ key, href }, i) => (
               <li key={key}>
                 <Link
                   href={href}
@@ -82,7 +82,7 @@ export function MobileMenu({ current, open, onClose, onEscape, word, onPress }: 
                   <span className={css.art}>
                     <MenuArt page={key} />
                   </span>
-                  {t.nav[key]}
+                  {key === 'careers' ? text.careers : t.nav[key]}
                 </Link>
               </li>
             ))}

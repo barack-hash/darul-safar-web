@@ -19,6 +19,15 @@ export function pageOf(pathname: string): PageKey | null {
   return PAGES.find((page) => page.href === path)?.key ?? null;
 }
 
+/** The rows of the menu on a phone. Careers is one of them, but not one of PAGES: it has no picture at the top and no place in the desktop bar. */
+export type MenuKey = PageKey | 'careers';
+export const MENU: readonly { key: MenuKey; href: string }[] = [...PAGES, { key: 'careers', href: '/careers' }];
+
+/** The row of the page the visitor is on. The page of one job belongs to Careers. */
+export function menuPageOf(pathname: string): MenuKey | null {
+  return /^\/careers(\/|$)/.test(pathname) ? 'careers' : pageOf(pathname);
+}
+
 export function serviceOf(page: PageKey | null): BookNowServiceName {
   return page === 'visas' ? 'Visa' : page === 'pilgrimage' ? 'Pilgrimage' : 'Flight';
 }

@@ -77,7 +77,7 @@ export function checkApplication(raw: Partial<Record<keyof ApplicationDraft, unk
   if (!name || name.length > LONGEST.name) problems.push('name');
   if (!isValidPhone(phone)) problems.push('phone');
   if (telegram === null) problems.push('telegram');
-  if (email && (email.length > LONGEST.email || !isEmail(email))) problems.push('email');
+  if (email.length > LONGEST.email || !isEmail(email)) problems.push('email');
   if (!area || area.length > LONGEST.area) problems.push('area');
   if (!/^[a-z0-9-]{1,60}$/.test(role)) problems.push('role');
   if (!EDUCATION.includes(raw.education as Education)) problems.push('education');

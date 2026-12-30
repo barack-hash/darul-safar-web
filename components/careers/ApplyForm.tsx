@@ -74,6 +74,7 @@ export default function ApplyForm({ jobs, role, takes }: Props) {
           </span>
           <h2 className="h-section mt-4">{words.received.title}</h2>
           <p className="mt-2 max-w-read text-lead text-ink-2">{words.received.text}</p>
+          <p className="mt-3 max-w-read text-ink-2">{words.received.email}</p>
         </div>
         <Link href="/" className="btn btn-line mt-6">
           {words.received.home}
@@ -153,7 +154,7 @@ export default function ApplyForm({ jobs, role, takes }: Props) {
           <TextField id="job-name" label={text.name} icon={UserRound} autoComplete="name" maxLength={LONGEST.name} value={draft.name} onChange={set('name')} error={wrong('name')} />
           <TextField id="job-phone" label={text.phone} icon={Phone} type="tel" inputMode="tel" autoComplete="tel" ltr placeholder="+251 9.. ... ..." maxLength={LONGEST.phone} value={draft.phone} onChange={set('phone')} error={wrong('phone')} />
           <TextField id="job-telegram" label={text.telegram} icon={Send} optional ltr autoCapitalize="none" autoComplete="off" placeholder="@" maxLength={LONGEST.telegram} value={draft.telegram} onChange={set('telegram')} error={wrong('telegram')} />
-          <TextField id="job-email" label={text.email} icon={AtSign} optional type="email" inputMode="email" autoComplete="email" ltr maxLength={LONGEST.email} value={draft.email} onChange={set('email')} error={wrong('email')} />
+          <TextField id="job-email" label={text.email} under={text.emailUse} icon={AtSign} type="email" inputMode="email" autoComplete="email" ltr maxLength={LONGEST.email} value={draft.email} onChange={set('email')} error={wrong('email')} />
           <TextField id="job-area" label={text.area} hint={text.areaHint} icon={House} maxLength={LONGEST.area} value={draft.area} onChange={set('area')} error={wrong('area')} />
         </Part>
 

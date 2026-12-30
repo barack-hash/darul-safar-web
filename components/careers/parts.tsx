@@ -30,13 +30,13 @@ export function OtherWays({ message, quiet = false }: { message: string; quiet?:
   );
 }
 
-type FieldProps = { id: string; label: string; icon: LucideIcon; optional?: boolean; hint?: string; error?: string };
+type FieldProps = { id: string; label: string; icon: LucideIcon; optional?: boolean; hint?: string; /** One line below the field. */ under?: string; error?: string };
 type FieldAria = { id: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined; className: string };
 
 /** Label, hint, the field itself and what is wrong with it. */
-export function Field({ id, label, icon: Icon, optional, hint, error, children }: FieldProps & { children: (aria: FieldAria) => ReactNode }) {
+export function Field({ id, label, icon: Icon, optional, hint, under, error, children }: FieldProps & { children: (aria: FieldAria) => ReactNode }) {
   const text = CAREERS_TEXTS[useLanguage().lang].form;
-  const about = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ');
+  const about = [hint ? `${id}-hint` : '', under ? `${id}-under` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ');
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="label">
@@ -54,6 +54,11 @@ export function Field({ id, label, icon: Icon, optional, hint, error, children }
         </p>
       ) : null}
       {children({ id, 'aria-invalid': !!error, 'aria-describedby': about || undefined, className: 'field' })}
+      {under ? (
+        <p id={`${id}-under`} className="mt-2 text-small text-ink-2">
+          {under}
+        </p>
+      ) : null}
       <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   );
@@ -64,9 +69,9 @@ type TextProps = FieldProps & { value: string; onChange: (value: string) => void
     'type' | 'autoComplete' | 'inputMode' | 'placeholder' | 'autoCapitalize'
   >;
 
-export function TextField({ id, label, icon, optional, hint, error, value, onChange, ltr, ...input }: TextProps) {
+export function TextField({ id, label, icon, optional, hint, under, error, value, onChange, ltr, ...input }: TextProps) {
   return (
-    <Field {...{ id, label, icon, optional, hint, error }}>
+    <Field {...{ id, label, icon, optional, hint, under, error }}>
       {(aria) => <input type="text" {...input} {...aria} dir={ltr ? 'ltr' : undefined} spellCheck={ltr ? false : undefined} className={`field placeholder:text-muted ${ltr ? 'rtl:text-right' : ''}`} value={value} onChange={(event) => onChange(event.target.value)} />}
     </Field>
   );

@@ -27,6 +27,7 @@ type CareersTexts = {
     phone: string;
     telegram: string;
     email: string;
+    emailUse: string;
     area: string;
     areaHint: string;
     role: string;
@@ -53,7 +54,7 @@ type CareersTexts = {
   };
   errors: Record<Problem, string>;
   failed: { title: string; text: string; again: string };
-  received: { title: string; text: string; home: string };
+  received: { title: string; text: string; /** It is not sent yet when this is read, so never say that it was. */ email: string; home: string };
 };
 
 /** Words of the Careers pages. Drafts: the owner approves all public wording. The words of each job are in lib/jobs.ts. */
@@ -83,6 +84,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       phone: 'Phone number',
       telegram: 'Telegram username',
       email: 'Email',
+      emailUse: 'We will send a confirmation to this address.',
       area: 'Where do you live?',
       areaHint: 'Your part of the city, or your town.',
       role: 'Job',
@@ -124,7 +126,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       cvLost: 'Your CV did not arrive. Press send again.',
     },
     failed: { title: 'Your application was not sent', text: 'What you wrote is still here. Check your internet and send it again, or reach us another way.', again: 'Send again' },
-    received: { title: 'We received your application', text: 'Thank you. Our team will read it. If we want to talk with you, we will contact you.', home: 'Go to the home page' },
+    received: { title: 'We received your application', text: 'Thank you. Our team will read it. If we want to talk with you, we will contact you.', email: 'A confirmation is coming to your email. It may take a few minutes. If you do not see it, look in your spam folder too.', home: 'Go to the home page' },
   },
 
   am: {
@@ -152,6 +154,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       phone: 'ስልክ ቁጥር',
       telegram: 'የቴሌግራም ስም (username)',
       email: 'ኢሜይል',
+      emailUse: 'ማረጋገጫ ወደዚህ አድራሻ እንልካለን።',
       area: 'የት ይኖራሉ?',
       areaHint: 'ሰፈርዎ ወይም ከተማዎ።',
       role: 'ስራ',
@@ -193,7 +196,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       cvLost: 'ሲቪዎ አልደረሰንም። እንደገና «ላክ» የሚለውን ይጫኑ።',
     },
     failed: { title: 'ማመልከቻዎ አልተላከም', text: 'የጻፉት አሁንም እዚህ አለ። ኢንተርኔትዎን ያረጋግጡና እንደገና ይላኩ፤ ወይም በሌላ መንገድ ያግኙን።', again: 'እንደገና ላክ' },
-    received: { title: 'ማመልከቻዎ ደርሶናል', text: 'እናመሰግናለን። ቡድናችን ያነበዋል። ልናነጋግርዎ ከፈለግን እናገኝዎታለን።', home: 'ወደ ዋናው ገጽ ይሂዱ' },
+    received: { title: 'ማመልከቻዎ ደርሶናል', text: 'እናመሰግናለን። ቡድናችን ያነበዋል። ልናነጋግርዎ ከፈለግን እናገኝዎታለን።', email: 'ማረጋገጫ በኢሜይልዎ ይመጣል። ጥቂት ደቂቃዎች ሊወስድ ይችላል። ካላዩት በስፓም (spam) ፎልደር ውስጥም ይመልከቱ።', home: 'ወደ ዋናው ገጽ ይሂዱ' },
   },
 
   om: {
@@ -221,6 +224,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       phone: 'Lakkoofsa bilbilaa',
       telegram: 'Maqaa Telegram (username)',
       email: 'Imeelii',
+      emailUse: 'Mirkaneessa gara teessoo kanaatti ni ergina.',
       area: 'Eessa jiraattu?',
       areaHint: 'Naannoo keessan yookaan magaalaa keessan.',
       role: 'Hojii',
@@ -262,7 +266,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       cvLost: 'CV keessan nu hin geenye. Irra deebi’aatii “ergi” tuqaa.',
     },
     failed: { title: 'Iyyannoon keessan hin ergamne', text: 'Wanti barreessitan ammas as jira. Interneetii keessan ilaalaatii irra deebi’aa ergaa, yookaan karaa biraa nu qunnamaa.', again: 'Irra deebi’ii ergi' },
-    received: { title: 'Iyyannoon keessan nu gaheera', text: 'Galatoomaa. Gareen keenya ni dubbisa. Yoo isin haasofsiisuu barbaanne isin qunnamna.', home: 'Gara fuula jalqabaa deemaa' },
+    received: { title: 'Iyyannoon keessan nu gaheera', text: 'Galatoomaa. Gareen keenya ni dubbisa. Yoo isin haasofsiisuu barbaanne isin qunnamna.', email: 'Mirkaneessi imeelii keessaniin ni dhufa. Daqiiqaa muraasa fudhachuu danda’a. Yoo argachuu baattan, galmee spam keessas ilaalaa.', home: 'Gara fuula jalqabaa deemaa' },
   },
 
   ar: {
@@ -290,6 +294,7 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       phone: 'رقم الهاتف',
       telegram: 'اسم المستخدم في تيليجرام',
       email: 'البريد الإلكتروني',
+      emailUse: 'سنرسل تأكيدًا إلى هذا العنوان.',
       area: 'أين تسكن؟',
       areaHint: 'الحي أو المدينة.',
       role: 'الوظيفة',
@@ -331,6 +336,6 @@ export const CAREERS_TEXTS: Record<Lang, CareersTexts> = {
       cvLost: 'لم تصل سيرتك الذاتية. اضغط إرسال مرة أخرى.',
     },
     failed: { title: 'لم يُرسل طلبك', text: 'ما كتبته ما زال هنا. تحقق من الإنترنت وأرسله مرة أخرى، أو تواصل معنا بطريقة أخرى.', again: 'أرسل مرة أخرى' },
-    received: { title: 'وصلنا طلبك', text: 'شكرًا لك. سيقرؤه فريقنا، وإذا أردنا التحدث معك فسنتواصل معك.', home: 'اذهب إلى الصفحة الرئيسية' },
+    received: { title: 'وصلنا طلبك', text: 'شكرًا لك. سيقرؤه فريقنا، وإذا أردنا التحدث معك فسنتواصل معك.', email: 'سيصلك تأكيد على بريدك الإلكتروني. قد يستغرق ذلك بضع دقائق. إذا لم تجده، فابحث أيضًا في مجلد الرسائل غير المرغوب فيها (spam).', home: 'اذهب إلى الصفحة الرئيسية' },
   },
 };
