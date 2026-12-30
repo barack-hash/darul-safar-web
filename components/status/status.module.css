@@ -17,7 +17,7 @@
   width: 9rem;
   margin: 0 auto;
   overflow: hidden;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 1px, transparent 1.6px) 0 50% / 9px 4px repeat-x;
+  background: radial-gradient(circle, rgb(0 120 138 / 0.4) 1px, transparent 1.6px) 0 50% / 9px 4px repeat-x;
 }
 
 .sky svg {

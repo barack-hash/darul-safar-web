@@ -5,7 +5,7 @@
 // Under the horizon the sea turns into the white of the page, so the picture has no lower edge.
 // Everything is counted in globe radii from the middle of the globe, so the still picture and the live scene match at every screen size.
 // Colors are written as the screen shows them (no tone curve), so white is exactly white.
-import { mesh, program, fullscreen, FULL, GLSL, V, mix, clamp, ease, track, path, rng } from './gl';
+import { mesh, program, fullscreen, target, FULL, GLSL, V, mix, clamp, ease, track, path, rng } from './gl';
 import { camera, RAY, seaTile, seaRead, noiseTile } from './parts';
 import { createStage } from './stage';
 
@@ -13,13 +13,13 @@ const FAR = 1000; // sky things sit on a plane this far away; X, Y below are pla
 /** The compositions. One radius is the size the moon has at night; by day the globe is smaller (globe), so the logo is quieter and has room under the menu.
     The two cities stand far apart, each on its own land, with open sea between them under the logo: from, to = how far Addis Ababa and Jeddah stand from the globe at rest.
     land = [how wide the Ethiopian land is, counted from the city to where it ends in the sea (0.75 of this), where the sand of Arabia begins, counted from Jeddah], in radii.
-    addis, jeddah = [which point of the city drawing stands at the city's place, size of one unit of the drawing in radii, the part of the drawing that is shown, from and to]:
-    a phone shows a narrower part of each city, not smaller towers. low = where the sea starts to turn white and where it is white, in radii under the horizon.
+    addis, jeddah = [which point of the city drawing stands at the city's place, size of one unit of the drawing in radii, the part of the drawing that is shown, from and to, and over how many units each end fades (10 if not given)]:
+    a phone shows a narrower part of each city, not smaller towers. The drawings have no free gap, so each end stands at the wall of a building and fades only over the low things beside it: no tower is ever half shown. low = where the sea starts to turn white and where it is white, in radii under the horizon.
     fly = the journey. at: where the logo stands across the screen (0 to 1) at rest, at the departure, on the way and at the arrival: it moves aside for the city that is close.
     za, zj: how close each city comes. a, j: where the plane leaves Addis Ababa and where it reaches Jeddah, counted from the globe. far: how far apart the cities are on the way (more than they grow, so they never meet).
     arc: how high the plane flies; it stays under the logo */
 export const SHAPE = {
-  tall: { globe: 0.9, drop: 1.95, from: 3, to: 3, focal: 15, low: [0.35, 3.3], land: [2.27, -1.7], addis: [-12, 0.0106, -110, 98], jeddah: [70, 0.0125, -40, 999], plane: 0.85, fly: { at: [0.5, 0.85, 0.5, 0.15], za: 1.8, zj: 1.6, a: -5.09, j: 5.32, far: 16, arc: 0.4 } },
+  tall: { globe: 0.9, drop: 1.95, from: 3, to: 3, focal: 15, low: [0.35, 3.3], land: [2.27, -1.7], addis: [-12, 0.0106, -116, 91.8, 2.7, 1.9], jeddah: [70, 0.0125, -35.4, 999, 7.4], plane: 0.85, fly: { at: [0.5, 0.85, 0.5, 0.15], za: 1.8, zj: 1.6, a: -5.09, j: 5.32, far: 16, arc: 0.4 } },
   wide: { globe: 0.85, drop: 1.9, from: 10.3, to: 3.5, focal: 12, low: [0.5, 4.2], land: [5.6, -2.8], addis: [0, 0.0118, -999, 999], jeddah: [45, 0.0112, -146, 999], plane: 1.04, fly: { at: [0.73, 0.8, 0.64, 0.52], za: 1.75, zj: 1.5, a: -8.1, j: 4.6, far: 30, arc: 0.7 } },
 };
 const DISC = 1.028, TOWN = 0.34; // size of the globe, height of the city's plateau
@@ -53,14 +53,14 @@ if(sj>L-.2){float y=P.y/uRJ,jp=px*uR/uRJ,jx=sj*uR,n1=texture(uNoise,vec2(jx*.9+.
 // highland: five rows of flat-topped mountains, far to near, and the rounded, wooded Entoto hills behind the city. Far rows are pale and blue in the morning air, near rows a natural green; mist lies between them
 float cover=0.;
 float s=1.+(uXA-P.x)/uWA; // 1 at the city, 0.25 where the land ends in the sea
-if(s>.25){float u=(s-.2)/7.;
+if(s>.25){float u=(s-.2)/7.,sh=clamp((s-.25)/.17,0.,1.);sh*=2.-sh; // sh: the last piece of the land slopes down into the sea. Without it the land would end in a straight cut, a third of its height
  for(int i=0;i<5;i++){float k=float(i),t=k/4.;
   if(i==3){// Entoto: the long wooded ridge right behind the plateau of the city
    float eh=(.50+.30*texture(uNoise,vec2(s*.21+.13,.52)).r+.07*texture(uNoise,vec2(s*.9+.4,.3)).g)*smoothstep(.30,.75,s)*(1.-.55*smoothstep(1.5,2.8,s))-uLift*1.1/uRidge,ey=eh-P.y/uRidge,eon=smoothstep(-px*uR/uRidge,px*uR/uRidge,ey);
    if(eon>.003){vec3 ec=mix(vec3(.30,.46,.36),vec3(.40,.56,.42),texture(uNoise,vec2(s*1.3,P.y/uRidge*1.6+.2)).g)*(.92+.2*smoothstep(.3,0.,ey));ec=mix(ec,vec3(.80,.88,.90),.34);
     float ef=exp(-max(P.y,0.)/uRidge*3.4)*smoothstep(.2,.7,texture(uNoise,vec2(s*.2+uTime*.002,.77)).r+.2);c=mix(c,mix(ec,vec3(.955,.98,.99),clamp(ef,0.,.9)),eon);cover=max(cover,eon);}}
   vec2 ab=textureLod(uAmba,vec2(u+uShift*(k-3.)*.012,(k+.5)/5.),0.).rg;
-  float h=ab.r*uRidge-uLift*(.25+k*.3),y=(h-P.y)/uRidge,on=smoothstep(-px*uR/uRidge*.9,px*uR/uRidge*.9,y);if(on<.003)continue;
+  float h=ab.r*sh*uRidge-uLift*(.25+k*.3),y=(h-P.y)/uRidge,on=smoothstep(-px*uR/uRidge*.9,px*uR/uRidge*.9,y);if(on<.003)continue;
   vec3 rc=mix(vec3(.60,.76,.78),vec3(.29,.47,.31),pow(t,.7)*.92+.04);
   // woods and fields, soft light towards the tops: no stripes and no bright edges
   rc*=.86+.26*texture(uNoise,vec2(s*.9+k*.21,P.y/uRidge*.8+k*.37)).g+.08*smoothstep(.35,0.,y);
@@ -98,16 +98,20 @@ c=mix(c,vec3(.955,.98,.99),clamp(smoothstep(.35,1.5,1.+(uXA-P)/uWA)*exp(d.y*24.)
 o=vec4(mix(dither(clamp(c,0.,1.)),mix(vec3(1.),vec3(.81,.92,.937),uJoin),smoothstep(uLow.x,uLow.y,(uC.y-gl_FragCoord.y)/uUnit)*(1.-.3*uJoin)),1.);}`;
 
 // A city: a drawing (public/scene/city-*.svg) standing on the far plane. uAt = where the zero point of the drawing stands (x, y), the size of one of its units, and how much morning air lies before it.
-// uBox = left, top, width and height of the drawing. uCut = the part of it that is shown: it ends in a gap between two buildings. uJet: King Fahd's Fountain, which rises from the sea in front of Jeddah (x in the drawing, height, 0 = none)
-const CITY = GLSL + RAY + `uniform sampler2D uPic,uNoise;uniform vec4 uAt,uBox;uniform vec2 uJet,uCut;uniform float uMist,uTime;
+// uBox = left, top, width and height of the drawing. uCut = the part of it that is shown, uSoft = over how many units each end fades (see SHAPE). uJet: King Fahd's Fountain, which rises from the sea in front of Jeddah (x in the drawing, height, 0 = none)
+const CITY = GLSL + RAY + `uniform sampler2D uPic,uNoise;uniform vec4 uAt,uBox;uniform vec2 uJet,uCut,uSoft;uniform float uMist,uTime;
 void main(){vec3 d=ray();vec2 P=d.xy/max(-d.z,.12),g=vec2(P.x-uAt.x,uAt.y-P.y)/uAt.z,v=(g-uBox.xy)/uBox.zw;if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
-vec4 m=texture(uPic,v);m.rgb=mix(m.rgb,vec3(.90,.95,.97)*m.a,clamp(uAt.w+uMist*smoothstep(-26.,0.,g.y)*.6,0.,1.));m*=smoothstep(uCut.x,uCut.x+10.,g.x)*smoothstep(uCut.y,uCut.y-10.,g.x);
+vec4 m=texture(uPic,v);m.rgb=mix(m.rgb,vec3(.90,.95,.97)*m.a,clamp(uAt.w+uMist*smoothstep(-26.,0.,g.y)*.6,0.,1.));m*=smoothstep(uCut.x,uCut.x+uSoft.x,g.x)*smoothstep(uCut.y,uCut.y-uSoft.y,g.x);
 if(uJet.y>0.){// a thin white jet, straight up; at its top the wind takes it and it falls as a veil of mist
  float t=-g.y/uJet.y,x=g.x-uJet.x,n=texture(uNoise,vec2(x*.03+.2,t*.6-uTime*.06)).r;
  float mid=-4.*t*t*t,jet=smoothstep(mix(1.6,3.4,t),.3,abs(x-mid))*smoothstep(1.03,.92,t)*step(0.,t);
  float lee=-(x-mid)-(2.+8.*(1.-t)*smoothstep(1.,.35,t)),veil=.7*smoothstep(.25,.8,t)*smoothstep(1.03,.9,t)*exp(-lee*lee/(14.+70.*(1.-t)))*(.5+n)*step(0.,lee+5.);
  float a=clamp(max(jet,veil),0.,1.);m=m*(1.-a)+vec4(mix(vec3(1.),vec3(.74,.83,.91),clamp(veil-jet+.55*smoothstep(-.3,.9,(x-mid)/mix(1.6,3.4,t))*jet,0.,1.)),1.)*a;}
 o=m;}`;
+
+// The soft parts of the picture (sky and sea) are drawn smaller and enlarged here (stage.js, sharp). uK: how much smaller, and the line where sea and sky meet on the canvas and in the small picture:
+// that line stays exactly where it is and as sharp as it is, and neither side runs into the other
+const LARGE = 'uniform sampler2D uT;uniform vec3 uK;void main(){vec2 p=gl_FragCoord.xy;float y=(p.y-uK.y)*uK.x+uK.z;o=texture(uT,vec2(p.x*uK.x,p.y<uK.y?min(y,uK.z-.5):max(y,uK.z+.5))/vec2(textureSize(uT,0)));}';
 
 /** Outlines of the highland, as in the night scene: rows of ambas (flat tops, steep cliffs, slopes of fallen rock). s = 1 at the city. red = height, green = cracks */
 function ambas(gl) {
@@ -247,13 +251,13 @@ o=vec4(mix(vec3(1.),vec3(.74,.82,.90),smoothstep(.2,-.9,x)*.62)*al,al);}`, ['a']
 }
 
 /** options.bare: leave the logo out (for the still pictures: the page lays the logo file over them) */
-export const createDayScene = (canvas, options) => { const link = {}; return (link.api = createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, ...options, link }, setup)); };
+export const createDayScene = (canvas, options) => { const link = {}; return (link.api = createStage(canvas, { logo: '/scene/logo-day.svg', cities: ['/scene/city-addis.svg', '/scene/city-jeddah.svg'], open: false, flySeconds: 8.6, sharp: 3.4e6, ...options, link }, setup)); };
 
 async function setup(gl, s) {
   const o = s.options, full = fullscreen(gl), wave = seaTile(gl), noise = noiseTile(gl, full), amba = ambas(gl), [logo, addis, jeddah] = await Promise.all([logoMaker(gl, o.logo), ...o.cities.map((u) => cityMaker(gl, u))]), home = logo.home;
-  const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), city = program(gl, FULL, CITY), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}');
+  const sky = program(gl, FULL, SKY), sea = program(gl, FULL, SEA(wave.half)), plane = logoPlane(gl, logo.shape), trail = smoke(gl), city = program(gl, FULL, CITY), veil = program(gl, FULL, 'uniform float uA;void main(){o=vec4(1.,1.,1.,uA);}'), large = program(gl, FULL, LARGE);
 
-  let cam, G, eyeSea = [0, 0, 0], view = {};
+  let cam, G, eyeSea = [0, 0, 0], view = {}, low = null;
   // The plane can leave the picture: when the visitor scrolls, it guides them down the page (components/scene/Guide.tsx). While it is away, this scene draws no plane at all, so there is never a second one.
   // give() says where the plane is on the canvas at this moment and lets it go; a flight that is on its way ends calmly (the land goes home, the smoke fades). take() puts the plane back on the globe.
   let away = false, calm = null, last = null;
@@ -289,10 +293,25 @@ async function setup(gl, s) {
       // the plane of the logo is on the globe only at rest. In between it is the plane that flies: the same one
       const landed = !fly && !calm && s.rest >= 0.8;
       const U = { ...cam.u, uSun: V.norm([0, globeY + 4.7 * R, -1]), uMir: s.rtl ? -1 : 1, uXA: l, uXJ: rr, uR: R, uWA: G.land[0] * tall, uRJ: R * J.zj, uJL: G.land[1], uNoise: noise, uTime: T, uLift: lift, uRidge: tall, uGlobe: R * G.globe };
-      wave.draw(full, T); gl.viewport(0, 0, s.w, s.h); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
-      gl.scissor(0, hz, s.w, s.h - hz); sky.set({ ...U, uDisc: [disc[2] > 0 ? disc[0] : -9999, disc[1]], uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: !away && (landed || calm) ? 1 : 0 }); full(); // when the plane comes back while a cut-short flight is still calming down, it sits on the globe at once
+      wave.draw(full, T); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); const hz = clamp(Math.round(s.h - hy), 0, s.h);
       const rip = new Float32Array(16); s.ripples.forEach((q, i) => { const age = T - q.t, z = q.p[2]; rip.set([q.p[0], q.p[1], z * (0.01 + age * 0.075), Math.exp(-age * 0.85) * Math.min(1, age * 6)], i * 4); });
-      gl.scissor(0, 0, s.w, hz); sea.set({ ...U, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit, uJoin: s.join || 0 }); full(); gl.disable(gl.SCISSOR_TEST);
+      // Sky and sea, on a picture K times the canvas whose horizon lies at HS (the canvas itself: 1 and hz)
+      const air = (K, HS, W, H) => {
+        const u = { ...U, uC: [cam.cx * K, (cam.cy - hz) * K + HS], uF: cam.f * K, uDisc: [disc[2] > 0 ? disc[0] * K : -9999, (disc[1] - hz) * K + HS] };
+        return (x, y, x1, y1) => { // the part from x, y to x1, y1
+          if (x1 <= x || y1 <= y) return; gl.viewport(0, 0, W, H); if (y1 > HS) { gl.scissor(x, Math.max(y, HS), x1 - x, y1 - Math.max(y, HS)); sky.set({ ...u, uMark: logo.mark, uMarkP: logo.markP, uAmba: amba, uInk: o.bare ? 0 : 1, uShift: fly ? k : 0, uPlaneOn: !away && (landed || calm) ? 1 : 0 }); full(); } // when the plane comes back while a cut-short flight is still calming down, it sits on the globe at once
+          if (y < HS) { gl.scissor(x, y, x1 - x, Math.min(y1, HS) - y); sea.set({ ...u, uEye: eyeSea, uSea: wave.tex, uRip: rip, uRing: 0.8, uLow: G.low, uUnit: G.unit * K, uJoin: s.join || 0 }); full(); }
+        };
+      };
+      if (s.soft < 1) {
+        // sharp (stage.js): sky and sea are soft things. They are drawn smaller and enlarged; the globe with the logo is then drawn again at the full size of the canvas, and so are the plane and the cities below
+        const K = s.soft, W = Math.ceil(s.w * K), H = Math.ceil(s.h * K) + 1, HS = Math.round(hz * K), g = R * G.globe * cam.f, m = 3 / K;
+        if (!low || low.w !== W || low.h !== H) { if (low) { gl.deleteTexture(low.tex); gl.deleteFramebuffer(low.fb); } low = target(gl, { w: W, h: H }); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, low.fb); air(K, HS, W, H)(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, s.w, s.h); gl.scissor(0, 0, s.w, s.h); large.set({ uT: low.tex, uK: [K, hz, HS] }); full();
+        if (disc[2] > 0) air(1, hz, s.w, s.h)(Math.max(0, Math.floor(disc[0] - 3.5 * g - m)), Math.max(0, Math.floor(disc[1] - 1.4 * g - m)), Math.min(s.w, Math.ceil(disc[0] + 3.5 * g + m)), Math.min(s.h, Math.ceil(disc[1] + 2.2 * g + m)));
+      } else air(1, hz, s.w, s.h)(0, 0, s.w, s.h);
+      gl.disable(gl.SCISSOR_TEST);
       {
         // The plane is drawn once, wherever it is. Places are on the far plane, like the route; mir: the logo is never mirrored, the world of a right-to-left page is
         const mir = s.rtl ? -1 : 1, gr = R * G.globe, at = [mir * home.x * gr, globeY + home.y * gr], nose = [mir * home.nose[0], home.nose[1]], big = FAR * gr * home.len, flat = [0, 0, 1], level = [0, 1, 0.42];
@@ -326,9 +345,15 @@ async function setup(gl, s) {
         // The two cities stand in front of the plane and its smoke: it starts behind the towers of Addis Ababa and comes down behind those of Jeddah, never through a building.
         // Each city grows exactly as its own land does, so every house and tree keeps standing on it
         const ua = G.addis[1] * tall, uj = G.jeddah[1] * R * J.zj;
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, hz, s.w, s.h - hz);
-        city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: addis.tex, uBox: addis.box, uAt: [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], uCut: G.addis.slice(2), uMist: 1, uJet: [0, 0] }); full();
-        city.set({ uPic: jeddah.tex, uBox: jeddah.box, uAt: [rr - G.jeddah[0] * uj, 0, uj, 0.12], uCut: G.jeddah.slice(2), uMist: 0, uJet: [98, 128] }); full(); gl.disable(gl.SCISSOR_TEST);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST);
+        // only the part of the canvas the city stands in is drawn, above the line of the sea
+        const town = (c, shape, at, more) => {
+          const x = [Math.max(c.box[0], shape[2]), Math.min(c.box[0] + c.box[2], shape[3])], q = [0, 1, 2, 3].map((i) => cam.project([(at[0] + x[i & 1] * at[2]) * FAR, (at[1] - (c.box[1] + (i >> 1) * c.box[3]) * at[2]) * FAR, -FAR]));
+          const x0 = Math.max(0, Math.floor(Math.min(...q.map((p) => p[0])) - 2)), x1 = Math.min(s.w, Math.ceil(Math.max(...q.map((p) => p[0])) + 2)), y1 = Math.min(s.h, Math.ceil(Math.max(...q.map((p) => p[1])) + 2)); if (x1 <= x0 || y1 <= hz) return;
+          gl.scissor(x0, hz, x1 - x0, y1 - hz); city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: c.tex, uBox: c.box, uAt: at, uCut: shape.slice(2, 4), uSoft: [shape[4] || 10, shape[5] || 10], ...more }); full();
+        };
+        town(addis, G.addis, [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], { uMist: 1, uJet: [0, 0] });
+        town(jeddah, G.jeddah, [rr - G.jeddah[0] * uj, 0, uj, 0.12], { uMist: 0, uJet: [98, 128] }); gl.disable(gl.SCISSOR_TEST);
       }
       if (f < 1 && !calm && !away) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); veil.set({ uA: 1 - f }); full(); }
       gl.disable(gl.BLEND);

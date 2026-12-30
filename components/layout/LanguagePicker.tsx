@@ -69,24 +69,3 @@ export function LanguagePicker({ light }: { light: boolean }) {
     </div>
   );
 }
-
-/** The same choice as four large buttons, for the menu on a phone. */
-export function LanguageRow() {
-  const { lang, setLang } = useLanguage();
-  return (
-    <div role="group" aria-label={SHELL_TEXTS[lang].language} className="grid grid-cols-2 gap-1 rounded-2xl bg-[#eceff2] p-1">
-      {LANG_NAMES.map(([code, name]) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          aria-pressed={lang === code}
-          onClick={() => setLang(code)}
-          className={`min-h-11 rounded-xl px-2 font-semibold ${lang === code ? 'bg-white text-green-deep shadow-[inset_0_-3px_0_var(--color-green)]' : 'text-ink-2'}`}
-        >
-          {name}
-        </button>
-      ))}
-    </div>
-  );
-}

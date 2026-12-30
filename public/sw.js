@@ -12,7 +12,7 @@
  *   self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.map((one) => caches.delete(one)))).then(() => self.registration.unregister())));
  *   // no fetch listener
  */
-const BOX = 'ds-offline-1'; // a new number throws the old copy away
+const BOX = 'ds-offline-2'; // a new number throws the old copy away
 const PAGE = '/offline';
 const PAGES = ['/', '/ticketing', '/visas', '/visa', '/pilgrimage', '/tools', '/privacy'];
 const WEEK = 7 * 24 * 60 * 60 * 1000;

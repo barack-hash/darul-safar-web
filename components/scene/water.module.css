@@ -1,4 +1,18 @@
-/* The water of the home page (Water.tsx): one fixed picture behind everything, drawn small and enlarged (engine/water.js). It catches no click and no tap.
+/* The water of the home page (Water.tsx), drawn small and enlarged (engine/water.js). It catches no click and no tap.
+   .base holds the ground of the water: a picture as long as the page, at the top of the page. It belongs to the page, so the browser scrolls it with the page
+   and nothing on it can shake against the page (the script gives it its height). */
+.base {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* .layer holds the waves: one fixed picture over the ground, with only the moving light and shade of the water.
    It is as tall as the screen can ever be, so a phone bar that slides away leaves no gap. */
 .layer {
   position: fixed;
@@ -16,6 +30,7 @@
   display: none;
 }
 
+.base canvas,
 .layer canvas {
   display: block;
   max-width: none;

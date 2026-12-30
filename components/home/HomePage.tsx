@@ -18,7 +18,7 @@ import { MAP_PATH, PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 /** A way into one of the three services: a picture, and the words under or beside it (never on it). When the plane of the logo is beside it (data-near, set by the guide), it answers softly: its title turns ocean teal and its arrow moves a little. */
 function Door({ href, picture, title, text, big = false }: { href: string; picture: PictureName; title: string; text: string; big?: boolean }) {
   return (
-    <Link href={href} data-guide="need" className={`group block rounded-3xl ${big ? 'lg:flex lg:h-full lg:flex-col' : 'grid grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr] sm:gap-6 lg:grid-cols-1 lg:gap-0'}`}>
+    <Link href={href} data-guide="need" data-way="grow" className={`group block rounded-3xl ${big ? 'lg:flex lg:h-full lg:flex-col' : 'grid grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[12rem_1fr] sm:gap-6 lg:grid-cols-1 lg:gap-0'}`}>
       <Photo
         name={picture}
         alt=""

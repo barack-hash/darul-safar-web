@@ -113,11 +113,12 @@ export default function Crossing({ labels, className = '', children }: CrossingP
     <section ref={hero} data-scene className={`${css.hero} ${className}`}>
       <div ref={stage} className={css.stage}>
         <div className={css.frame}>
+          {/* The still pictures are taken from the live scene at rest (cities-*-2: with the land that slopes into the sea). A new still gets a new name, because files in public/ are kept by browsers. */}
           <picture>
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/cities-wide.avif" />
-            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/cities-wide.webp" />
-            <source type="image/avif" srcSet="/scene/cities-tall.avif" />
-            <img src="/scene/cities-tall.webp" alt="" fetchPriority="high" className={css.still} />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/avif" srcSet="/scene/cities-wide-2.avif" />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 23/20)" type="image/webp" srcSet="/scene/cities-wide-2.webp" />
+            <source type="image/avif" srcSet="/scene/cities-tall-2.avif" />
+            <img src="/scene/cities-tall-2.webp" alt="" fetchPriority="high" className={css.still} />
           </picture>
           <span ref={moon} aria-hidden className={css.moon} />
         </div>

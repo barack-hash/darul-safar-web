@@ -333,6 +333,218 @@
   animation: sheet-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* A smooth change from one page to the next (components/layout/travel.ts), with the browser's own View Transitions. About half a second in all.
+   <html data-go> is only there during a change: "grow" when a picture grows into the top of the new page, "plane" for every other way.
+   <html data-go-at> comes when the new page is there. */
+
+/* how far the edges of a growing picture have melted away, from 0 to 1 */
+@property --door-soft {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The top bar and the bar at the thumb stand still: each changes softly in its own place. The card of the menu folds back into its corner. */
+html[data-go] [data-top-bar] {
+  view-transition-name: top-bar;
+}
+
+html[data-go] [data-thumb-bar] {
+  view-transition-name: thumb-bar;
+}
+
+/* A new page starts at its top, without the bar at the thumb. So the bar of the old page leaves calmly, with its own word: there are never two words on top of each other. */
+html[data-go-at] [data-thumb-bar] {
+  visibility: hidden;
+  view-transition-name: none;
+}
+
+html[data-go]::view-transition-old(thumb-bar) {
+  animation: go-down 320ms cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+
+/* The word of the main button in the top bar: the old word goes first, then the new one comes. Everything else in the bar stays where it is. */
+html[data-go] [data-bar-word] {
+  view-transition-name: bar-word;
+}
+
+html[data-go]::view-transition-group(bar-word) {
+  animation: none;
+}
+
+html[data-go]::view-transition-old(bar-word) {
+  animation: go-out 150ms ease-in both;
+}
+
+html[data-go]::view-transition-new(bar-word) {
+  animation: go-in-place 180ms ease-out 190ms both;
+}
+
+html[data-go-at='same']::view-transition-old(bar-word) {
+  display: none;
+}
+
+html[data-go-at='same']::view-transition-new(bar-word) {
+  animation: none;
+}
+
+/* the plane that guides down the home page is not kept as a still picture while that page fades */
+html[data-go] [data-guide-layer] {
+  opacity: 0;
+}
+
+html[data-go] #site-menu {
+  view-transition-name: site-menu;
+}
+
+html[data-go]::view-transition-old(site-menu) {
+  transform-origin: calc(100% - 1rem) -1.75rem;
+  animation: go-fold 200ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+html[data-go][dir='rtl']::view-transition-old(site-menu) {
+  transform-origin: 1rem -1.75rem;
+}
+
+/* the old page fades; the new one comes in with a very small movement */
+html[data-go]::view-transition-old(root) {
+  animation: go-out 200ms ease-in both;
+}
+
+html[data-go]::view-transition-new(root) {
+  animation: go-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) 70ms both;
+}
+
+/* "grow": the tapped picture grows from its place to the top picture of the new page (travel.ts says where that is) and gives way to it; the words of the new page come after it */
+/* While it grows its edges melt away, most of all the lower one, as the top picture of every page melts into the page; its upper edge passes softly under the top bar. So it is never a box on the page. */
+html[data-go='grow']::view-transition-group(door) {
+  overflow: clip;
+  border-radius: 1.5rem;
+  mask-image:
+    linear-gradient(to bottom, rgb(0 0 0 / calc(1 - var(--door-soft))), #000 calc(var(--door-soft) * 36%), #000 calc(100% - var(--door-soft) * 62%), rgb(0 0 0 / calc(1 - var(--door-soft))) 100%),
+    linear-gradient(to right, rgb(0 0 0 / calc(1 - var(--door-soft))), #000 calc(var(--door-soft) * 22%), #000 calc(100% - var(--door-soft) * 22%), rgb(0 0 0 / calc(1 - var(--door-soft))) 100%);
+  mask-composite: intersect;
+  animation: go-grow 460ms cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+
+html[data-go='grow']::view-transition-old(door) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: go-give 460ms linear both;
+}
+
+html[data-go='grow']::view-transition-new(root) {
+  animation-delay: 150ms;
+}
+
+@keyframes go-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes go-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes go-fold {
+  to {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+}
+
+@keyframes go-in-place {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes go-down {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes go-grow {
+  35% {
+    --door-soft: 1;
+  }
+
+  to {
+    --door-soft: 1;
+    width: var(--door-w);
+    height: var(--door-h);
+    border-radius: 0;
+    transform: translate(var(--door-x), var(--door-y));
+  }
+}
+
+@keyframes go-give {
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* The white plane that crosses the top of the new page once, with a little white smoke behind it. It flies to the right; for the other direction the strip is turned round. */
+.go-plane {
+  position: fixed;
+  z-index: 45;
+  right: 0;
+  left: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.go-plane[data-on] {
+  display: block;
+  view-transition-name: go-plane;
+}
+
+::view-transition-group(go-plane),
+::view-transition-new(go-plane) {
+  animation: none;
+}
+
+.go-plane > span {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: var(--s);
+  height: var(--s);
+  will-change: transform;
+}
+
+.go-plane svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(90deg);
+  filter: drop-shadow(0 2px 3px rgb(4 52 64 / 22%));
+}
+
+.go-plane i {
+  position: absolute;
+  top: calc(50% - var(--s) * 0.1);
+  right: 80%;
+  width: calc(var(--s) * 3.6);
+  height: calc(var(--s) * 0.2);
+  border-radius: 99px;
+  background: linear-gradient(to left, #fff, rgb(255 255 255 / 0%));
+  filter: blur(2px);
+}
+
 /* Respect the phone's "reduce motion" setting. */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,9 +1,13 @@
-/* The plane that guides the visitor down the home page (Guide.tsx). A fixed box over the page that catches no click and no tap.
+/* The plane that guides the visitor down the home page (Guide.tsx). A box over the whole page that catches no click and no tap. It is not fixed to the screen:
+   it belongs to the page, so the browser scrolls the plane with the page by itself, and the plane never shakes against the page (the script gives the box the height of the page).
    It lies under the top bar and under the bar at the thumb. Only the small square with the plane is drawn (engine/guide.js). */
 .layer {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
   z-index: 20;
+  width: 100%;
+  height: 0;
   overflow: hidden;
   pointer-events: none;
 }

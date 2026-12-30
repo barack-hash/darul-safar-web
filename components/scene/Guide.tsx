@@ -42,5 +42,5 @@ export default function Guide() {
       stop?.();
     };
   }, []);
-  return <div ref={layer} aria-hidden className={css.layer} />;
+  return <div ref={layer} aria-hidden data-guide-layer className={css.layer} />;
 }
