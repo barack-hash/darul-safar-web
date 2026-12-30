@@ -55,9 +55,9 @@ export function StatusHelpers() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 top-[4.75rem] z-[55] grid justify-items-center px-4 lg:top-24">
       {waiting ? (
-        <div className={`${css.wait} on-dark pointer-events-auto max-w-sm rounded-3xl border border-white/20 bg-night px-6 py-3 text-center text-white shadow-card`}>
+        <div className={`${css.wait} pointer-events-auto max-w-sm rounded-3xl border border-line bg-white px-6 py-3 text-center text-ink shadow-card`}>
           <span aria-hidden className={css.sky}>
-            <svg viewBox="-12 -11 24 22" width="22" height="20" fill="var(--color-gold)">
+            <svg viewBox="-12 -11 24 22" width="22" height="20" fill="var(--color-green)">
               <path d="M11 0 4-2-2-10h-3l3 8.500-6 .5-2.500-3h-2L-11 0l-1.500 4h2l2.500-3 6 .5-3 8.500h3L4 2z" />
             </svg>
           </span>

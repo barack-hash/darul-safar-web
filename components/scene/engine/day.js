@@ -13,13 +13,13 @@ const FAR = 1000; // sky things sit on a plane this far away; X, Y below are pla
 /** The compositions. One radius is the size the moon has at night; by day the globe is smaller (globe), so the logo is quieter and has room under the menu.
     The two cities stand far apart, each on its own land, with open sea between them under the logo: from, to = how far Addis Ababa and Jeddah stand from the globe at rest.
     land = [how wide the Ethiopian land is, counted from the city to where it ends in the sea (0.75 of this), where the sand of Arabia begins, counted from Jeddah], in radii.
-    addis, jeddah = [which point of the city drawing stands at the city's place, size of one unit of the drawing in radii, the part of the drawing that is shown, from and to]:
-    a phone shows a narrower part of each city, not smaller towers. low = where the sea starts to turn white and where it is white, in radii under the horizon.
+    addis, jeddah = [which point of the city drawing stands at the city's place, size of one unit of the drawing in radii, the part of the drawing that is shown, from and to, and over how many units each end fades (10 if not given)]:
+    a phone shows a narrower part of each city, not smaller towers. The drawings have no free gap, so each end stands at the wall of a building and fades only over the low things beside it: no tower is ever half shown. low = where the sea starts to turn white and where it is white, in radii under the horizon.
     fly = the journey. at: where the logo stands across the screen (0 to 1) at rest, at the departure, on the way and at the arrival: it moves aside for the city that is close.
     za, zj: how close each city comes. a, j: where the plane leaves Addis Ababa and where it reaches Jeddah, counted from the globe. far: how far apart the cities are on the way (more than they grow, so they never meet).
     arc: how high the plane flies; it stays under the logo */
 export const SHAPE = {
-  tall: { globe: 0.9, drop: 1.95, from: 3, to: 3, focal: 15, low: [0.35, 3.3], land: [2.27, -1.7], addis: [-12, 0.0106, -110, 98], jeddah: [70, 0.0125, -40, 999], plane: 0.85, fly: { at: [0.5, 0.85, 0.5, 0.15], za: 1.8, zj: 1.6, a: -5.09, j: 5.32, far: 16, arc: 0.4 } },
+  tall: { globe: 0.9, drop: 1.95, from: 3, to: 3, focal: 15, low: [0.35, 3.3], land: [2.27, -1.7], addis: [-12, 0.0106, -116, 91.8, 2.7, 1.9], jeddah: [70, 0.0125, -35.4, 999, 7.4], plane: 0.85, fly: { at: [0.5, 0.85, 0.5, 0.15], za: 1.8, zj: 1.6, a: -5.09, j: 5.32, far: 16, arc: 0.4 } },
   wide: { globe: 0.85, drop: 1.9, from: 10.3, to: 3.5, focal: 12, low: [0.5, 4.2], land: [5.6, -2.8], addis: [0, 0.0118, -999, 999], jeddah: [45, 0.0112, -146, 999], plane: 1.04, fly: { at: [0.73, 0.8, 0.64, 0.52], za: 1.75, zj: 1.5, a: -8.1, j: 4.6, far: 30, arc: 0.7 } },
 };
 const DISC = 1.028, TOWN = 0.34; // size of the globe, height of the city's plateau
@@ -53,14 +53,14 @@ if(sj>L-.2){float y=P.y/uRJ,jp=px*uR/uRJ,jx=sj*uR,n1=texture(uNoise,vec2(jx*.9+.
 // highland: five rows of flat-topped mountains, far to near, and the rounded, wooded Entoto hills behind the city. Far rows are pale and blue in the morning air, near rows a natural green; mist lies between them
 float cover=0.;
 float s=1.+(uXA-P.x)/uWA; // 1 at the city, 0.25 where the land ends in the sea
-if(s>.25){float u=(s-.2)/7.;
+if(s>.25){float u=(s-.2)/7.,sh=clamp((s-.25)/.17,0.,1.);sh*=2.-sh; // sh: the last piece of the land slopes down into the sea. Without it the land would end in a straight cut, a third of its height
  for(int i=0;i<5;i++){float k=float(i),t=k/4.;
   if(i==3){// Entoto: the long wooded ridge right behind the plateau of the city
    float eh=(.50+.30*texture(uNoise,vec2(s*.21+.13,.52)).r+.07*texture(uNoise,vec2(s*.9+.4,.3)).g)*smoothstep(.30,.75,s)*(1.-.55*smoothstep(1.5,2.8,s))-uLift*1.1/uRidge,ey=eh-P.y/uRidge,eon=smoothstep(-px*uR/uRidge,px*uR/uRidge,ey);
    if(eon>.003){vec3 ec=mix(vec3(.30,.46,.36),vec3(.40,.56,.42),texture(uNoise,vec2(s*1.3,P.y/uRidge*1.6+.2)).g)*(.92+.2*smoothstep(.3,0.,ey));ec=mix(ec,vec3(.80,.88,.90),.34);
     float ef=exp(-max(P.y,0.)/uRidge*3.4)*smoothstep(.2,.7,texture(uNoise,vec2(s*.2+uTime*.002,.77)).r+.2);c=mix(c,mix(ec,vec3(.955,.98,.99),clamp(ef,0.,.9)),eon);cover=max(cover,eon);}}
   vec2 ab=textureLod(uAmba,vec2(u+uShift*(k-3.)*.012,(k+.5)/5.),0.).rg;
-  float h=ab.r*uRidge-uLift*(.25+k*.3),y=(h-P.y)/uRidge,on=smoothstep(-px*uR/uRidge*.9,px*uR/uRidge*.9,y);if(on<.003)continue;
+  float h=ab.r*sh*uRidge-uLift*(.25+k*.3),y=(h-P.y)/uRidge,on=smoothstep(-px*uR/uRidge*.9,px*uR/uRidge*.9,y);if(on<.003)continue;
   vec3 rc=mix(vec3(.60,.76,.78),vec3(.29,.47,.31),pow(t,.7)*.92+.04);
   // woods and fields, soft light towards the tops: no stripes and no bright edges
   rc*=.86+.26*texture(uNoise,vec2(s*.9+k*.21,P.y/uRidge*.8+k*.37)).g+.08*smoothstep(.35,0.,y);
@@ -98,10 +98,10 @@ c=mix(c,vec3(.955,.98,.99),clamp(smoothstep(.35,1.5,1.+(uXA-P)/uWA)*exp(d.y*24.)
 o=vec4(mix(dither(clamp(c,0.,1.)),mix(vec3(1.),vec3(.81,.92,.937),uJoin),smoothstep(uLow.x,uLow.y,(uC.y-gl_FragCoord.y)/uUnit)*(1.-.3*uJoin)),1.);}`;
 
 // A city: a drawing (public/scene/city-*.svg) standing on the far plane. uAt = where the zero point of the drawing stands (x, y), the size of one of its units, and how much morning air lies before it.
-// uBox = left, top, width and height of the drawing. uCut = the part of it that is shown: it ends in a gap between two buildings. uJet: King Fahd's Fountain, which rises from the sea in front of Jeddah (x in the drawing, height, 0 = none)
-const CITY = GLSL + RAY + `uniform sampler2D uPic,uNoise;uniform vec4 uAt,uBox;uniform vec2 uJet,uCut;uniform float uMist,uTime;
+// uBox = left, top, width and height of the drawing. uCut = the part of it that is shown, uSoft = over how many units each end fades (see SHAPE). uJet: King Fahd's Fountain, which rises from the sea in front of Jeddah (x in the drawing, height, 0 = none)
+const CITY = GLSL + RAY + `uniform sampler2D uPic,uNoise;uniform vec4 uAt,uBox;uniform vec2 uJet,uCut,uSoft;uniform float uMist,uTime;
 void main(){vec3 d=ray();vec2 P=d.xy/max(-d.z,.12),g=vec2(P.x-uAt.x,uAt.y-P.y)/uAt.z,v=(g-uBox.xy)/uBox.zw;if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;
-vec4 m=texture(uPic,v);m.rgb=mix(m.rgb,vec3(.90,.95,.97)*m.a,clamp(uAt.w+uMist*smoothstep(-26.,0.,g.y)*.6,0.,1.));m*=smoothstep(uCut.x,uCut.x+10.,g.x)*smoothstep(uCut.y,uCut.y-10.,g.x);
+vec4 m=texture(uPic,v);m.rgb=mix(m.rgb,vec3(.90,.95,.97)*m.a,clamp(uAt.w+uMist*smoothstep(-26.,0.,g.y)*.6,0.,1.));m*=smoothstep(uCut.x,uCut.x+uSoft.x,g.x)*smoothstep(uCut.y,uCut.y-uSoft.y,g.x);
 if(uJet.y>0.){// a thin white jet, straight up; at its top the wind takes it and it falls as a veil of mist
  float t=-g.y/uJet.y,x=g.x-uJet.x,n=texture(uNoise,vec2(x*.03+.2,t*.6-uTime*.06)).r;
  float mid=-4.*t*t*t,jet=smoothstep(mix(1.6,3.4,t),.3,abs(x-mid))*smoothstep(1.03,.92,t)*step(0.,t);
@@ -327,8 +327,8 @@ async function setup(gl, s) {
         // Each city grows exactly as its own land does, so every house and tree keeps standing on it
         const ua = G.addis[1] * tall, uj = G.jeddah[1] * R * J.zj;
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, hz, s.w, s.h - hz);
-        city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: addis.tex, uBox: addis.box, uAt: [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], uCut: G.addis.slice(2), uMist: 1, uJet: [0, 0] }); full();
-        city.set({ uPic: jeddah.tex, uBox: jeddah.box, uAt: [rr - G.jeddah[0] * uj, 0, uj, 0.12], uCut: G.jeddah.slice(2), uMist: 0, uJet: [98, 128] }); full(); gl.disable(gl.SCISSOR_TEST);
+        city.set({ ...cam.u, uNoise: noise, uTime: T, uPic: addis.tex, uBox: addis.box, uAt: [l - G.addis[0] * ua, TOWN * tall - lift * 1.15, ua, 0.1], uCut: G.addis.slice(2, 4), uSoft: [G.addis[4] || 10, G.addis[5] || 10], uMist: 1, uJet: [0, 0] }); full();
+        city.set({ uPic: jeddah.tex, uBox: jeddah.box, uAt: [rr - G.jeddah[0] * uj, 0, uj, 0.12], uCut: G.jeddah.slice(2, 4), uSoft: [G.jeddah[4] || 10, G.jeddah[5] || 10], uMist: 0, uJet: [98, 128] }); full(); gl.disable(gl.SCISSOR_TEST);
       }
       if (f < 1 && !calm && !away) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); veil.set({ uA: 1 - f }); full(); }
       gl.disable(gl.BLEND);

@@ -6,10 +6,12 @@ import { useLanguage } from '@/context/LanguageContext';
 import { BOOK_NOW_EVENT, openWhatsApp, requestAsk, type BookNowServiceName } from '@/lib/site';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { WhitePlane } from './MenuArt';
 import { MobileMenu } from './MobileMenu';
 import { pageOf, serviceOf } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { ThumbBar } from './ThumbBar';
+import { usePageChange } from './travel';
 
 type BookForm = ComponentType<{ isOpen: boolean; onClose: () => void; initialService?: BookNowServiceName }>;
 const loadBookForm = () => import('@/components/BookNowModal').then((module) => module.default as BookForm);
@@ -31,18 +33,26 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const { lang, t } = useLanguage();
   const pathname = usePathname() || '/';
   const current = pageOf(pathname);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The menu belongs to the page it was opened on: on another page it is closed in the same moment, without a second drawing.
+  const [menuOn, setMenuOn] = useState<string | null>(null);
+  const menuOpen = menuOn === pathname;
+  const here = useRef(pathname);
+  here.current = pathname;
+  const setMenuOpen = useCallback((open: boolean) => setMenuOn(open ? here.current : null), []);
+  // It stays a moment longer while its card folds away.
+  const [menuShown, setMenuShown] = useState(false);
+  usePageChange(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [service, setService] = useState<BookNowServiceName | null>(null);
   const [lastService, setLastService] = useState<BookNowServiceName>('Flight');
   const [BookForm, setBookForm] = useState<BookForm | null>(null);
   const opener = useRef<Element | null>(null);
 
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), [setMenuOpen]);
   const escapeMenu = useCallback(() => {
     setMenuOpen(false);
     document.querySelector<HTMLElement>('[data-menu-button]')?.focus({ preventScroll: true });
-  }, []);
+  }, [setMenuOpen]);
 
   // The form is not part of the first load. When it cannot be fetched (weak connection), WhatsApp opens instead.
   const book = useCallback((wanted: BookNowServiceName) => {
@@ -57,7 +67,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         openWhatsApp('Salam Darul Safar, I would like to make a booking.');
       },
     );
-  }, []);
+  }, [setMenuOpen]);
 
   const closeBook = useCallback(() => {
     setService(null);
@@ -77,8 +87,15 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setMenuOpen(false);
+    setMenuOn(null);
+    setMenuShown(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (menuOpen) return setMenuShown(true);
+    const timer = window.setTimeout(() => setMenuShown(false), 240);
+    return () => window.clearTimeout(timer);
+  }, [menuOpen]);
 
   // Pages open the Book Now form by sending an event (see requestBookNow in lib/site.ts).
   useEffect(() => {
@@ -103,8 +120,8 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // The pages in the menu start with a dark picture; the header lies over it until the visitor scrolls.
-  const over = current !== null && !scrolled && !menuOpen;
+  // The pages in the menu start with a picture; the header lies over it until the visitor scrolls. The small menu of a phone leaves the bar as it is.
+  const over = current !== null && !scrolled;
   const pictureSeen = useOnScreen('#main > section:first-of-type', pathname, current !== null) && current !== null;
 
   // Air tickets and Visas have their own form. There the main button goes to that form, and is quiet or away while the form can be seen.
@@ -122,13 +139,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     // clip, not hidden: hidden would make this a scroll box and break anything sticky inside.
     <div className="flex min-h-dvh flex-col overflow-x-clip">
-      {/* The menu covers the page and keeps the keyboard, so it closes first. */}
+      {/* The menu keeps the keyboard, so it closes first. */}
       <a href="#main" onClick={() => setMenuOpen(false)} className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
         {SHELL_TEXTS[lang].skip}
       </a>
-      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
-      {menuOpen ? <MobileMenu current={current} onClose={closeMenu} onEscape={escapeMenu} word={mainWord} onPress={pressInMenu} /> : null}
-      {/* While the menu covers the page, the keyboard stays in the menu and the bar above it. */}
+      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} words={[t.hero.cta, t.flights.send, t.visas.send]} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
+      {menuOpen || (menuShown && menuOn === null) ? <MobileMenu current={current} open={menuOpen} onClose={closeMenu} onEscape={escapeMenu} word={mainWord} onPress={pressInMenu} /> : null}
+      {/* While the menu is open, the keyboard stays in the menu and the bar above it. */}
       <main id="main" inert={menuOpen} className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>
         {children}
       </main>
@@ -136,6 +153,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         <Footer />
       </div>
       <ThumbBar word={mainWord} away={formSeen || menuOpen} onPress={mainPress} />
+      {/* The white plane that crosses the top of a new page once (travel.ts). It is only seen during a page change. */}
+      <div id="go-plane" aria-hidden className="go-plane">
+        <span>
+          <i />
+          <WhitePlane />
+        </span>
+      </div>
       {BookForm ? <BookForm isOpen={service !== null} onClose={closeBook} initialService={service ?? lastService} /> : null}
     </div>
   );

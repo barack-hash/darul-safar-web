@@ -1,10 +1,10 @@
 "use client";
 
-import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { LogoLockup } from '@/components/brand/LogoLockup';
 import { LanguagePicker } from './LanguagePicker';
+import css from './menu.module.css';
 import { PAGES, type PageKey } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 
@@ -16,12 +16,14 @@ type HeaderProps = {
   onMenu: () => void;
   /** The main button: "Book Now", or on a page with its own form "Ask for a price". */
   word: string;
+  /** Every word the main button can show. The button is always as wide as the longest, so the menu words and the language button stand at the same place on every page. */
+  words: readonly string[];
   /** Only an outline while the page shows another main button: the one on the top picture, or the one of the form. */
   quiet: boolean;
   onPress: () => void;
 };
 
-export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }: HeaderProps) {
+export function Header({ current, over, menuOpen, onMenu, word, words, quiet, onPress }: HeaderProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
   // The home page, the Umrah page, the Air tickets page, the Visas page and the Tools page start with a light day; the other pages with a dark picture.
@@ -31,6 +33,7 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
   const hover = sky ? 'hover:bg-white/60' : dark ? 'hover:bg-white/15' : 'hover:bg-sunk';
   return (
     <header
+      data-top-bar
       className={`fixed inset-x-0 top-0 z-50 transition-colors ${(current === 'home' || current === 'ticketing' || current === 'visas' || current === 'tools') && !over ? 'duration-0' : 'duration-300'} ${dark ? 'on-dark text-white' : sky ? 'text-ink' : 'border-b border-line bg-white text-ink'} ${over ? 'border-b border-transparent' : ''}`}
     >
       {dark ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#04231c]/75 to-transparent lg:h-36 lg:from-[#04231c]/85" /> : null}
@@ -58,7 +61,13 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
         <div className="flex items-center gap-1 lg:gap-3">
           <LanguagePicker light={dark} />
           <button type="button" onClick={onPress} className={`btn btn-sm !hidden lg:!inline-flex ${dark ? 'btn-glass' : quiet ? 'btn-line' : 'btn-green'}`}>
-            {word}
+            <span className="grid text-center">
+              {words.map((one) => (
+                <span key={one} data-bar-word={one === word ? '' : undefined} aria-hidden={one === word ? undefined : true} className={`col-start-1 row-start-1 ${one === word ? '' : 'invisible'}`}>
+                  {one}
+                </span>
+              ))}
+            </span>
           </button>
           <button
             type="button"
@@ -69,7 +78,12 @@ export function Header({ current, over, menuOpen, onMenu, word, quiet, onPress }
             aria-label={menuOpen ? text.closeMenu : text.openMenu}
             className={`-me-2 grid h-12 w-12 place-items-center rounded-full lg:hidden ${hover}`}
           >
-            {menuOpen ? <X className="h-7 w-7" aria-hidden /> : <Menu className="h-7 w-7" aria-hidden />}
+            {/* three lines that turn into an X, and back */}
+            <span aria-hidden className={css.lines} data-open={menuOpen || undefined}>
+              <i />
+              <i />
+              <i />
+            </span>
           </button>
         </div>
       </div>
