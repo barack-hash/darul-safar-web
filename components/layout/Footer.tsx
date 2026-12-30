@@ -82,6 +82,9 @@ export function Footer() {
               {t.nav[key]}
             </Link>
           ))}
+          <Link href="/careers" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-white">
+            {text.careers}
+          </Link>
           <Link href="/privacy" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-white/90 hover:text-white">
             {text.privacy}
           </Link>

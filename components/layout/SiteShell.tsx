@@ -135,7 +135,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <div inert={menuOpen}>
         <Footer />
       </div>
-      <ThumbBar word={mainWord} away={formSeen || menuOpen} onPress={mainPress} />
+      <ThumbBar word={mainWord} away={formSeen || menuOpen || /^\/careers(\/|$)/.test(pathname)} onPress={mainPress} />
       {BookForm ? <BookForm isOpen={service !== null} onClose={closeBook} initialService={service ?? lastService} /> : null}
     </div>
   );

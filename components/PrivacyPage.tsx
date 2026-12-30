@@ -16,6 +16,7 @@ export default function PrivacyPage() {
   const text = t.privacy;
   const parts = [
     { title: text.what.title, words: [text.what.text, text.what.never] },
+    { title: text.jobs.title, words: [text.jobs.text] },
     { title: text.why.title, words: [text.why.text] },
     { title: text.who.title, words: [text.who.text, text.who.whatsapp] },
     { title: text.long.title, words: [text.long.text] },

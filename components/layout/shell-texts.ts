@@ -11,6 +11,7 @@ type ShellTexts = {
   whatsappShort: string;
   map: string;
   privacy: string;
+  careers: string;
   skip: string;
   tagline: string;
   /** What each page is for, in a few words, under its name in the menu. */
@@ -29,6 +30,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     whatsappShort: 'WhatsApp',
     map: 'Open the map',
     privacy: 'Privacy',
+    careers: 'Careers',
     skip: 'Go to the main text',
     tagline: 'Flights, visas and Umrah from Addis Ababa.',
     about: { ticketing: 'Ask for a flight price', visas: 'Prepare your papers', pilgrimage: 'Plan your journey', tools: 'Track a flight, see the exchange rate, check the time' },
@@ -43,6 +45,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     whatsappShort: 'ዋትስአፕ',
     map: 'ካርታውን ይክፈቱ',
     privacy: 'የግል መረጃ',
+    careers: 'ስራ',
     skip: 'ወደ ዋናው ጽሑፍ ሂድ',
     tagline: 'በረራ፣ ቪዛ እና ዑምራ ከአዲስ አበባ።',
     about: { ticketing: 'የበረራ ዋጋ ይጠይቁ', visas: 'ወረቀትዎን ያዘጋጁ', pilgrimage: 'ጉዞዎን ያቅዱ', tools: 'በረራ ይከታተሉ፣ የምንዛሬ ተመንና ሰዓት ይመልከቱ' },
@@ -57,6 +60,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     whatsappShort: 'WhatsApp',
     map: 'Kaartaa bani',
     privacy: 'Odeeffannoo dhuunfaa',
+    careers: 'Carraa hojii',
     skip: 'Gara barreeffama ijootti darbi',
     tagline: 'Balalii, viizaa fi Umrah Finfinnee irraa.',
     about: { ticketing: 'Gatii balalii gaafadhaa', visas: 'Waraqaa keessan qopheessaa', pilgrimage: 'Imala keessan karoorfadhaa', tools: 'Balalii hordofaa, gatii sharafaa fi sa’aatii ilaalaa' },
@@ -71,6 +75,7 @@ export const SHELL_TEXTS: Record<Lang, ShellTexts> = {
     whatsappShort: 'واتساب',
     map: 'افتح الخريطة',
     privacy: 'الخصوصية',
+    careers: 'الوظائف',
     skip: 'انتقل إلى النص الرئيسي',
     tagline: 'رحلات جوية وتأشيرات وعمرة من أديس أبابا.',
     about: { ticketing: 'اسأل عن سعر الرحلة', visas: 'جهّز أوراقك', pilgrimage: 'خطط لرحلتك', tools: 'تتبع رحلة، اعرف سعر الصرف والوقت' },
