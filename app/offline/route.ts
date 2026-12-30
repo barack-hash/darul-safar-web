@@ -6,6 +6,6 @@ import { offlineHtml } from '@/components/status/offline-html';
 export const dynamic = 'force-static';
 
 export async function GET() {
-  const logo = await readFile(path.join(process.cwd(), 'public/logo/mark-white-gold-plane.svg'), 'utf8');
+  const logo = await readFile(path.join(process.cwd(), 'public/scene/logo-day.svg'), 'utf8');
   return new Response(offlineHtml(logo), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
 }
