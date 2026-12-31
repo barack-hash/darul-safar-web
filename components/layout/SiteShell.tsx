@@ -143,7 +143,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <a href="#main" onClick={() => setMenuOpen(false)} className="btn btn-green btn-sm fixed start-3 top-3 z-[60] -translate-y-24 focus:translate-y-0">
         {SHELL_TEXTS[lang].skip}
       </a>
-      <Header current={current} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} words={[t.hero.cta, t.flights.send, t.visas.send]} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
+      <Header current={menuPageOf(pathname)} over={over} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} word={mainWord} words={[t.hero.cta, t.flights.send, t.visas.send]} quiet={pictureSeen || formSeen || /^\/(tap|card)(\/|$)/.test(pathname)} onPress={mainPress} />
       {menuOpen || (menuShown && menuOn === null) ? <MobileMenu current={menuPageOf(pathname)} open={menuOpen} onClose={closeMenu} onEscape={escapeMenu} word={mainWord} onPress={pressInMenu} /> : null}
       {/* While the menu is open, the keyboard stays in the menu and the bar above it. */}
       <main id="main" inert={menuOpen} className={`w-full grow ${current ? '' : 'pt-16 lg:pt-20'}`}>

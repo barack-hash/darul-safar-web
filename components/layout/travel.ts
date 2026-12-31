@@ -18,7 +18,9 @@ import { menuPageOf } from './pages';
  * - A second tap wins at once. While the pictures of a change lie over the page, the browser gives every tap to the page as a whole: the movement ends there and then, and the tap is passed on to what lies under it.
  * - Back and Forward are never touched: the browser and Next.js change the page and find the old place by themselves. Only after that the new page comes in softly,
  *   and a picture that had grown goes back into its small place. (Holding the old page still on Back would mean taking the scroll memory away from the browser.)
- * - Only between the main pages and Privacy; to and from Careers with a tap in the menu, and Back from there. The cards (/tap, /card) and the error pages change the plain way.
+ * - Only between the main pages and Privacy; to and from Careers with a tap in the menu (the card on a phone, the bar on a computer), and Back from there. The cards (/tap, /card) and the error pages change the plain way.
+ * - A new page always opens at its very top, with movement or without. Next.js alone leaves the page where it was when the visitor had scrolled less than the height of the top bar: the first words
+ *   of the new page can then be seen already, so it does not scroll (the room for the bar is above them, in SiteShell). See usePageChange.
  * - Without View Transitions, and for a visitor who asked for less motion, the pages change as before.
  */
 type Way = 'grow' | 'plane';
@@ -157,6 +159,8 @@ export function usePageChange(pathname: string) {
   useLayoutEffect(() => {
     const path = clean(pathname), was = shown;
     shown = path;
+    // Before the new page is painted. Not after Back or Forward (the browser finds the old place), and not for a link to a place on a page (Next.js goes there). A link to one tool scrolls after this.
+    if (was && was !== path && !left && !location.hash && scrollY) scrollTo({ top: 0, behavior: 'instant' });
     if (waiting?.to === path) {
       const { done } = waiting;
       waiting = null;
@@ -183,7 +187,7 @@ export function usePageChange(pathname: string) {
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       // a link with a question mark goes its own way, except the links to one tool (/tools?tool=money): they change the page as the menu does, and the Tools page goes to the tool
       if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin || link.hash || (link.search && !/^\?tool=\w+$/.test(link.search))) return;
-      const to = clean(link.pathname), menu = link.closest('#site-menu'), smooth = 'startViewTransition' in document && (menu ? menuPair : pair)(shown, to), href = link.pathname + link.search;
+      const to = clean(link.pathname), menu = link.closest('#site-menu'), smooth = 'startViewTransition' in document && (link.closest('#site-menu, [data-top-bar] nav') ? menuPair : pair)(shown, to), href = link.pathname + link.search;
       running?.skipTransition(); // a second tap wins at once
       if (to === shown || (!smooth && !menu)) return;
       event.preventDefault();
@@ -197,7 +201,8 @@ export function usePageChange(pathname: string) {
     // Back or Forward: note what is on the screen now, before the page changes
     const leave = () => {
       running?.skipTransition();
-      left = { path: shown, top: topPicture(), t: performance.now() };
+      // the same page with another question mark or place (/tools?tool=money): nothing to note
+      left = clean(location.pathname) === shown ? null : { path: shown, top: topPicture(), t: performance.now() };
     };
     document.addEventListener('click', tap, true);
     window.addEventListener('popstate', leave, true);

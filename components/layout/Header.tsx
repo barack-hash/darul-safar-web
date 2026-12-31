@@ -5,11 +5,11 @@ import { useLanguage } from '@/context/LanguageContext';
 import { LogoLockup } from '@/components/brand/LogoLockup';
 import { LanguagePicker } from './LanguagePicker';
 import css from './menu.module.css';
-import { PAGES, type PageKey } from './pages';
+import { barFrom, MENU, type MenuKey } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 
 type HeaderProps = {
-  current: PageKey | null;
+  current: MenuKey | null;
   /** Over the picture at the top of a page: no background. White letters on the dark pictures, dark letters on the light top of the home page, the Umrah page, the Air tickets page, the Visas page and the Tools page. */
   over: boolean;
   menuOpen: boolean;
@@ -26,6 +26,8 @@ type HeaderProps = {
 export function Header({ current, over, menuOpen, onMenu, word, words, quiet, onPress }: HeaderProps) {
   const { lang, t } = useLanguage();
   const text = SHELL_TEXTS[lang];
+  // Written out in full, because the styles are collected from the words in this file.
+  const late = barFrom(lang) === 1280, room = late ? 'px-2 after:inset-x-2' : 'px-2 after:inset-x-2 xl:px-4 xl:after:inset-x-4';
   // The home page, the Umrah page, the Air tickets page, the Visas page and the Tools page start with a light day; the other pages with a dark picture.
   const sky = over && (current === 'home' || current === 'pilgrimage' || current === 'ticketing' || current === 'visas' || current === 'tools'), dark = over && !sky;
   // On the home page the white bar comes in at once, not softly: the dark wings of the logo in the picture must never show through behind the menu words. It still leaves softly at the top.
@@ -42,16 +44,16 @@ export function Header({ current, over, menuOpen, onMenu, word, words, quiet, on
           <LogoLockup size={36} className="h-9 w-auto max-[359px]:h-7 lg:h-11" />
         </Link>
 
-        <nav className="hidden lg:block" aria-label={text.openMenu}>
+        <nav className={late ? 'hidden xl:block' : 'hidden lg:block'} aria-label={text.openMenu}>
           <ul className="flex items-center gap-1">
-            {PAGES.filter((page) => page.key !== 'home').map(({ key, href }) => (
+            {MENU.filter((page) => page.key !== 'home').map(({ key, href }) => (
               <li key={key}>
                 <Link
                   href={href}
                   aria-current={current === key ? 'page' : undefined}
-                  className={`relative flex min-h-11 items-center rounded-full px-4 text-body font-semibold transition-colors ${hover} ${current === key ? `after:absolute after:inset-x-4 after:bottom-1 after:h-[3px] after:rounded-full ${dark ? 'after:bg-white' : 'text-green-deep after:bg-green'}` : ''}`}
+                  className={`relative flex min-h-11 items-center whitespace-nowrap rounded-full text-body font-semibold transition-colors ${room} ${hover} ${current === key ? `after:absolute after:bottom-1 after:h-[3px] after:rounded-full ${dark ? 'after:bg-white' : 'text-green-deep after:bg-green'}` : ''}`}
                 >
-                  {t.nav[key]}
+                  {key === 'careers' ? text.careers : t.nav[key]}
                 </Link>
               </li>
             ))}
@@ -60,7 +62,7 @@ export function Header({ current, over, menuOpen, onMenu, word, words, quiet, on
 
         <div className="flex items-center gap-1 lg:gap-3">
           <LanguagePicker light={dark} />
-          <button type="button" onClick={onPress} className={`btn btn-sm !hidden lg:!inline-flex ${dark ? 'btn-glass' : quiet ? 'btn-line' : 'btn-green'}`}>
+          <button type="button" onClick={onPress} className={`btn btn-sm whitespace-nowrap !hidden lg:!inline-flex ${dark ? 'btn-glass' : quiet ? 'btn-line' : 'btn-green'}`}>
             <span className="grid text-center">
               {words.map((one) => (
                 <span key={one} data-bar-word={one === word ? '' : undefined} aria-hidden={one === word ? undefined : true} className={`col-start-1 row-start-1 ${one === word ? '' : 'invisible'}`}>
@@ -76,7 +78,7 @@ export function Header({ current, over, menuOpen, onMenu, word, words, quiet, on
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? 'site-menu' : undefined}
             aria-label={menuOpen ? text.closeMenu : text.openMenu}
-            className={`-me-2 grid h-12 w-12 place-items-center rounded-full lg:hidden ${hover}`}
+            className={`-me-2 grid h-12 w-12 place-items-center rounded-full ${late ? 'xl:hidden' : 'lg:hidden'} ${hover}`}
           >
             {/* three lines that turn into an X, and back */}
             <span aria-hidden className={css.lines} data-open={menuOpen || undefined}>
