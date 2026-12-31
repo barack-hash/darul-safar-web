@@ -1,10 +1,159 @@
-/* The dark top of the status screens. Tall enough for the header that lies over it on the menu pages. */
+/* The top of the status screens: the same bright morning as the offline page (offline-html.ts), drawn with styles only. A light blue sky, soft clouds,
+   a calm turquoise sea with a little sparkle under the logo, and a white edge where the words begin. Tall enough for the header that lies over it on the menu pages. */
 .top {
-  --mini-h: clamp(17rem, 44svh, 26rem);
+  position: relative;
   display: grid;
-  height: var(--mini-h);
+  place-items: center;
+  height: clamp(17rem, 44svh, 26rem);
   overflow: hidden;
-  background: #04231c;
+  background:
+    radial-gradient(70% 46% at 50% -10%, rgb(255 255 255 / 90%), rgb(255 255 255 / 0%) 72%),
+    linear-gradient(#86c0e2, #bfe2f1 42%, #e3f4f8 69.6%, #84d2dc 70%, #aee5ea 80%, #e4f7f8 92%, #fff 99%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.top::before {
+  content: '';
+  position: absolute;
+  inset: 71% 0 6%;
+  background: repeating-linear-gradient(rgb(255 255 255 / 80%) 0 2px, transparent 2px 10px);
+  mask-image: radial-gradient(9rem 78% at 50% 0, #000, transparent);
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.cloud {
+  position: absolute;
+  top: 9%;
+  left: 4%;
+  width: 52%;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 55%) 55%, rgb(255 255 255 / 0%));
+  filter: blur(4px);
+  animation: drift 46s ease-in-out -17s infinite alternate;
+}
+
+.cloud:nth-child(2) {
+  top: 25%;
+  left: 44%;
+  width: 62%;
+  height: 1.25rem;
+  opacity: 0.85;
+  animation: drift 64s ease-in-out -40s infinite alternate-reverse;
+}
+
+.cloud:nth-child(3) {
+  top: 43%;
+  left: 10%;
+  width: 38%;
+  height: 1.1rem;
+  opacity: 0.7;
+  animation: drift 58s ease-in-out -9s infinite alternate;
+}
+
+/* The white plane passes high in the sky, behind the logo, and leaves white smoke. */
+.plane {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  width: 2.25rem;
+  animation: pass 17s linear 1.2s infinite both;
+}
+
+.plane::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.2rem);
+  right: 85%;
+  width: 9rem;
+  height: 0.4rem;
+  border-radius: 99px;
+  background: linear-gradient(to left, #fff, rgb(255 255 255 / 0%));
+  filter: blur(2px);
+}
+
+.plane svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform: rotate(90deg);
+}
+
+/* The logo of the home page. Its globe is see-through, so a white disc stands behind it. */
+.logo {
+  position: relative;
+  width: min(56vw, 20rem);
+  height: auto;
+  margin-bottom: 0.5rem;
+  background: radial-gradient(15.4% 29.8% at 50.48% 64.5%, #fff 98%, transparent);
+}
+
+.ring {
+  position: absolute;
+  width: 9rem;
+  height: 2.6rem;
+  margin: -1.3rem -4.5rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  animation: ring 2.4s ease-out both;
+  pointer-events: none;
+}
+
+.ring:nth-of-type(2n) {
+  border-color: #5fbfcc;
+}
+
+.tap {
+  position: absolute;
+  bottom: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.1);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(5px) scaleX(1.06);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-11%);
+  }
+  to {
+    transform: translateX(11%);
+  }
+}
+
+@keyframes pass {
+  from {
+    transform: translate(-3rem, 1.25rem) rotate(-3deg);
+  }
+  70%,
+  to {
+    transform: translate(calc(100vw + 10rem), -1.25rem) rotate(-3deg);
+  }
 }
 
 /* "One moment": a small plane crosses while the next page is on its way. After 7 seconds the phone number comes too. */
@@ -61,6 +210,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .top::before,
+  .cloud {
+    animation: none;
+  }
+
+  .plane,
+  .tap,
+  .ring {
+    display: none;
+  }
+
   .sky svg {
     transform: translateX(3.8rem);
     animation: none;

@@ -6,13 +6,16 @@ import { BROKE_TEXTS } from '@/components/status/texts-small';
 
 type Props = { error: Error & { digest?: string } };
 
+/** The morning sky of the other status screens, running out into the white page. */
+const SKY = 'bg-gradient-to-b from-[#86c0e2] via-[#e3f4f8] to-white';
+
 /** When even the screen itself cannot be fetched. */
 function Plain() {
   const text = BROKE_TEXTS[useLanguage().lang];
   return (
-    <div role="alert" className="on-dark grid min-h-[28rem] place-content-center justify-items-center gap-5 bg-night px-6 pt-20 text-center text-white">
+    <div role="alert" className={`grid min-h-[28rem] place-content-center justify-items-center gap-5 px-6 pt-20 text-center ${SKY}`}>
       <h1 className="h-section">{text.title}</h1>
-      <button type="button" onClick={() => window.location.reload()} className="btn btn-gold">
+      <button type="button" onClick={() => window.location.reload()} className="btn btn-green">
         {text.again}
       </button>
     </div>
@@ -35,7 +38,7 @@ export default function PageError({ error }: Props) {
     }
   }, [error]);
   return (
-    <Suspense fallback={<div className="min-h-[28rem] bg-night" />}>
+    <Suspense fallback={<div className={`min-h-[28rem] ${SKY}`} />}>
       <Screen error={error} />
     </Suspense>
   );

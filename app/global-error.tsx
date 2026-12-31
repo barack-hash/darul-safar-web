@@ -23,17 +23,17 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   }, [error]);
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#04231c', color: '#fff', font: `400 ${TEXT} ${FONT}` }}>
+      <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'linear-gradient(#86c0e2, #e3f4f8 45%, #fff 80%) no-repeat #fff', color: '#043440', font: `400 ${TEXT} ${FONT}` }}>
         <title>Darul Safar</title>
         <main style={{ maxWidth: 480, padding: 24 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- must work when everything else does not */}
-          <img src="/logo/mark-white-gold-plane.svg" alt="Darul Safar" width={160} height={80} />
+          <img src="/scene/logo-day.svg" alt="Darul Safar" width={200} height={104} style={{ background: 'radial-gradient(circle at 50.48% 64.5%, #fff 30px, transparent 31px)' }} />
           <h1 style={{ margin: '24px 0', font: `700 clamp(1.625rem, 1.393rem + 0.952vw, 2.25rem)/${lang === 'ar' ? 1.35 : lang === 'am' ? 1.3 : 1.2} ${FONT}`, letterSpacing: lang === 'am' || lang === 'ar' ? 0 : '-0.022em' }}>{text.title}</h1>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-            <button type="button" onClick={() => window.location.reload()} style={{ ...button, background: '#d4af37', color: '#04231c' }}>
+            <button type="button" onClick={() => window.location.reload()} style={{ ...button, background: '#00788a', color: '#fff' }}>
               {text.again}
             </button>
-            <a href={telHref} dir="ltr" style={{ ...button, border: '1.5px solid rgb(255 255 255 / 0.6)', color: '#fff' }}>
+            <a href={telHref} dir="ltr" style={{ ...button, border: '1.5px solid #c4e4e9', background: '#fff', color: '#043440' }}>
               {PHONE_DISPLAY}
             </a>
           </div>

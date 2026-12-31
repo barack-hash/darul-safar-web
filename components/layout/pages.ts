@@ -1,4 +1,5 @@
 import { FileText, House, MoonStar, Plane, Wrench, type LucideIcon } from 'lucide-react';
+import type { Lang } from '@/context/LanguageContext';
 import type { BookNowServiceName } from '@/lib/site';
 
 export type PageKey = 'home' | 'ticketing' | 'visas' | 'pilgrimage' | 'tools';
@@ -19,7 +20,7 @@ export function pageOf(pathname: string): PageKey | null {
   return PAGES.find((page) => page.href === path)?.key ?? null;
 }
 
-/** The rows of the menu on a phone. Careers is one of them, but not one of PAGES: it has no picture at the top and no place in the desktop bar. */
+/** The rows of the menu: the card on a phone, and the bar on a computer (without Home, there the logo leads home). Careers is one of them, but not one of PAGES: it has no picture at the top. */
 export type MenuKey = PageKey | 'careers';
 export const MENU: readonly { key: MenuKey; href: string }[] = [...PAGES, { key: 'careers', href: '/careers' }];
 
@@ -27,6 +28,9 @@ export const MENU: readonly { key: MenuKey; href: string }[] = [...PAGES, { key:
 export function menuPageOf(pathname: string): MenuKey | null {
   return /^\/careers(\/|$)/.test(pathname) ? 'careers' : pageOf(pathname);
 }
+
+/** From this width of the window all words of the menu stand in the bar. Below it there is the menu button. The words in Afaan Oromo are longer and need more room to stay on one line. */
+export const barFrom = (lang: Lang): 1024 | 1280 => (lang === 'om' ? 1280 : 1024);
 
 export function serviceOf(page: PageKey | null): BookNowServiceName {
   return page === 'visas' ? 'Visa' : page === 'pilgrimage' ? 'Pilgrimage' : 'Flight';

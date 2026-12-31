@@ -1,26 +1,18 @@
 "use client";
 
 import { Phone } from 'lucide-react';
-import { lazy, Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { WhatsAppIcon } from '@/components/layout/WhatsAppIcon';
 import { useLanguage } from '@/context/LanguageContext';
 import { telHref, whatsappUrl } from '@/lib/site';
-import css from './status.module.css';
-import { SCENE_TEXTS } from './texts';
-
-// Fetched only when the screen is shown. Without a connection the dark sky stays, and the words are there anyway.
-const Scene = lazy(() => import('@/components/scene/MiniCrossing').catch(() => ({ default: () => null })));
+import { StatusSky } from './StatusSky';
 
 /** One plain sentence, one thing to do first, and two ways to reach us. */
 export function StatusScreen({ title, text, children }: { title: string; text: string; children: ReactNode }) {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   return (
     <section>
-      <div className={css.top}>
-        <Suspense>
-          <Scene labels={SCENE_TEXTS[lang]} />
-        </Suspense>
-      </div>
+      <StatusSky />
       <div className="wrap pb-16 pt-10 lg:pb-24 lg:pt-14">
         <div role="alert">
           <h1 className="h-section max-w-2xl">{title}</h1>

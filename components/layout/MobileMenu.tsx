@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { PHONE_DISPLAY, telHref, whatsappUrl } from '@/lib/site';
 import { MenuArt, WhitePlane } from './MenuArt';
 import css from './menu.module.css';
-import { MENU, type MenuKey } from './pages';
+import { barFrom, MENU, type MenuKey } from './pages';
 import { SHELL_TEXTS } from './shell-texts';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -45,7 +45,7 @@ export function MobileMenu({ current, open, onClose, onEscape, word, onPress }: 
       if (event.key === 'Escape') onEscape();
     };
     // A larger window has the full top bar again; on a turned phone the card would no longer fit as it was.
-    const wide = window.matchMedia('(min-width: 1024px)'), turned = window.matchMedia('(orientation: portrait)');
+    const wide = window.matchMedia(`(min-width: ${barFrom(lang)}px)`), turned = window.matchMedia('(orientation: portrait)');
     wide.addEventListener('change', onClose);
     turned.addEventListener('change', onClose);
     document.addEventListener('keydown', escape);
@@ -56,10 +56,10 @@ export function MobileMenu({ current, open, onClose, onEscape, word, onPress }: 
       turned.removeEventListener('change', onClose);
       document.removeEventListener('keydown', escape);
     };
-  }, [open, onClose, onEscape]);
+  }, [open, onClose, onEscape, lang]);
 
   return (
-    <div className="lg:hidden" inert={!open}>
+    <div className={barFrom(lang) === 1280 ? 'xl:hidden' : 'lg:hidden'} inert={!open}>
       <div aria-hidden className={css.veil} data-open={open} onClick={onEscape} />
       <div ref={card} id="site-menu" data-plane={here < 0 ? undefined : ''} className={css.card} data-open={open}>
         <nav aria-label={text.openMenu}>

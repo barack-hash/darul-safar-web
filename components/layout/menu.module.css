@@ -100,6 +100,16 @@
   animation: fold 220ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
 }
 
+/* The Afaan Oromo menu on a smaller computer or a tablet on its side: the bar is higher there, and the button stands further in. */
+@media (min-width: 1024px) {
+  .card {
+    --corner: calc(100% - 1.5rem) -2.25rem;
+    top: 4.75rem;
+    inset-inline-end: 1.5rem;
+    max-height: calc(100dvh - 5.75rem);
+  }
+}
+
 @keyframes unfold {
   from {
     opacity: 0;
