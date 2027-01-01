@@ -45,7 +45,7 @@ const JOBS: Job[] = [
         short: 'Help our customers with their air tickets, in our office in Addis Ababa.',
         hours: 'Full time',
         place: 'In our office at Torhailoch, in front of Amoudi Plaza, Addis Ababa',
-        points: ['We train you', 'You do not need experience', 'Recent graduates are welcome', 'No cold calling'],
+        points: ['You speak Amharic, plus English, Afaan Oromo or both', 'We train you', 'You do not need experience', 'Recent graduates are welcome', 'No cold calling'],
         pay: 'We talk about pay in person',
       },
       am: {
@@ -53,7 +53,7 @@ const JOBS: Job[] = [
         short: 'አዲስ አበባ በሚገኘው ቢሯችን ደንበኞቻችንን በአየር ትኬት ይርዱ።',
         hours: 'ሙሉ ጊዜ',
         place: 'ጦር ኃይሎች፣ ከአሙዲ ፕላዛ ፊት ለፊት ባለው ቢሯችን፣ አዲስ አበባ',
-        points: ['ስልጠና እንሰጣለን', 'የስራ ልምድ አያስፈልግም', 'አዲስ ተመራቂዎች ማመልከት ይችላሉ', 'ለማያውቋቸው ሰዎች እየደወሉ መሸጥ የለም'],
+        points: ['ከአማርኛ በተጨማሪ እንግሊዝኛ፣ አፋን ኦሮሞ ወይም ሁለቱንም ይናገራሉ', 'ስልጠና እንሰጣለን', 'የስራ ልምድ አያስፈልግም', 'አዲስ ተመራቂዎች ማመልከት ይችላሉ', 'ለማያውቋቸው ሰዎች እየደወሉ መሸጥ የለም'],
         pay: 'ስለ ደመወዝ በአካል እንነጋገራለን',
       },
       om: {
@@ -61,7 +61,7 @@ const JOBS: Job[] = [
         short: 'Waajjira keenya Finfinnee keessatti maamiltoota keenya tikeettii balalii irratti gargaaraa.',
         hours: 'Yeroo guutuu',
         place: 'Waajjira keenya Torhailoch, fuuldura Amoudi Plaza, Finfinnee',
-        points: ['Leenjii ni kennina', 'Muuxannoon hojii hin barbaachisu', 'Eebbifamtoonni haaraan iyyachuu danda’u', 'Namoota hin beekneef bilbilanii gurguruun hin jiru'],
+        points: ['Afaan Amaaraa, akkasumas Ingiliffa, Afaan Oromoo yookaan lamaanuu ni dubbattu', 'Leenjii ni kennina', 'Muuxannoon hojii hin barbaachisu', 'Eebbifamtoonni haaraan iyyachuu danda’u', 'Namoota hin beekneef bilbilanii gurguruun hin jiru'],
         pay: 'Waa’ee mindaa qaamaan haasofna',
       },
       ar: {
@@ -69,7 +69,7 @@ const JOBS: Job[] = [
         short: 'ساعد عملاءنا في تذاكر الطيران، في مكتبنا في أديس أبابا.',
         hours: 'دوام كامل',
         place: 'في مكتبنا في تور هايلوتش، أمام العمودي بلازا، أديس أبابا',
-        points: ['نحن ندرّبك', 'لا تحتاج إلى خبرة', 'نرحب بالخريجين الجدد', 'لا مكالمات بيع لأشخاص لا تعرفهم'],
+        points: ['تتحدث الأمهرية، مع الإنجليزية أو الأورومو أو كلتيهما', 'نحن ندرّبك', 'لا تحتاج إلى خبرة', 'نرحب بالخريجين الجدد', 'لا مكالمات بيع لأشخاص لا تعرفهم'],
         pay: 'نتحدث عن الراتب وجهًا لوجه',
       },
     },
